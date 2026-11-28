@@ -14,6 +14,8 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.myapp.adventure.R
+import com.myapp.adventure.data.theme.AppThemeConfig
+import com.myapp.adventure.data.theme.ReaderThemeMode
 import com.myapp.adventure.service.StepCounterConstants
 import com.myapp.adventure.service.StepCounterService
 import com.myapp.adventure.step.HealthConnectStepSource
@@ -38,6 +40,10 @@ import kotlinx.coroutines.launch
  */
 data class SettingsUiState(
     val themeMode: ThemeManager.Mode = ThemeManager.Mode.SYSTEM,
+    val themeId: String = "default",
+    val readerThemeId: String? = null,
+    val readerMode: ReaderThemeMode = ReaderThemeMode.Default,
+    val availableThemes: List<AppThemeConfig> = emptyList(),
     val fontSettings: FontSettings = FontSettings.Default,
     val availableFonts: List<String> = emptyList(),
     val loggingEnabled: Boolean = false,
@@ -78,6 +84,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _uiState.update {
             it.copy(
                 themeMode = ThemeManager.getMode(ctx),
+                themeId = ThemeManager.getThemeId(ctx),
+                readerThemeId = ThemeManager.getReaderThemeId(ctx),
+                readerMode = ThemeManager.getReaderMode(ctx),
+                availableThemes = ThemeManager.getAllThemesSync(),
                 fontSettings = FontManager.getSettings(ctx),
                 availableFonts = FontManager.getAvailableFonts(ctx),
                 loggingEnabled = app.getSharedPreferences("adventure_prefs", 0)
@@ -98,6 +108,30 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (mode != ThemeManager.getMode(app)) {
             ThemeManager.setMode(app, mode)
             _uiState.update { it.copy(themeMode = mode) }
+        }
+    }
+
+    fun setAppTheme(themeId: String) {
+        val app = getApplication<Application>()
+        if (themeId != ThemeManager.getThemeId(app)) {
+            ThemeManager.setThemeId(app, themeId)
+            refreshAll()
+        }
+    }
+
+    fun setReaderTheme(themeId: String?) {
+        val app = getApplication<Application>()
+        if (themeId != ThemeManager.getReaderThemeId(app)) {
+            ThemeManager.setReaderThemeId(app, themeId)
+            refreshAll()
+        }
+    }
+
+    fun setReaderMode(mode: ReaderThemeMode) {
+        val app = getApplication<Application>()
+        if (mode != ThemeManager.getReaderMode(app)) {
+            ThemeManager.setReaderMode(app, mode)
+            _uiState.update { it.copy(readerMode = mode) }
         }
     }
 

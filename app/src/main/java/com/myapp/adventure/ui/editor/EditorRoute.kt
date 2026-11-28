@@ -193,6 +193,13 @@ fun EditorRoute(
             onTemplates = { onNavigate(EditorDestination.Templates) },
             onSubroutines = { onNavigate(EditorDestination.Subroutines) },
             onProjects = { requestExit { onNavigate(EditorDestination.Projects) } },
+            onTheme = {
+                if (EditorProjectSession.current(context) != null ||
+                    saveAdventureToFile(context, viewModel)
+                ) {
+                    onNavigate(EditorDestination.Theme)
+                }
+            },
             onHelp = { onNavigate(EditorDestination.Help) },
         )
 

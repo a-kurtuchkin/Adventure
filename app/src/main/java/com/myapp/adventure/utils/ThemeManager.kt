@@ -6,9 +6,12 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.myapp.adventure.R
 import com.myapp.adventure.data.theme.AppThemeConfig
 import com.myapp.adventure.data.theme.BuiltInThemes
+import com.myapp.adventure.data.theme.ReaderThemeMode
 import com.myapp.adventure.data.theme.ThemeDataStore
 import com.myapp.adventure.data.theme.ThemeRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
@@ -103,6 +106,26 @@ object ThemeManager {
     fun currentThemeSync(): AppThemeConfig =
         repository?.currentTheme?.value ?: BuiltInThemes.DEFAULT
 
+    private val fallbackThemeFlow = MutableStateFlow(BuiltInThemes.DEFAULT)
+    private val fallbackReaderModeFlow = MutableStateFlow(ReaderThemeMode.Default)
+
+    /** Observable current app theme, with a safe pre-init fallback. */
+    val currentThemeFlow: StateFlow<AppThemeConfig>
+        get() = repository?.currentTheme ?: fallbackThemeFlow
+
+    val currentReaderThemeFlow: StateFlow<AppThemeConfig>
+        get() = repository?.currentReaderTheme ?: fallbackThemeFlow
+
+    val readerModeFlow: StateFlow<ReaderThemeMode>
+        get() = repository?.readerMode ?: fallbackReaderModeFlow
+
+    fun currentReaderThemeSync(): AppThemeConfig =
+        repository?.currentReaderTheme?.value ?: currentThemeSync()
+
+    fun getAllThemesSync(): List<AppThemeConfig> =
+        (BuiltInThemes.all + (repository?.getCustomThemesSync() ?: emptyList()))
+            .distinctBy { it.id }
+
     // ------------------------------------------------------------------
     // Theme id axis
     // ------------------------------------------------------------------
@@ -112,6 +135,26 @@ object ThemeManager {
 
     fun setThemeId(@Suppress("UNUSED_PARAMETER") context: Context, themeId: String) {
         runBlocking { requireRepository().setThemeId(themeId) }
+    }
+
+    fun getReaderThemeId(@Suppress("UNUSED_PARAMETER") context: Context): String? =
+        requireRepository().getReaderThemeIdSync()
+
+    fun setReaderThemeId(
+        @Suppress("UNUSED_PARAMETER") context: Context,
+        themeId: String?,
+    ) {
+        runBlocking { requireRepository().setReaderThemeId(themeId) }
+    }
+
+    fun getReaderMode(@Suppress("UNUSED_PARAMETER") context: Context): ReaderThemeMode =
+        requireRepository().getReaderModeSync()
+
+    fun setReaderMode(
+        @Suppress("UNUSED_PARAMETER") context: Context,
+        mode: ReaderThemeMode,
+    ) {
+        runBlocking { requireRepository().setReaderMode(mode) }
     }
 
     // ------------------------------------------------------------------

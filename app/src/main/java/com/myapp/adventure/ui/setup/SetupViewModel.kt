@@ -193,13 +193,17 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             val json = app.resources.openRawResource(R.raw.test_adventure)
                 .bufferedReader()
                 .use { it.readText() }
+            val themeJson = app.resources.openRawResource(R.raw.test_theme)
+                .bufferedReader()
+                .use { it.readText() }
             QuestStorage.createQuestFolder(
                 context = app,
                 baseName = QuestStorage.ADVENTURES_DIR,
                 desiredName = "test_adventure",
                 questJson = json,
+                themeJson = themeJson,
             )
-            Logger.log(app, "Тестовое приключение создано в test_adventure/quest.json")
+            Logger.log(app, "Тестовое приключение создано в test_adventure/quest.json + theme.json")
         } catch (e: Exception) {
             Logger.log(app, "Ошибка создания тестового приключения: ${e.message}")
         }

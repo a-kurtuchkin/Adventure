@@ -1,5 +1,6 @@
 package com.myapp.adventure.ui.reader
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -25,7 +28,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -74,6 +84,7 @@ private enum class ReaderOverlay(val key: String) {
 fun AdventureReaderScreen(
     viewModel: AdventureReaderViewModel,
     openSlotsInitially: Boolean,
+    useReaderFontScope: Boolean,
     onPreviewExit: () -> Unit,
     onNavigateToMenu: () -> Unit,
     onNavigateGlobal: (AppSection) -> Unit,
@@ -90,6 +101,22 @@ fun AdventureReaderScreen(
     val scene = viewModel.currentScene()
     val currentSection = if (state.previewMode) AppSection.Editor else AppSection.Reader
     val choiceStates = viewModel.getChoiceStates()
+    val firstEnabledChoice = choiceStates.firstOrNull { (_, choiceState) ->
+        !state.isGateActive && choiceState !is ChoiceState.Disabled
+    }?.first
+    val choiceFocusRequester = remember { FocusRequester() }
+    val choiceBringIntoView = remember { BringIntoViewRequester() }
+    var focusAfterChoice by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.currentSceneId, choiceStates, focusAfterChoice) {
+        if (focusAfterChoice) {
+            if (firstEnabledChoice != null) {
+                choiceFocusRequester.requestFocus()
+                choiceBringIntoView.bringIntoView()
+            }
+            focusAfterChoice = false
+        }
+    }
 
     var overlayKey by rememberSaveable {
         mutableStateOf(if (openSlotsInitially) ReaderOverlay.SLOTS.key else "")
@@ -282,15 +309,21 @@ fun AdventureReaderScreen(
                 }
                 else -> scene?.text.orEmpty()
             }
-            FontScopeProvider(FontScope.READER) {
+            val storyText: @Composable () -> Unit = {
                 Text(
                     text = bodyText,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 4.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
                 )
+            }
+            if (useReaderFontScope) {
+                FontScopeProvider(FontScope.READER) { storyText() }
+            } else {
+                storyText()
             }
 
             if (!state.isDead && endMessage == null && state.isGateActive) {
@@ -325,7 +358,17 @@ fun AdventureReaderScreen(
                                 choice = choice,
                                 state = choiceState,
                                 forceDisabled = forceDisabled,
-                                onClick = { onChoiceClick(choice) },
+                                onClick = {
+                                    focusAfterChoice = true
+                                    onChoiceClick(choice)
+                                },
+                                modifier = if (choice == firstEnabledChoice) {
+                                    Modifier
+                                        .focusRequester(choiceFocusRequester)
+                                        .bringIntoViewRequester(choiceBringIntoView)
+                                } else {
+                                    Modifier
+                                },
                             )
                         }
                     }
@@ -355,7 +398,9 @@ private fun ReaderHud(
     onDebugClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(onClick = onMenuClick) {
@@ -485,6 +530,7 @@ private fun ChoiceButton(
     state: ChoiceState,
     forceDisabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     when {
         forceDisabled -> {
@@ -523,7 +569,15 @@ private fun ChoiceButton(
         else -> {
             Button(
                 onClick = onClick,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outline,
+                ),
             ) {
                 Text(choice.text)
             }

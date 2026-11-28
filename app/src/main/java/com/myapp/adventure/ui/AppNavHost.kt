@@ -2,6 +2,7 @@ package com.myapp.adventure.ui
 
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.AlertDialog
@@ -38,6 +39,8 @@ import com.myapp.adventure.ui.editor.saveAdventureToFile
 import com.myapp.adventure.ui.editor.InitialStateRoute
 import com.myapp.adventure.ui.editor.VariablesRoute
 import com.myapp.adventure.ui.editor.StoryStatsRoute
+import com.myapp.adventure.ui.editor.ThemeEditorScreen
+import com.myapp.adventure.ui.editor.buildPreviewRequest
 import com.myapp.adventure.ui.editor.SubroutinesRoute
 import com.myapp.adventure.ui.editor.TemplateListScreen
 import com.myapp.adventure.ui.editor.ValidationIssuesRoute
@@ -68,6 +71,7 @@ object AppRoutes {
     @Serializable @SerialName("menu") data object Menu
     @Serializable @SerialName("library") data object Library
     @Serializable @SerialName("projects") data object Projects
+    @Serializable @SerialName("editor_theme") data object ThemeEditor
     @Serializable @SerialName("adventure_details") data class AdventureDetails(
         val fileUri: String,
     )
@@ -228,6 +232,32 @@ fun AppNavHost(
             )
         }
 
+        composable<AppRoutes.ThemeEditor> {
+            val previewViewModel = activityReaderPreviewViewModel()
+            ThemeEditorScreen(
+                onBack = { navController.popBackStack() },
+                onPreview = {
+                    val uid = editorViewModel.activeSceneUid?.takeIf { it.isNotBlank() }
+                        ?: editorViewModel.scenes.firstOrNull()?.uid
+                    val request = uid?.let {
+                        buildPreviewRequest(context, editorViewModel, it)
+                    }
+                    if (request != null) {
+                        val id = previewViewModel.put(request)
+                        navController.navigate(AppRoutes.Reader(previewId = id))
+                    } else {
+                        Toast.makeText(
+                            context,
+                            R.string.editor_toast_add_scene_first,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                },
+                onNavigateGlobal = ::navigateGlobal,
+                canOpenReader = lastAdventureUri != null,
+            )
+        }
+
         composable<AppRoutes.AdventureDetails> { entry ->
             val route: AppRoutes.AdventureDetails = entry.toRoute()
             val uri = route.fileUri.toUri()
@@ -285,6 +315,7 @@ fun AppNavHost(
                     onNavigate = { destination ->
                         when (destination) {
                             EditorDestination.Projects -> navController.navigate(AppRoutes.Projects)
+                            EditorDestination.Theme -> navController.navigate(AppRoutes.ThemeEditor)
                             EditorDestination.Variables -> navController.navigate(AppRoutes.Variables)
                             EditorDestination.InitialState -> navController.navigate(AppRoutes.InitialState)
                             EditorDestination.Templates -> navController.navigate(AppRoutes.Templates)
@@ -501,6 +532,8 @@ private fun buildReaderArguments(
             putString("adventure_json", preview.adventureJson)
             putString("preview_scene_id", preview.sceneId)
             putInt("preview_chapter_index", preview.chapterIndex)
+            preview.themeFileUri?.let { putString("theme_file_uri", it) }
+            putBoolean("force_author_theme", true)
             putBoolean("preview_mode", true)
         }
     } else if (route.fileUri != null) {

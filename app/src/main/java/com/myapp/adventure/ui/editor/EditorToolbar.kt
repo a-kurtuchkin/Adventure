@@ -56,6 +56,7 @@ fun EditorToolbar(
     onTemplates: () -> Unit,
     onSubroutines: () -> Unit,
     onProjects: () -> Unit,
+    onTheme: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -129,6 +130,10 @@ fun EditorToolbar(
             ActionItem(
                 stringResource(R.string.menu_projects),
                 onAction(onProjects),
+            )
+            ActionItem(
+                stringResource(R.string.theme_editor_title),
+                onAction(onTheme),
             )
 
             ActionSection(stringResource(R.string.editor_actions_check))

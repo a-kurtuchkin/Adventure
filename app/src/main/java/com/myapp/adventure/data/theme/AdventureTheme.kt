@@ -53,14 +53,20 @@ import com.myapp.adventure.utils.ThemeManager
 @Composable
 fun AdventureTheme(
     isDark: Boolean = isSystemInDarkTheme(),
-    config: AppThemeConfig = ThemeManager.currentThemeSync(),
+    config: AppThemeConfig? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val liveConfig by ThemeManager.currentThemeFlow.collectAsStateWithLifecycle()
+    val resolvedConfig = config ?: liveConfig
 
-    val colorScheme = remember(config, isDark) { config.toColorScheme(isDark) }
-    val extendedColors = remember(config, isDark) { config.toExtendedColors(isDark) }
-    val shapes = remember(config) { config.shapes.toShapes() }
+    val colorScheme = remember(resolvedConfig, isDark) {
+        resolvedConfig.toColorScheme(isDark)
+    }
+    val extendedColors = remember(resolvedConfig, isDark) {
+        resolvedConfig.toExtendedColors(isDark)
+    }
+    val shapes = remember(resolvedConfig) { resolvedConfig.shapes.toShapes() }
 
     val fontSettings by FontManager.settings.collectAsStateWithLifecycle()
     val interfaceFontFamily = remember(fontSettings.ui.fontName) {
@@ -75,7 +81,7 @@ fun AdventureTheme(
     // the flow gives an instant preview without recreating the Activity.
     val baseDensity = LocalDensity.current
     val interfaceScale = fontSettings.ui.sizePx /
-            FontManager.DEFAULT_FONT_SIZE_PX.toFloat() * config.typography.baseScale
+            FontManager.DEFAULT_FONT_SIZE_PX.toFloat() * resolvedConfig.typography.baseScale
     val scaledDensity = remember(baseDensity, interfaceScale) {
         Density(baseDensity.density, baseDensity.fontScale * interfaceScale)
     }
@@ -87,7 +93,7 @@ fun AdventureTheme(
         LocalTextStyle provides typography.bodyMedium,
         LocalAdventureBaseDensity provides baseDensity,
         LocalAdventureFontSettings provides fontSettings,
-        LocalAdventureThemeConfig provides config,
+        LocalAdventureThemeConfig provides resolvedConfig,
         LocalAdventureExtendedColors provides extendedColors,
     ) {
         MaterialTheme(
@@ -142,7 +148,7 @@ fun FontScopeProvider(
 }
 
 /** Replaces [FontFamily] on every Typography style, keeping sizes/weights intact. */
-private fun Typography.withFontFamily(family: FontFamily): Typography = Typography(
+internal fun Typography.withFontFamily(family: FontFamily): Typography = Typography(
     displayLarge = displayLarge.copy(fontFamily = family),
     displayMedium = displayMedium.copy(fontFamily = family),
     displaySmall = displaySmall.copy(fontFamily = family),

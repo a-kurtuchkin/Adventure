@@ -1,6 +1,6 @@
 # UI screens and navigation
 
-**Status:** evolving (U11 baseline, U12 menu, U16 details, U18 projects, 2026-11-28).
+**Status:** evolving (U11 baseline, U12 menu, U16 details, U18 projects, U15.0 theme editor, 2026-11-28).
 
 This document maps the screens that exist **today**, how they connect, and
 how Back behaves. It is a navigation baseline, not a visual redesign brief.
@@ -47,7 +47,8 @@ Rules:
 - The global menu uses the same anchored `DropdownMenu` pattern as the
   editor's local actions; it is not a separate screen.
 - Kebab is present on Library, Statistics, Logs, Settings, Editor, Reader,
-  Adventure Details and Projects. It is absent on Menu (the hub) and Setup.
+  Adventure Details, Projects and Theme Editor. It is absent on Menu (the hub)
+  and Setup.
 
 ### Current kebab coverage
 
@@ -61,6 +62,7 @@ Rules:
 | Logs | yes | none (Settings remains enabled) |
 | Settings | yes | Settings |
 | Projects | yes | Editor |
+| Theme Editor | yes | Editor |
 | Editor main | yes | Editor |
 | Editor child routes | yes (via `EditorChildScope`) | Editor |
 | Reader scene | yes | Reader (preview: Editor) |
@@ -77,6 +79,7 @@ their Back action; the kebab is additive.
 | `menu` | `MenuScreen` | Default hub: library, editor, statistics, settings | Setup; Back from primary screens |
 | `library` | `AdventureListScreen` | Import and select adventures | Menu or global kebab |
 | `projects` | `ProjectManagerScreen` | List/create/duplicate/delete `NewAdventures` projects | Menu or Editor actions |
+| `editor_theme` | `ThemeEditorScreen` | Author theme preset/core overrides, save/delete `theme.json`, preview | Editor actions |
 | `adventure_details` | `AdventureDetailsScreen` | Full description, author, counts, «Читать», «Начать заново», «Загрузить слот», «Удалить приключение» | Library row |
 | `statistics` | `StatisticsScreen` | Step statistics | Menu or global kebab |
 | `logs` | `LogViewerScreen` | View/copy/clear the app log | Settings only |
@@ -135,6 +138,7 @@ Setup ──(folder + permissions)──> Menu          [Setup removed]
 Menu ──> Library
 Menu ──> Projects ──> open/create/duplicate ──> Editor
 Editor ──> Projects ──> open/create/duplicate ──> Editor
+Editor ──> Theme Editor ──save──> Reader preview [preview Back → Theme Editor]
 Menu ──> Editor ──> editor child routes          [child Back → Editor]
 Menu ──> Statistics
 Menu ──> Settings ──> Logs
@@ -226,7 +230,8 @@ Reader overlay ──Back──> Reader scene
   Publish-to-Library and title-driven file renaming are not implemented.
 - **Achievements/other screens:** add to the global flat menu and this map
   when they exist.
-- **U14:** theme selection in Settings; no new top-level screen expected.
+- **U15.0:** theme editor exists as `editor_theme`; full theme studio,
+  asset backgrounds and import/export remain future work.
 - **U9:** accessibility controls in Settings; no new top-level screen
   expected.
 - **Rule:** a new screen must be recorded in the checklist/roadmap first

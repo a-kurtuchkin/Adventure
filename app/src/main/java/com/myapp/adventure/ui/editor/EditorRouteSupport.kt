@@ -563,9 +563,14 @@ internal fun buildPreviewRequest(
         return null
     }
 
+    val project = EditorProjectSession.current(context)
+    val themeUri = project?.let {
+        QuestStorage.themeFileForQuest(context, it.fileUri.toUri())
+    }
     return EditorPreviewRequest(
         adventureJson = Gson().toJson(adventure),
         sceneId = scene.id,
         chapterIndex = chapterIndex,
+        themeFileUri = themeUri?.toString(),
     )
 }

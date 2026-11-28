@@ -159,6 +159,31 @@ object QuestStorage {
         return DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
     }
 
+    fun themeFileForQuest(context: Context, questFileUri: Uri): Uri? {
+        val tree = treeUri(context) ?: return null
+        val parentId = parentDocumentId(questFileUri) ?: return null
+        return findChild(context, tree, parentId, THEME_FILE)?.uri
+    }
+
+    fun writeThemeFile(context: Context, questFileUri: Uri, json: String): Boolean {
+        val tree = treeUri(context) ?: return false
+        val parentId = parentDocumentId(questFileUri) ?: return false
+        val existing = findChild(context, tree, parentId, THEME_FILE)
+        if (existing != null) {
+            return writeJson(context, existing.uri, json)
+        }
+        return createFile(context, tree, parentId, THEME_FILE, json) != null
+    }
+
+    fun deleteThemeFile(context: Context, questFileUri: Uri): Boolean {
+        val tree = treeUri(context) ?: return false
+        val parentId = parentDocumentId(questFileUri) ?: return false
+        val existing = findChild(context, tree, parentId, THEME_FILE) ?: return false
+        return runCatching {
+            DocumentsContract.deleteDocument(context.contentResolver, existing.uri)
+        }.getOrDefault(false)
+    }
+
     fun readQuestJson(context: Context, questFileUri: Uri): String? =
         runCatching {
             context.contentResolver.openInputStream(questFileUri)
@@ -167,8 +192,11 @@ object QuestStorage {
         }.getOrNull()
 
     fun writeQuestJson(context: Context, questFileUri: Uri, json: String): Boolean =
+        writeJson(context, questFileUri, json)
+
+    private fun writeJson(context: Context, uri: Uri, json: String): Boolean =
         runCatching {
-            context.contentResolver.openOutputStream(questFileUri, "wt")?.use {
+            context.contentResolver.openOutputStream(uri, "wt")?.use {
                 it.write(json.toByteArray(Charsets.UTF_8))
             } != null
         }.getOrDefault(false)

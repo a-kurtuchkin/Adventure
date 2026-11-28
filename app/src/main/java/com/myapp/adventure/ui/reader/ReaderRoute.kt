@@ -30,16 +30,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.myapp.adventure.R
+import com.myapp.adventure.data.theme.QuestThemeLoader
+import com.myapp.adventure.data.theme.ReaderThemeMode
 import com.myapp.adventure.engine.analyze.LintIssue
 import com.myapp.adventure.service.StepCounterConstants
 import com.myapp.adventure.ui.AppSection
+import com.myapp.adventure.ui.theme.ReaderThemeHost
 import com.myapp.adventure.utils.Logger
+import com.myapp.adventure.utils.ThemeManager
 import kotlinx.coroutines.launch
 
 private const val MAX_ITEMS_SHOWN = 5
@@ -83,6 +88,27 @@ fun ReaderRoute(
         }
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val settingsReaderMode by ThemeManager.readerModeFlow.collectAsStateWithLifecycle()
+    val readerMode = if (arguments?.getBoolean("force_author_theme") == true) {
+        ReaderThemeMode.AUTHOR
+    } else {
+        settingsReaderMode
+    }
+    val previewThemeUri = remember(arguments) {
+        arguments?.getString("theme_file_uri")?.toUri()
+    }
+    val questTheme = remember(
+        context,
+        state.previewMode,
+        state.adventureFileUri,
+        previewThemeUri,
+    ) {
+        if (state.previewMode) {
+            previewThemeUri?.let { QuestThemeLoader.loadFromUri(context, it) }
+        } else {
+            state.adventureFileUri?.let { QuestThemeLoader.load(context, it) }
+        }
+    }
 
     // Evaluated once, right after init, so the warning dialog appears on the
     // first frame (the old View dialog was shown synchronously in
@@ -267,26 +293,32 @@ fun ReaderRoute(
         return
     }
 
-    AdventureReaderScreen(
-        viewModel = viewModel,
-        openSlotsInitially = openSlotsInitially,
-        onPreviewExit = onExit,
-        onNavigateToMenu = onNavigateToMenu,
-        onNavigateGlobal = onNavigateGlobal,
-        canOpenReader = canOpenReader,
-        onChoiceClick = { choice -> viewModel.onChoicePicked(choice) },
-        onStepBackClick = { viewModel.onStepBack() },
-        onChapterRestartClick = { viewModel.onChapterRestart() },
-        onAdventureRestartClick = { viewModel.onAdventureRestart() },
-        onMenuRestartClick = { viewModel.onRestartAdventure() },
-        onEndRestartClick = {
-            if (viewModel.state.value.previewMode) {
-                onExit()
-            } else {
-                viewModel.onRestartAdventure()
-            }
-        },
-    )
+    ReaderThemeHost(
+        questTheme = questTheme,
+        mode = readerMode,
+    ) {
+        AdventureReaderScreen(
+            viewModel = viewModel,
+            openSlotsInitially = openSlotsInitially,
+            useReaderFontScope = false,
+            onPreviewExit = onExit,
+            onNavigateToMenu = onNavigateToMenu,
+            onNavigateGlobal = onNavigateGlobal,
+            canOpenReader = canOpenReader,
+            onChoiceClick = { choice -> viewModel.onChoicePicked(choice) },
+            onStepBackClick = { viewModel.onStepBack() },
+            onChapterRestartClick = { viewModel.onChapterRestart() },
+            onAdventureRestartClick = { viewModel.onAdventureRestart() },
+            onMenuRestartClick = { viewModel.onRestartAdventure() },
+            onEndRestartClick = {
+                if (viewModel.state.value.previewMode) {
+                    onExit()
+                } else {
+                    viewModel.onRestartAdventure()
+                }
+            },
+        )
+    }
 }
 
 // =====================================================================

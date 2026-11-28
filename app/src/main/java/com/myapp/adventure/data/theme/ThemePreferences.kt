@@ -15,4 +15,6 @@ internal object ThemePreferences {
     val KEY_THEME_ID = stringPreferencesKey("theme_id")
     val KEY_NIGHT_MODE = intPreferencesKey("night_mode")
     val KEY_CUSTOM_THEMES = stringPreferencesKey("custom_themes_json")
+    val KEY_READER_THEME_ID = stringPreferencesKey("reader_theme_id")
+    val KEY_READER_MODE = stringPreferencesKey("reader_mode")
 }

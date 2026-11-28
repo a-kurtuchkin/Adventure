@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "author_blue_test",
+  "display_name": "Синий тест",
+  "light": {
+    "background": "#E8F2FF",
+    "text": "#0B2545",
+    "muted": "#2F5D8A",
+    "accent": "#0B6E4F",
+    "choice_background": "#CFE5FF",
+    "choice_text": "#0B2545",
+    "choice_border": "#4A7DB5",
+    "hud_background": "#B7D6F5",
+    "hud_text": "#06203D",
+    "divider": "#9DBBDA",
+    "selection": "#0B6E4F",
+    "warning": "#B35C00"
+  },
+  "dark": {
+    "background": "#071326",
+    "text": "#E6F1FF",
+    "muted": "#A8C4E0",
+    "accent": "#6FE3B0",
+    "choice_background": "#10233F",
+    "choice_text": "#E6F1FF",
+    "choice_border": "#3F6A99",
+    "hud_background": "#10233F",
+    "hud_text": "#E6F1FF",
+    "divider": "#233A58",
+    "selection": "#6FE3B0",
+    "warning": "#FFB86B"
+  },
+  "typography": {
+    "font_family_id": "serif",
+    "base_scale": 1.05,
+    "line_height_scale": 1.10
+  },
+  "shapes": {
+    "cornerSmall": 3,
+    "cornerMedium": 8,
+    "cornerLarge": 14
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "xl": 32
+  },
+  "assets": {}
+}

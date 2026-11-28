@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.myapp.adventure.R
+import com.myapp.adventure.data.theme.ReaderThemeMode
 import com.myapp.adventure.ui.theme.FontScopeProvider
 import com.myapp.adventure.utils.FontManager
 import com.myapp.adventure.utils.FontScope
@@ -212,6 +213,44 @@ fun SettingsScreen(
                 ),
                 selected = state.themeMode == mode,
                 onClick = { viewModel.setThemeMode(mode) },
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_app_theme_title))
+        state.availableThemes.forEach { theme ->
+            RadioRow(
+                label = theme.displayName,
+                selected = state.themeId == theme.id,
+                onClick = { viewModel.setAppTheme(theme.id) },
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_reader_theme_title))
+        RadioRow(
+            label = stringResource(R.string.settings_reader_theme_same),
+            selected = state.readerThemeId == null,
+            onClick = { viewModel.setReaderTheme(null) },
+        )
+        state.availableThemes.forEach { theme ->
+            RadioRow(
+                label = theme.displayName,
+                selected = state.readerThemeId == theme.id,
+                onClick = { viewModel.setReaderTheme(theme.id) },
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_reader_mode_title))
+        ReaderThemeMode.entries.forEach { mode ->
+            RadioRow(
+                label = stringResource(
+                    when (mode) {
+                        ReaderThemeMode.AUTHOR -> R.string.settings_reader_mode_author
+                        ReaderThemeMode.ADAPTIVE -> R.string.settings_reader_mode_adaptive
+                        ReaderThemeMode.OVERRIDE -> R.string.settings_reader_mode_override
+                    }
+                ),
+                selected = state.readerMode == mode,
+                onClick = { viewModel.setReaderMode(mode) },
             )
         }
 

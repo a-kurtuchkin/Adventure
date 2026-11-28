@@ -7,6 +7,7 @@ package com.myapp.adventure.ui.editor
  */
 sealed interface EditorDestination {
     data object Projects : EditorDestination
+    data object Theme : EditorDestination
     data object Variables : EditorDestination
     data object InitialState : EditorDestination
     data object Templates : EditorDestination
@@ -26,4 +27,5 @@ data class EditorPreviewRequest(
     val adventureJson: String,
     val sceneId: String,
     val chapterIndex: Int,
+    val themeFileUri: String? = null,
 )

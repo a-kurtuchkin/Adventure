@@ -294,6 +294,7 @@ is a per-user setting, part of the default theme, not an author feature.
 
 | ID | Task | Days | Depends on |
 |---|---|---|---|
+| U15.0 | **Minimal author theme editor (MVP):** choose a preset, edit core reader tokens/font, save/delete `<project>/theme.json`, preview via the existing reader preview | 3 | U14 |
 | U15.1 | Editor UI: author picks a theme (from a shipped set), overrides individual properties (font, colours, background), previews the reader with the theme applied | 3 | U14 (must), Ф9.3 (preview) |
 | U15.2 | Theme distribution: package `theme.json` inside the adventure ZIP (E7), or as a sidecar file `Themes/<adventure-id>.json` — pick one, document in `docs/theming.md` (U13 already reserves the decision) | 1.5 | U13, U14 |
 | U15.3 | Inheritance and precedence tests: user's reduced motion and high contrast **win** over the author's theme (accessibility cannot be silently overridden); document the exact rules; automated tests | 2 | U15.1 |

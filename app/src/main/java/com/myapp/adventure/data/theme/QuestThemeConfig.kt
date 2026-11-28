@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class QuestThemeConfig(
     @SerialName("schema_version")
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 0,
     val id: String,
     @SerialName("display_name")
     val displayName: String,

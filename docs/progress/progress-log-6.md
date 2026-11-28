@@ -525,3 +525,183 @@ Entry format is the same as in
   migration code. `NewAdventures` flat files from alpha testing remain
   ignored until manually removed. U13's storage section was updated to
   the canonical folder path.
+
+---
+
+- **2026-11-28 · U14.1 — theme settings/storage**
+
+  **What changed.**
+
+  1. `ReaderThemeMode` — AUTHOR / ADAPTIVE (default) / OVERRIDE.
+  2. `ThemePreferences` — `reader_theme_id`, `reader_mode`.
+  3. `ThemeRepository` — cached reader theme id/mode, flows,
+     `currentReaderTheme`, setters with known-theme validation.
+  4. `ThemeManager` — live `currentThemeFlow`,
+     `currentReaderThemeFlow`, app/reader theme/mode getters/setters,
+     `getAllThemesSync`.
+  5. `AdventureTheme` — observes the live app theme flow, so selecting a
+     theme applies without Activity recreation.
+  6. `SettingsViewModel`/`SettingsScreen` — app theme picker, reader
+     theme picker ("Как в приложении" + themes), reader mode picker.
+  7. U14/Ф6.4 marked `◐`; U14.1 complete, U14.2 next.
+
+  **Verified.**
+
+  - `:app:compileDebugKotlin` — BUILD SUCCESSFUL.
+  - `:app:testDebugUnitTest` — **151/151 PASSED**.
+  - `:app:lintDebug` — 0 errors, 8 warnings.
+  - `:app:assembleDebug` — BUILD SUCCESSFUL.
+  - USB smoke: Settings shows «Тема приложения», «Тема читалки»,
+    «Режим темы читалки» with default «Как в приложении» and
+    «Адаптивный»; app theme radio is selectable.
+
+  **Not yet active:** reader theme resolution/application to reader and
+  preview, `theme.json` loader/fallback, author typography. These are
+  U14.2–U14.4.
+
+---
+
+- **2026-11-28 · U14.2 — ThemeLocator + loader/validation**
+
+  **What changed.**
+
+  1. `QuestStorage.themeFileForQuest(context, questFileUri)` — canonical
+     `<quest-folder>/theme.json` lookup; no flat fallback.
+  2. `QuestThemeLoader` — reads and parses `theme.json`; rejects invalid
+     JSON, unknown `schema_version`, invalid author id and blank display
+     name; removes unsafe asset paths with a warning; reports contrast
+     warnings without crashing.
+  3. `QuestThemeConfig.schemaVersion` now defaults to 0, so a missing
+     `schema_version` is rejected instead of silently treated as v1.
+  4. `QuestThemeLoaderTest` — valid theme, unknown schema, invalid id,
+     unsafe asset and low-contrast cases.
+  5. U14.2 progress; U14/Ф6.4 remains `◐` until reader/preview application.
+
+  **Verified.**
+
+  - `:app:testDebugUnitTest --tests com.myapp.adventure.data.theme.*` —
+    PASSED.
+  - Full compile is checked with the next U14.3 run.
+
+---
+
+- **2026-11-28 · U14.3 reader/preview theme application**
+
+  - `ReaderThemeHost` applies reader colours/shapes and reader typography:
+    no author theme/OVERRIDE = user reader theme + reader font;
+    AUTHOR = author colours/shapes + author font/scale;
+    ADAPTIVE = author colours/shapes + user reader font/size.
+  - `ReaderRoute` locates `theme.json` for a real quest and accepts a
+    preview theme URI; `EditorPreviewRequest` now carries
+    `themeFileUri`.
+  - The reader body uses the host font scope instead of overriding it
+    with the user reader font.
+  - `res/raw/test_theme.json` added and Setup seeds
+    `test_adventure/theme.json` for clean installs.
+  - Smoke: author serif applies; a distinct blue fixture was pushed to the
+    existing test quest for colour verification.
+
+  **Verified so far:** compile, 156 tests, lint 8 warnings, APK build.
+
+---
+
+- **2026-11-28 · U14.3 reader/preview colours + system bars**
+
+  - `ReaderThemeHost` now provides a full `Surface` (`background`,
+    `onBackground`) and maps author reader tokens into the Compose scheme;
+    the reader no longer leaks the app root background/content colour.
+  - HUD uses `surfaceVariant` mapped to `hudBackground`.
+  - Enabled choices use `primaryContainer`/`onPrimaryContainer` plus
+    `outline`, i.e. `choice_background`/`choice_text`/`choice_border`
+    instead of the accent-filled default button.
+  - System navigation/status bars are tinted to the reader background and
+    restored on reader exit.
+  - `res/raw/test_theme.json` is seeded by Setup; clean install now creates
+    both `quest.json` and `theme.json`.
+  - U14/Ф6.4 remains `◐` pending U14.4 tests/docs.
+
+  **Verified.**
+
+  - `:app:testDebugUnitTest` — **156/156 PASSED**.
+  - `:app:lintDebug` — 0 errors, 8 warnings.
+  - `:app:assembleDebug` — BUILD SUCCESSFUL.
+  - USB smoke: Author serif, blue background/choices/HUD/text, green
+    accent and themed system bars all render correctly.
+
+---
+
+- **2026-11-28 · U14.4 — resolver tests/fallback and U14 closure**
+
+  **What changed.**
+
+  1. `ReaderThemeResolver` + `ReaderThemePlan` — pure mode matrix:
+     no theme/OVERRIDE → user colours + user typography; AUTHOR → author
+     colours + author typography; ADAPTIVE → author colours + user
+     typography.
+  2. `ReaderThemeResolverTest` — four mode cases.
+  3. `ReaderThemeHost` consumes the plan instead of ad-hoc branches.
+  4. U14/Ф6.4 marked `☑`; U14.1–U14.4 closed.
+  5. Roadmap: **U15.0** minimal author theme editor (preset + core
+     tokens/font + save/delete `theme.json` + existing preview) placed
+     immediately after U14; full U15 remains later.
+
+  **Verified.**
+
+  - `:app:testDebugUnitTest` — **160/160 PASSED**.
+  - `:app:lintDebug` — 0 errors, 8 warnings.
+  - `:app:assembleDebug` — BUILD SUCCESSFUL.
+  - USB smoke from U14.3: author serif, full blue reader palette,
+    choice/HUD colours and system bars; Author/Adaptive switching works.
+
+  **Known deferred:** editor preview-theme smoke with a project that has
+  `theme.json`; full contrast UI (U4/F6.11); U15.0 editor itself.
+
+---
+
+- **2026-11-28 · U15.0 minimal author theme editor**
+
+  **What changed.**
+
+  1. `ThemeEditorViewModel` — loads the bound project's theme or a
+     default preset, applies presets, edits light/dark core tokens/font,
+     validates and writes `<project>/theme.json`, deletes the theme.
+  2. `ThemeEditorScreen` — Editor → «Действия» → «Тема»:
+     name, preset, light/dark tabs, 12 core reader colour fields, font,
+     scale, Save, Save+Preview, Delete confirmation.
+  3. `QuestThemePresets` — Paper / Blue / Night with accessible light/dark
+     palettes.
+  4. `QuestStorage.writeThemeFile` / `deleteThemeFile`.
+  5. Editor preview is forced to `AUTHOR` mode via
+     `force_author_theme`, so a saved author theme is visible regardless of
+     the global reader mode.
+  6. Navigation `editor_theme`; UI map and roadmap updated.
+  7. Full theme studio/assets/import-export remain out of scope.
+
+  **Verified.**
+
+  - `:app:testDebugUnitTest` — **160/160 PASSED**.
+  - `:app:lintDebug` — 0 errors, 8 warnings.
+  - `:app:assembleDebug` — BUILD SUCCESSFUL.
+  - USB smoke: create project → Theme → save → `theme.json` appears in
+    the project folder; Save+Preview opens the reader preview and applies
+    the saved theme.
+
+---
+
+- **2026-11-28 · U3 focus management implementation (manual audit pending)**
+
+  - `AdventureReaderScreen` now has a one-shot focus request after an
+    explicit choice: first enabled choice gets `FocusRequester` and
+    `BringIntoViewRequester`; focus is not moved on initial open, return
+    from menu, gate ticks or ordinary recomposition.
+  - Same-scene choices (e.g. potion/health) also trigger the one-shot
+    focus after recomposition.
+  - Disabled/gated choices are never a focus target; if no enabled choice
+    exists, the request is cleared without forcing focus.
+  - New scene text is marked `liveRegion = Polite`.
+  - U3/Ф6.5 remains `◐` until keyboard + TalkBack manual audit verifies the
+    five-choice scenario and no duplicate announcement.
+
+  **Verified:** compile, 160 tests, lint 8 warnings, APK build. Compose
+  focus is not visible in `uiautomator dump`, so the remaining check must
+  be keyboard/TalkBack smoke.

@@ -44,6 +44,8 @@ class ThemeRepository(
     @Volatile private var cachedThemeId: String = ThemeSelection.DEFAULT_THEME_ID
     @Volatile private var cachedNightMode: Int = ThemeSelection.DEFAULT_NIGHT_MODE
     @Volatile private var cachedCustomThemes: List<AppThemeConfig> = emptyList()
+    @Volatile private var cachedReaderThemeId: String? = null
+    @Volatile private var cachedReaderMode: ReaderThemeMode = ReaderThemeMode.Default
 
     private val initialized = CompletableDeferred<Unit>()
 
@@ -57,6 +59,12 @@ class ThemeRepository(
     private val _customThemes = MutableStateFlow<List<AppThemeConfig>>(emptyList())
     val customThemes: StateFlow<List<AppThemeConfig>> = _customThemes.asStateFlow()
 
+    private val _readerThemeId = MutableStateFlow<String?>(null)
+    val readerThemeId: StateFlow<String?> = _readerThemeId.asStateFlow()
+
+    private val _readerMode = MutableStateFlow(ReaderThemeMode.Default)
+    val readerMode: StateFlow<ReaderThemeMode> = _readerMode.asStateFlow()
+
     /** All available themes: built-in presets plus user-created ones. */
     val allThemes: StateFlow<List<AppThemeConfig>> =
         combine(selection, customThemes) { _, customs ->
@@ -69,6 +77,15 @@ class ThemeRepository(
             BuiltInThemes.byId(sel.themeId)
                 ?: customs.firstOrNull { it.id == sel.themeId }
                 ?: BuiltInThemes.DEFAULT
+        }.stateIn(scope, SharingStarted.Eagerly, BuiltInThemes.DEFAULT)
+
+    /** Reader fallback: null means "same as the app theme". */
+    val currentReaderTheme: StateFlow<AppThemeConfig> =
+        combine(currentTheme, readerThemeId, customThemes) { appTheme, readerId, customs ->
+            if (readerId == null) return@combine appTheme
+            BuiltInThemes.byId(readerId)
+                ?: customs.firstOrNull { it.id == readerId }
+                ?: appTheme
         }.stateIn(scope, SharingStarted.Eagerly, BuiltInThemes.DEFAULT)
 
     // ------------------------------------------------------------------
@@ -96,13 +113,24 @@ class ThemeRepository(
         val nightMode = prefs[ThemePreferences.KEY_NIGHT_MODE]
             ?: ThemeSelection.DEFAULT_NIGHT_MODE
         val customs = decodeCustomThemes(prefs[ThemePreferences.KEY_CUSTOM_THEMES])
+        val readerId = prefs[ThemePreferences.KEY_READER_THEME_ID]
+            ?.takeIf { id ->
+                BuiltInThemes.byId(id) != null || customs.any { it.id == id }
+            }
+        val readerMode = ReaderThemeMode.fromStorage(
+            prefs[ThemePreferences.KEY_READER_MODE],
+        )
 
         cachedThemeId = themeId
         cachedNightMode = nightMode
         cachedCustomThemes = customs
+        cachedReaderThemeId = readerId
+        cachedReaderMode = readerMode
 
         _selection.value = ThemeSelection(themeId, nightMode)
         _customThemes.value = customs
+        _readerThemeId.value = readerId
+        _readerMode.value = readerMode
     }
 
     /** Suspends until the initial DataStore read has populated the cache. */
@@ -115,6 +143,9 @@ class ThemeRepository(
     fun getThemeIdSync(): String = cachedThemeId
     fun getNightModeSync(): Int = cachedNightMode
     fun getCustomThemesSync(): List<AppThemeConfig> = cachedCustomThemes
+    fun getReaderThemeIdSync(): String? = cachedReaderThemeId
+    fun getReaderModeSync(): ReaderThemeMode = cachedReaderMode
+    fun getReaderThemeSync(): AppThemeConfig = currentReaderTheme.value
 
     fun getThemeByIdSync(id: String): AppThemeConfig =
         BuiltInThemes.byId(id)
@@ -137,6 +168,29 @@ class ThemeRepository(
         awaitInitialized()
         cachedNightMode = nightMode                    // optimistic update
         dataStore.edit { it[ThemePreferences.KEY_NIGHT_MODE] = nightMode }
+    }
+
+    suspend fun setReaderThemeId(themeId: String?) {
+        awaitInitialized()
+        val safeId = themeId?.takeIf { id ->
+            BuiltInThemes.byId(id) != null || cachedCustomThemes.any { it.id == id }
+        }
+        cachedReaderThemeId = safeId
+        _readerThemeId.value = safeId
+        dataStore.edit { prefs ->
+            if (safeId == null) {
+                prefs.remove(ThemePreferences.KEY_READER_THEME_ID)
+            } else {
+                prefs[ThemePreferences.KEY_READER_THEME_ID] = safeId
+            }
+        }
+    }
+
+    suspend fun setReaderMode(mode: ReaderThemeMode) {
+        awaitInitialized()
+        cachedReaderMode = mode
+        _readerMode.value = mode
+        dataStore.edit { it[ThemePreferences.KEY_READER_MODE] = mode.name }
     }
 
     suspend fun setTheme(themeId: String, nightMode: Int) {
