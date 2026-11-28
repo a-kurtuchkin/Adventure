@@ -20,6 +20,8 @@ import com.myapp.adventure.service.StepCounterConstants
 import com.myapp.adventure.service.StepCounterService
 import com.myapp.adventure.step.HealthConnectStepSource
 import com.myapp.adventure.step.StepSourceManager
+import com.myapp.adventure.utils.AccessibilitySettings
+import com.myapp.adventure.utils.AccessibilitySettingsManager
 import com.myapp.adventure.utils.FontManager
 import com.myapp.adventure.utils.FontScope
 import com.myapp.adventure.utils.FontSettings
@@ -44,6 +46,7 @@ data class SettingsUiState(
     val readerThemeId: String? = null,
     val readerMode: ReaderThemeMode = ReaderThemeMode.Default,
     val availableThemes: List<AppThemeConfig> = emptyList(),
+    val accessibility: AccessibilitySettings = AccessibilitySettings(),
     val fontSettings: FontSettings = FontSettings.Default,
     val availableFonts: List<String> = emptyList(),
     val loggingEnabled: Boolean = false,
@@ -88,6 +91,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 readerThemeId = ThemeManager.getReaderThemeId(ctx),
                 readerMode = ThemeManager.getReaderMode(ctx),
                 availableThemes = ThemeManager.getAllThemesSync(),
+                accessibility = AccessibilitySettingsManager.getSettings(ctx),
                 fontSettings = FontManager.getSettings(ctx),
                 availableFonts = FontManager.getAvailableFonts(ctx),
                 loggingEnabled = app.getSharedPreferences("adventure_prefs", 0)
@@ -132,6 +136,24 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (mode != ThemeManager.getReaderMode(app)) {
             ThemeManager.setReaderMode(app, mode)
             _uiState.update { it.copy(readerMode = mode) }
+        }
+    }
+
+    // ----- Accessibility -----
+
+    fun setHighContrast(enabled: Boolean) {
+        val app = getApplication<Application>()
+        AccessibilitySettingsManager.setHighContrast(app, enabled)
+        _uiState.update {
+            it.copy(accessibility = AccessibilitySettingsManager.getSettings(app))
+        }
+    }
+
+    fun setReduceMotion(enabled: Boolean) {
+        val app = getApplication<Application>()
+        AccessibilitySettingsManager.setReduceMotion(app, enabled)
+        _uiState.update {
+            it.copy(accessibility = AccessibilitySettingsManager.getSettings(app))
         }
     }
 

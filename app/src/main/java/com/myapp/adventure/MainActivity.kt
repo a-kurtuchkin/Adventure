@@ -15,6 +15,7 @@ import com.myapp.adventure.service.StepCounterConstants
 import com.myapp.adventure.service.StepCounterService
 import com.myapp.adventure.ui.AppNavHost
 import com.myapp.adventure.ui.theme.AdventureTheme
+import com.myapp.adventure.utils.AccessibilitySettingsManager
 import com.myapp.adventure.utils.FontManager
 import com.myapp.adventure.utils.Logger
 import com.myapp.adventure.utils.ThemeManager
@@ -27,6 +28,7 @@ class MainActivity : AppCompatActivity() {
         // afterwards causes a flash or a spurious recreate().
         ThemeManager.initialize(this)
         FontManager.initialize(this)
+        AccessibilitySettingsManager.initialize(this)
         runBlocking { ThemeManager.awaitInitialized() }
         ThemeManager.apply(this)
 

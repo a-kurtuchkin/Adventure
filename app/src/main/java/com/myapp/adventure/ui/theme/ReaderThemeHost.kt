@@ -28,6 +28,7 @@ import com.myapp.adventure.data.theme.ReaderColors
 import com.myapp.adventure.data.theme.ReaderThemeMode
 import com.myapp.adventure.data.theme.ReaderThemeResolver
 import com.myapp.adventure.data.theme.ReaderTypography
+import com.myapp.adventure.utils.AccessibilitySettingsManager
 import com.myapp.adventure.utils.FontManager
 import com.myapp.adventure.utils.FontScope
 import com.myapp.adventure.utils.ThemeManager
@@ -49,16 +50,24 @@ fun ReaderThemeHost(
 ) {
     val userTheme by ThemeManager.currentReaderThemeFlow.collectAsStateWithLifecycle()
     val fontSettings by FontManager.settings.collectAsStateWithLifecycle()
+    val accessibility by AccessibilitySettingsManager.settings.collectAsStateWithLifecycle()
 
     val plan = ReaderThemeResolver.resolve(
         hasAuthorTheme = questTheme != null,
         mode = mode,
     )
     val authorTheme = questTheme?.takeIf { plan.useAuthorColors }
-    val colorScheme = if (authorTheme != null) {
+    val baseColorScheme = if (authorTheme != null) {
         authorTheme.toReaderColorScheme(isDark)
     } else {
         userTheme.toColorScheme(isDark)
+    }
+    val colorScheme = remember(baseColorScheme, isDark, accessibility.highContrast) {
+        if (accessibility.highContrast) {
+            baseColorScheme.withHighContrast(isDark)
+        } else {
+            baseColorScheme
+        }
     }
     val shapes = if (authorTheme != null) {
         authorTheme.shapes.toShapes()

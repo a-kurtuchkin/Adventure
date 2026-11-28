@@ -256,6 +256,23 @@ fun SettingsScreen(
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
+        // ----- Accessibility -----
+        SectionHeader(stringResource(R.string.settings_accessibility_title))
+        CheckboxRow(
+            label = stringResource(R.string.settings_high_contrast),
+            checked = state.accessibility.highContrast,
+            enabled = true,
+            onCheckedChange = { viewModel.setHighContrast(it) },
+        )
+        CheckboxRow(
+            label = stringResource(R.string.settings_reduce_motion),
+            checked = state.accessibility.reduceMotion,
+            enabled = true,
+            onCheckedChange = { viewModel.setReduceMotion(it) },
+        )
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
         // ----- Fonts -----
         SectionHeader(stringResource(R.string.settings_fonts_title))
         TextButton(onClick = {

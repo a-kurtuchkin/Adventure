@@ -230,6 +230,15 @@ Rules:
 
 - High contrast, reduced motion, minimum font size, focus and semantic
   labels are user-owned and cannot be disabled by an author.
+- U9 base stores these switches outside the theme. High contrast is
+  **strict monochrome**: after the final app or reader scheme is resolved,
+  every `ColorScheme` role and every extended status colour becomes black
+  or white. Author colours are overridden. Controls keep their outlines
+  where Material provides them; disabled states may use platform opacity
+  (WCAG disabled-state exception). Theme-editor colour swatches and other
+  colour data remain content, not UI chrome.
+- Reduced motion disables navigation transitions across the app; future
+  reader animations must read the same accessibility flag.
 - Author colours are checked for WCAG AA text contrast; failures produce a
   warning (U14) and fallback for the affected token.
 - Author font family is used only in the reader/preview; it never changes

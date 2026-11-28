@@ -5,6 +5,11 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -57,6 +63,7 @@ import com.myapp.adventure.ui.setup.SetupScreen
 import com.myapp.adventure.ui.statistics.StatisticsScreen
 import com.myapp.adventure.ui.theme.FontScopeProvider
 import com.myapp.adventure.data.FileSaveStatus
+import com.myapp.adventure.utils.AccessibilitySettingsManager
 import com.myapp.adventure.utils.FontScope
 import com.myapp.adventure.utils.LastAdventureStore
 import kotlinx.serialization.SerialName
@@ -111,6 +118,17 @@ fun AppNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
     val context = LocalContext.current
+    val accessibility by AccessibilitySettingsManager.settings.collectAsStateWithLifecycle()
+    val navEnterTransition = if (accessibility.reduceMotion) {
+        EnterTransition.None
+    } else {
+        fadeIn(animationSpec = tween(700))
+    }
+    val navExitTransition = if (accessibility.reduceMotion) {
+        ExitTransition.None
+    } else {
+        fadeOut(animationSpec = tween(700))
+    }
     val editorViewModel = activityEditorViewModel()
     var lastAdventureUri by remember {
         mutableStateOf(LastAdventureStore.get(context))
@@ -177,6 +195,10 @@ fun AppNavHost(
     NavHost(
         navController = navController,
         startDestination = AppRoutes.Setup,
+        enterTransition = { navEnterTransition },
+        exitTransition = { navExitTransition },
+        popEnterTransition = { navEnterTransition },
+        popExitTransition = { navExitTransition },
     ) {
         composable<AppRoutes.Setup> {
             SetupScreen(

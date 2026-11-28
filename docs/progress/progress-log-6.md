@@ -1,4 +1,4 @@
-# Progress log — Ф6 onward
+﻿# Progress log — Ф6 onward
 
 Chronological, append-only. Each entry: date + task ID + short result +
 verification. This is the **single source of truth** for "what is done".
@@ -705,3 +705,214 @@ Entry format is the same as in
   **Verified:** compile, 160 tests, lint 8 warnings, APK build. Compose
   focus is not visible in `uiautomator dump`, so the remaining check must
   be keyboard/TalkBack smoke.
+
+---
+
+- **2026-11-28 · U3 focus timing fix (manual audit pending)**
+
+  - Focus request now waits for the new scene layout (`withFrameNanos`),
+    scrolls the first enabled choice into view first, waits another frame,
+    then requests focus.
+  - The one-shot trigger now reacts to scene/stats/flags/choice changes,
+    so same-scene choices also restore focus.
+  - Root-cause hypothesis: the previous request ran while the old choice
+    was still composed; Compose fell back to the first HUD focusable
+    («Меню») when it disappeared.
+  - U3 remains `◐`; device was disconnected before the new APK could be
+    installed. Full tests 160/160, lint 8 warnings, APK build successful.
+
+---
+
+- **2026-11-28 · U3 focus follow-up**
+
+  - The previous request ran before the replacement choice was laid out;
+    Compose then fell back to the HUD «Меню». Focus now waits one frame,
+    scrolls the target into view, waits for layout settle, clears
+    the old focus and requests the first enabled choice.
+  - A debug log confirmed the request executes after the scene/stats
+    change. A D-pad activation after the transition activated a choice
+    instead of opening «Меню».
+  - Debug logging was removed; APK installed.
+  - U3 remains `◐` until the user confirms first-choice focus and TalkBack
+    announcement (including no duplicate live-region reading).
+
+---
+
+- **2026-11-28 · U3 accepted**
+
+  User confirmed: after a scene transition the first available choice
+  receives focus; D-pad activation works; same-scene actions restore focus;
+  no fallback to «Меню». U3/Ф6.5 → `☑`.
+
+---
+
+- **2026-11-28 · U2 HUD semantics implementation (TalkBack audit pending)**
+
+  1. `AdventureReaderScreen` HUD buttons now expose `contentDescription`
+     values «Здоровье: N», «Инвентарь: N», «Журнал: N».
+  2. HUD child `Text` semantics are cleared so TalkBack does not read the
+     emoji/count text twice.
+  3. Gate progress text (`tv_steps_required` equivalent) is marked
+     `liveRegion = Polite`.
+  4. U2 is `◐`, Ф6.6 is `◐`; only the device TalkBack audit remains.
+
+  **Verified:**
+
+  - `:app:assembleDebug` — BUILD SUCCESSFUL.
+  - `:app:testDebugUnitTest` — **160/160 PASSED**.
+  - `:app:lintDebug` — 0 errors, 8 warnings; no ContentDescription issue.
+  - UIAutomator content descriptions: «Здоровье: 0», «Инвентарь: 2»,
+    «Журнал: 1».
+
+  **Pending:** TalkBack must read the HUD meaningfully and announce gate
+  progress without duplicate noise. U2/Ф6.6 move to `☑` only after that
+  confirmation.
+
+---
+
+- **2026-11-28 · U2 accepted**
+
+  User confirmed TalkBack reads the HUD meaningfully and announces gate
+  progress without duplicate noise. U2/Ф6.6 → `☑`.
+
+---
+
+- **2026-11-28 · U5 adaptive reader padding (manual smoke pending)**
+
+  1. `ReaderLayoutSpec` selects padding by window size:
+     phone portrait `16/16`, phone landscape `24/8`, tablet `24/20`.
+  2. Tablet detection uses `min(width, height) >= 600dp`, so a wide phone
+     in landscape is not mistaken for a tablet.
+  3. `rememberReaderLayoutSpec()` uses `LocalWindowInfo.containerSize`
+     and `LocalDensity`; no `LocalConfiguration.screenWidthDp` lint
+     warnings.
+  4. `AdventureReaderScreen` applies horizontal/vertical adaptive padding
+     instead of the fixed `16.dp`.
+  5. No fixed `400dp` or `maxHeight` remains in the main reader.
+  6. U5/Ф6.7 remain `◐` until manual phone portrait/landscape/tablet
+     smoke is confirmed.
+
+  **Verified:**
+
+  - `:app:testDebugUnitTest` — **165/165 PASSED** (5 new layout tests).
+  - `:app:lintDebug` — 0 errors, 8 warnings.
+  - `:app:assembleDebug` — BUILD SUCCESSFUL.
+  - APK installed on RMX3830; phone portrait, phone landscape,
+    simulated-tablet portrait and simulated-tablet landscape dumps showed
+    the reader laid out without crash. Manual visual smoke is still
+    required.
+
+---
+
+- **2026-11-28 · U5 scene-text spacing follow-up**
+
+  Manual smoke on physical phone and tablet passed the adaptive layout,
+  but the scene text was too close to the HUD and choices. Added a
+  `48.dp` gap above the story text and before the gate/actions block.
+  The gap is defined once as `SceneTextGap` and is used in both places.
+
+  **Verified:** 165/165 tests, 0 lint errors / 8 warnings, APK build
+  successful and installed. U5/Ф6.7 remain `◐` until the revised spacing
+  is visually confirmed.
+
+---
+
+- **2026-11-28 · U5 accepted**
+
+  User confirmed the adaptive layout, 48 dp scene-text gaps and scrolling
+  on a physical phone and tablet. U5/Ф6.7 → `☑`.
+
+---
+
+- **2026-11-28 · Reader gate banner alignment and warning colour**
+
+  Gate progress text is now centered like the scene text and uses
+  `MaterialTheme.colorScheme.error`. In the reader theme, `error` is
+  mapped from the reader `warning` token, so it follows the user's or
+  author's warning colour instead of blending into `onSurfaceVariant`.
+
+  **Verified:** 165/165 tests, 0 lint errors / 8 warnings, APK build
+  successful.
+
+  **Accepted:** user confirmed the centered gate text and warning colour
+  on device.
+
+---
+
+- **2026-11-28 · U6 text column width (visual check pending)**
+
+  Scene text is now centered inside a `Box` and capped at `640.dp`
+  (`StoryTextMaxWidth`). The cap is smaller than the tablet content width
+  but larger than any phone content width, so phone layout is unchanged.
+  Gate banner and choice buttons remain full width, per the agreed scope.
+
+  **Verified:** 165/165 tests, 0 lint errors / 8 warnings, APK build
+  successful and installed.
+
+  **Accepted:** user confirmed the 640 dp text column on tablet.
+  U6/Ф6.8 → `☑`.
+
+---
+
+- **2026-11-28 · U7 Unicode audit (RTL smoke pending)**
+
+  Agreed scope: platform Minikin fallback, Android `Paint.hasGlyph`
+  probe, `supportsRtl` + forced-RTL smoke; no new fonts or dependencies.
+
+  1. `Logger` already formats timestamps with `Locale.ROOT`; no
+     `Locale.getDefault()` remains there.
+  2. `AndroidManifest.xml` already has `android:supportsRtl="true"`.
+  3. Added `UnicodeFontCoverageInstrumentedTest`:
+     - loads every bundled font;
+     - probes Latin, Cyrillic, punctuation, `₽`, Arabic, Hebrew, emoji
+       and CJK representative glyphs;
+     - accepts a glyph when the bundled font or the system fallback
+       covers it;
+     - verifies an unknown font falls back to `Typeface.DEFAULT`.
+  4. `Paint.hasGlyph` requires one code point per probe; multi-character
+     strings returned false and were replaced with single glyphs.
+  5. Fixed the stale `ReaderSlotsScreenInstrumentedTest` call after the
+     U11 global-menu parameters were added.
+
+  **Verified:** instrumented **7/7** on RMX3830, unit **165/165**,
+  lint 0 errors / 8 warnings, `assembleDebug` successful.
+  `connectedDebugAndroidTest` uninstalled/reinstalled the debug APK, so
+  its local app data was reset before the final install.
+
+  **Remaining:** forced-RTL visual smoke of reader/HUD/menu/choices.
+  U7/Ф6.9 stay `◐` until confirmed.
+
+---
+
+- **2026-11-28 · U7 accepted**
+
+  User enabled Force RTL layout direction and confirmed the reader, HUD,
+  menu and choices remain usable. `adb debug.force_rtl` alone did not
+  switch the app layout, so the Developer-options toggle was used.
+  U7/Ф6.9 → `☑`.
+
+---
+
+- **2026-11-28 · U9.base accessibility controls (smoke pending)**
+
+  1. Added `AccessibilitySettingsManager` with `highContrast` and
+     `reduceMotion`, persisted in `accessibility_prefs` and exposed as a
+     `StateFlow`; initialized in `MainActivity`.
+  2. Settings has a new «Доступность» section with both switches.
+  3. High contrast is strict monochrome and is applied after the
+     app/reader theme resolves: every `ColorScheme` role, surface
+     container and extended status colour becomes black or white. Author
+     themes cannot disable it; disabled states may use platform opacity.
+  4. Reduced motion is provided through `LocalReduceMotion` and disables
+     `NavHost` enter/exit/pop transitions app-wide.
+  5. Added `HighContrastThemeTest` asserting that every scheme role and
+     all extended status colours are black/white, including low-contrast
+     input schemes.
+  6. Documented the accessibility priority in `docs/theming.md`.
+
+  **Verified:** unit **170/170**, lint 0 errors / 8 warnings,
+  `assembleDebug` successful. Device smoke: both Settings checkboxes
+  toggled successfully; `accessibility_prefs.xml` contains
+  `high_contrast=true` and `reduce_motion=true` after the toggles.
+  Visual reader/app high-contrast and restart smoke are still pending;
+  U9/Ф6.10 stay `◐`.

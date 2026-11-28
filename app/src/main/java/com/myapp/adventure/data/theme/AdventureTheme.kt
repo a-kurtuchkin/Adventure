@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myapp.adventure.data.theme.AppThemeConfig
 import com.myapp.adventure.data.theme.BuiltInThemes
+import com.myapp.adventure.utils.AccessibilitySettingsManager
 import com.myapp.adventure.utils.FontManager
 import com.myapp.adventure.utils.FontScope
 import com.myapp.adventure.utils.FontSettings
@@ -59,12 +60,15 @@ fun AdventureTheme(
     val context = LocalContext.current
     val liveConfig by ThemeManager.currentThemeFlow.collectAsStateWithLifecycle()
     val resolvedConfig = config ?: liveConfig
+    val accessibility by AccessibilitySettingsManager.settings.collectAsStateWithLifecycle()
 
-    val colorScheme = remember(resolvedConfig, isDark) {
-        resolvedConfig.toColorScheme(isDark)
+    val colorScheme = remember(resolvedConfig, isDark, accessibility.highContrast) {
+        val base = resolvedConfig.toColorScheme(isDark)
+        if (accessibility.highContrast) base.withHighContrast(isDark) else base
     }
-    val extendedColors = remember(resolvedConfig, isDark) {
-        resolvedConfig.toExtendedColors(isDark)
+    val extendedColors = remember(resolvedConfig, isDark, accessibility.highContrast) {
+        val base = resolvedConfig.toExtendedColors(isDark)
+        if (accessibility.highContrast) base.withHighContrast(isDark) else base
     }
     val shapes = remember(resolvedConfig) { resolvedConfig.shapes.toShapes() }
 
@@ -95,6 +99,7 @@ fun AdventureTheme(
         LocalAdventureFontSettings provides fontSettings,
         LocalAdventureThemeConfig provides resolvedConfig,
         LocalAdventureExtendedColors provides extendedColors,
+        LocalReduceMotion provides accessibility.reduceMotion,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

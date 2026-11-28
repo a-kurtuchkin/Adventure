@@ -83,7 +83,7 @@ their Back action; the kebab is additive.
 | `adventure_details` | `AdventureDetailsScreen` | Full description, author, counts, «Читать», «Начать заново», «Загрузить слот», «Удалить приключение» | Library row |
 | `statistics` | `StatisticsScreen` | Step statistics | Menu or global kebab |
 | `logs` | `LogViewerScreen` | View/copy/clear the app log | Settings only |
-| `settings` | `SettingsScreen` | Permissions, Health Connect, theme, fonts, logging/logs | Menu or global kebab |
+| `settings` | `SettingsScreen` | Permissions, Health Connect, theme, accessibility, fonts, logging/logs | Menu or global kebab |
 | `editor` | `EditorRoute` → `EditorScenesList` | Edit the current adventure | Menu → Create or global kebab |
 | `editor_meta` | `EditMetaRoute` | Adventure metadata | Editor actions |
 | `editor_variables` | `VariablesRoute` | Variable declarations | Editor actions |

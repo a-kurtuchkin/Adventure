@@ -2,12 +2,15 @@ package com.myapp.adventure.ui.reader
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,14 +29,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -42,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myapp.adventure.R
+import kotlinx.coroutines.delay
 import com.myapp.adventure.engine.ChoiceState
 import com.myapp.adventure.engine.Reason
 import com.myapp.adventure.engine.ir.Choice
@@ -66,6 +74,9 @@ import com.myapp.adventure.utils.FontScope
  * replace its content. Blocking loading/startup dialogs are rendered by
  * the owning route ([ReaderRoute]) as Compose dialogs.
  */
+private val SceneTextGap = 48.dp
+private val StoryTextMaxWidth = 640.dp
+
 private enum class ReaderOverlay(val key: String) {
     HEALTH("health"),
     INVENTORY("inventory"),
@@ -98,6 +109,7 @@ fun AdventureReaderScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val readerLayout = rememberReaderLayoutSpec()
     val scene = viewModel.currentScene()
     val currentSection = if (state.previewMode) AppSection.Editor else AppSection.Reader
     val choiceStates = viewModel.getChoiceStates()
@@ -106,13 +118,29 @@ fun AdventureReaderScreen(
     }?.first
     val choiceFocusRequester = remember { FocusRequester() }
     val choiceBringIntoView = remember { BringIntoViewRequester() }
+    val focusManager = LocalFocusManager.current
     var focusAfterChoice by remember { mutableStateOf(false) }
 
-    LaunchedEffect(state.currentSceneId, choiceStates, focusAfterChoice) {
+    LaunchedEffect(
+        state.currentSceneId,
+        state.stats,
+        state.flags,
+        choiceStates,
+        focusAfterChoice,
+    ) {
         if (focusAfterChoice) {
+            // Wait for the new scene's layout before focusing. Focussing in
+            // the same frame as the click lets Compose fall back to the HUD
+            // menu when the old Button disappears.
+            withFrameNanos { }
+            delay(50)
             if (firstEnabledChoice != null) {
-                choiceFocusRequester.requestFocus()
-                choiceBringIntoView.bringIntoView()
+                runCatching {
+                    choiceBringIntoView.bringIntoView()
+                    withFrameNanos { }
+                    focusManager.clearFocus(force = true)
+                    choiceFocusRequester.requestFocus()
+                }
             }
             focusAfterChoice = false
         }
@@ -259,7 +287,10 @@ fun AdventureReaderScreen(
         modifier = modifier
             .fillMaxSize()
             .safeDrawingPadding()
-            .padding(16.dp),
+            .padding(
+                horizontal = readerLayout.horizontalPadding,
+                vertical = readerLayout.verticalPadding,
+            ),
     ) {
         ReaderHud(
             previewMode = state.previewMode,
@@ -291,7 +322,7 @@ fun AdventureReaderScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(top = 8.dp),
+                .padding(top = SceneTextGap),
         ) {
             val endMessage = state.storyEndedMessage
             val bodyText = when {
@@ -310,21 +341,30 @@ fun AdventureReaderScreen(
                 else -> scene?.text.orEmpty()
             }
             val storyText: @Composable () -> Unit = {
-                Text(
-                    text = bodyText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                )
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Text(
+                        text = bodyText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .widthIn(max = StoryTextMaxWidth)
+                            .fillMaxWidth()
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             }
             if (useReaderFontScope) {
                 FontScopeProvider(FontScope.READER) { storyText() }
             } else {
                 storyText()
             }
+
+            Spacer(Modifier.height(SceneTextGap))
 
             if (!state.isDead && endMessage == null && state.isGateActive) {
                 GateBanner(
@@ -397,6 +437,10 @@ private fun ReaderHud(
     onJournalClick: () -> Unit,
     onDebugClick: () -> Unit,
 ) {
+    val healthDescription = stringResource(R.string.reader_hud_health_desc, health)
+    val inventoryDescription = stringResource(R.string.reader_hud_inventory_desc, inventory)
+    val journalDescription = stringResource(R.string.reader_hud_journal_desc, journal)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -412,25 +456,37 @@ private fun ReaderHud(
             )
         }
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = onHealthClick) {
+        TextButton(
+            onClick = onHealthClick,
+            modifier = Modifier.semantics { contentDescription = healthDescription },
+        ) {
             Text(
                 text = stringResource(R.string.reader_hud_health_fmt, health),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clearAndSetSemantics { },
             )
         }
-        TextButton(onClick = onInventoryClick) {
+        TextButton(
+            onClick = onInventoryClick,
+            modifier = Modifier.semantics { contentDescription = inventoryDescription },
+        ) {
             Text(
                 text = stringResource(R.string.reader_hud_inventory_fmt, inventory),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clearAndSetSemantics { },
             )
         }
-        TextButton(onClick = onJournalClick) {
+        TextButton(
+            onClick = onJournalClick,
+            modifier = Modifier.semantics { contentDescription = journalDescription },
+        ) {
             Text(
                 text = stringResource(R.string.reader_hud_journal_fmt, journal),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clearAndSetSemantics { },
             )
         }
         Spacer(Modifier.weight(1f))
@@ -474,10 +530,14 @@ private fun GateBanner(
     Text(
         text = progressText + hcHint,
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 4.dp),
+            .padding(top = 4.dp)
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+            },
     )
 }
 

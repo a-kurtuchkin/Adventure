@@ -260,6 +260,9 @@
     <string name="reader_hud_health_fmt">❤️ %1$d</string>
     <string name="reader_hud_inventory_fmt">🎒 %1$d</string>
     <string name="reader_hud_journal_fmt">📖 %1$d</string>
+    <string name="reader_hud_health_desc">Здоровье: %1$d</string>
+    <string name="reader_hud_inventory_desc">Инвентарь: %1$d</string>
+    <string name="reader_hud_journal_desc">Журнал: %1$d</string>
 
     <!-- HUD: dialogs -->
     <string name="reader_health_dialog_title">❤️ Здоровье</string>
@@ -371,6 +374,9 @@
     <string name="settings_logging">Включить запись лога в файл</string>
     <string name="settings_open_logs">Открыть логи</string>
     <string name="settings_health_connect">Синхронизация с Health Connect</string>
+    <string name="settings_accessibility_title">Доступность</string>
+    <string name="settings_high_contrast">Высокий контраст</string>
+    <string name="settings_reduce_motion">Уменьшить движение</string>
     <string name="settings_fonts_title">Шрифты</string>
     <string name="settings_font_reader_label">Шрифт текста приключений:</string>
     <string name="settings_font_interface_label">Шрифт интерфейса:</string>

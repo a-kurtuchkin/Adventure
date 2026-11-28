@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.myapp.adventure.data.ProgressData
 import com.myapp.adventure.data.SaveSlot
+import com.myapp.adventure.ui.AppSection
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +36,9 @@ class ReaderSlotsScreenInstrumentedTest {
                 error = null,
                 currentChapterNumber = 4,
                 onBack = {},
+                currentSection = AppSection.Reader,
+                canOpenReader = false,
+                onNavigateGlobal = {},
                 onCreate = onCreate,
                 onLoad = onLoad,
                 onDelete = onDelete,
