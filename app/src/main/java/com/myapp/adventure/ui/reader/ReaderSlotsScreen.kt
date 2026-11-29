@@ -1,5 +1,7 @@
 package com.myapp.adventure.ui.reader
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,10 +24,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -178,6 +188,14 @@ fun ReaderSlotsScreen(
         val defaultName =
             stringResource(R.string.reader_slots_default_name_fmt, currentChapterNumber)
         var name by rememberSaveable { mutableStateOf(defaultName) }
+        val fieldFocusRequester = remember { FocusRequester() }
+        val cancelFocusRequester = remember { FocusRequester() }
+        val confirmFocusRequester = remember { FocusRequester() }
+        val cancelInteraction = remember { MutableInteractionSource() }
+        val confirmInteraction = remember { MutableInteractionSource() }
+
+        BackHandler { showCreateDialog = false }
+
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
             title = { Text(stringResource(R.string.reader_slots_create_title)) },
@@ -189,6 +207,24 @@ fun ReaderSlotsScreen(
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .focusRequester(fieldFocusRequester)
+                        .onPreviewKeyEvent { event ->
+                            if (event.type != KeyEventType.KeyDown) {
+                                false
+                            } else {
+                                when (event.key) {
+                                    Key.Back,
+                                    Key.Escape,
+                                    Key.DirectionDown,
+                                    Key.Tab,
+                                    -> {
+                                        cancelFocusRequester.requestFocus()
+                                        true
+                                    }
+                                    else -> false
+                                }
+                            }
+                        }
                         .testTag(ReaderSlotsTestTags.NAME_FIELD),
                 )
             },
@@ -199,13 +235,23 @@ fun ReaderSlotsScreen(
                         onCreate(name.trim())
                     },
                     enabled = name.isNotBlank(),
-                    modifier = Modifier.testTag(ReaderSlotsTestTags.CREATE_CONFIRM),
+                    modifier = Modifier
+                        .focusRequester(confirmFocusRequester)
+                        .readerFocusRing(confirmInteraction)
+                        .testTag(ReaderSlotsTestTags.CREATE_CONFIRM),
+                    interactionSource = confirmInteraction,
                 ) {
                     Text(stringResource(R.string.dialog_create))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCreateDialog = false }) {
+                TextButton(
+                    onClick = { showCreateDialog = false },
+                    modifier = Modifier
+                        .focusRequester(cancelFocusRequester)
+                        .readerFocusRing(cancelInteraction),
+                    interactionSource = cancelInteraction,
+                ) {
                     Text(stringResource(R.string.dialog_cancel))
                 }
             },

@@ -100,6 +100,7 @@ fun AdventureTheme(
         LocalAdventureThemeConfig provides resolvedConfig,
         LocalAdventureExtendedColors provides extendedColors,
         LocalReduceMotion provides accessibility.reduceMotion,
+        LocalHighContrast provides accessibility.highContrast,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.myapp.adventure.R
 import com.myapp.adventure.data.theme.QuestThemeConfig
 import com.myapp.adventure.data.theme.QuestThemeLoader
 import com.myapp.adventure.data.theme.QuestThemePreset
@@ -54,7 +55,7 @@ class ThemeEditorViewModel(application: Application) : AndroidViewModel(applicat
         if (project == null) {
             _state.value = ThemeEditorUiState(
                 isLoading = false,
-                error = "Сначала сохраните проект",
+                error = context.getString(R.string.theme_error_project_not_saved),
             )
             return
         }
@@ -71,7 +72,9 @@ class ThemeEditorViewModel(application: Application) : AndroidViewModel(applicat
         if (themeUri != null && loaded == null) {
             viewModelScope.launch {
                 _events.send(
-                    ThemeEditorEvent.Message("theme.json повреждён; показана заготовка")
+                    ThemeEditorEvent.Message(
+                        context.getString(R.string.theme_error_corrupt_fallback),
+                    )
                 )
             }
         }
@@ -104,7 +107,9 @@ class ThemeEditorViewModel(application: Application) : AndroidViewModel(applicat
             if (parsed.theme == null) {
                 _state.value = _state.value.copy(isSaving = false)
                 _events.send(
-                    ThemeEditorEvent.Message(parsed.error ?: "Тема не прошла проверку")
+                    ThemeEditorEvent.Message(
+                        parsed.error ?: context.getString(R.string.theme_error_validation_failed),
+                    )
                 )
                 return@launch
             }
@@ -118,7 +123,9 @@ class ThemeEditorViewModel(application: Application) : AndroidViewModel(applicat
                 theme = parsed.theme,
             )
             if (!saved) {
-                _events.send(ThemeEditorEvent.Message("Не удалось сохранить тему"))
+                _events.send(
+                    ThemeEditorEvent.Message(context.getString(R.string.theme_error_save_failed)),
+                )
                 return@launch
             }
             parsed.warnings.firstOrNull()?.let {
@@ -134,7 +141,9 @@ class ThemeEditorViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             val deleted = QuestStorage.deleteThemeFile(context, project.fileUri.toUri())
             if (!deleted) {
-                _events.send(ThemeEditorEvent.Message("Не удалось удалить тему"))
+                _events.send(
+                    ThemeEditorEvent.Message(context.getString(R.string.theme_error_delete_failed)),
+                )
                 return@launch
             }
             _state.value = state.copy(

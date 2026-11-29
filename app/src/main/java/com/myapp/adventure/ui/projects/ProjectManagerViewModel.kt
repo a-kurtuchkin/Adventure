@@ -48,7 +48,9 @@ class ProjectManagerViewModel(application: Application) : AndroidViewModel(appli
 
     fun createProject() {
         viewModelScope.launch {
-            val project = repository.create("Новый квест")
+            val project = repository.create(
+            getApplication<Application>().getString(R.string.project_default_title),
+        )
             if (project == null) {
                 _events.send(
                     ProjectManagerEvent.Message(

@@ -29,6 +29,9 @@ You extend the app, add features, or integrate new step sources.
   and the U11 navigation baseline.
 - [Theming](./theming.md) — app/reader/author token contract, storage,
   reader modes and accessibility priority (U13).
+- [Reader accessibility](./reader-accessibility.md) — semantics, focus,
+  adaptive layout, Unicode/RTL, accessibility settings, theme priority,
+  audit results and known limitations.
 - [Engine architecture](./engine-architecture.md) — deep dive into the
   `:engine` module: IR, parser, runtime, analyzer.
 - [Engine types](./engine-types.md) — the variable type system (Ф2):

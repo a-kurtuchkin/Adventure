@@ -1,0 +1,758 @@
+<resources>
+    <!--
+    All user-facing UI strings live in this file.
+    See docs/i18n-policy.md for conventions and scope.
+
+    Hard order (enforced by StringResourceOrderTest):
+      1. shared app/actions/icons/labels
+      2. shared dialogs
+      3. main menu
+      4. library/projects/details
+      5. reader/debug
+      6. statistics
+      7. settings
+      8. theme
+      9. editor
+      10. setup
+      11. log viewer
+      12. services/import
+      13. technical / translatable=false
+      14. plurals (last)
+
+    Keys are sorted alphabetically inside each section. Do not rename
+    keys or reorder sections without updating the validator.
+    -->
+
+    <!-- ============================================================ -->
+    <!-- 01. SHARED: APP, ACTIONS, ICONS, LABELS -->
+    <!-- ============================================================ -->
+    <string name="action_back">← Назад</string>
+    <string name="action_debug">🐞</string>
+    <string name="action_global_menu">Меню приложения</string>
+    <string name="action_menu">Меню</string>
+    <string name="action_redo">↷</string>
+    <string name="action_undo">↶</string>
+    <string name="label_empty">(пусто)</string>
+    <string name="label_without_title">(без названия)</string>
+
+    <!-- ============================================================ -->
+    <!-- 02. SHARED: DIALOGS -->
+    <!-- ============================================================ -->
+    <string name="dialog_apply">Применить</string>
+    <string name="dialog_cancel">Отмена</string>
+    <string name="dialog_chapter_steps_average_hint">Средний пользователь проходит ~6000 шагов в день (~60 минут ходьбы).</string>
+    <string name="dialog_chapter_steps_custom_hint">Например, 2500</string>
+    <string name="dialog_chapter_steps_custom_label">Своё значение:</string>
+    <string name="dialog_chapter_steps_preset_1000">🚶 1 000 шагов  (≈ 10 минут)</string>
+    <string name="dialog_chapter_steps_preset_4000">🚶 4 000 шагов  (≈ 40 минут)</string>
+    <string name="dialog_chapter_steps_preset_500">🚶 500 шагов  (≈ 5 минут)</string>
+    <string name="dialog_chapter_steps_preset_8000">🚶 8 000 шагов  (≈ 1 ч 20 мин)</string>
+    <string name="dialog_chapter_steps_repeatable">↻ Повторять гейт при каждом входе</string>
+    <string name="dialog_chapter_steps_repeatable_hint">Выкл.: гейт сработает один раз, дальше глава/путь открыты. Вкл.: каждый вход в сцену снова требует шагов (например, путь между локациями).</string>
+    <string name="dialog_chapter_steps_title">Сколько шагов нужно пройти, чтобы открыть следующую главу?</string>
+    <string name="dialog_clear">Очистить</string>
+    <string name="dialog_close">Закрыть</string>
+    <string name="dialog_create">Создать</string>
+    <string name="dialog_declare">Объявить</string>
+    <string name="dialog_delete">Удалить</string>
+    <string name="dialog_done">Готово</string>
+    <string name="dialog_edit_choice_tags_add_effect">+ Эффект</string>
+    <string name="dialog_edit_meta_author_hint">Автор</string>
+    <string name="dialog_edit_meta_description_hint">Описание</string>
+    <string name="dialog_edit_meta_title_hint">Название приключения</string>
+    <string name="dialog_later">Позже</string>
+    <string name="dialog_new_scene_id_note">ID будет сгенерирован из названия автоматически.</string>
+    <string name="dialog_ok">ОК</string>
+    <string name="dialog_replace">Заменить</string>
+    <string name="dialog_restore">Восстановить</string>
+    <string name="dialog_save">Сохранить</string>
+    <string name="dialog_story_stats_chapters_section">По главам</string>
+    <string name="dialog_story_stats_lengths_section">Длина сцен</string>
+
+    <!-- ============================================================ -->
+    <!-- 03. MENU -->
+    <!-- ============================================================ -->
+    <string name="menu_create">Редактор</string>
+    <string name="menu_library">Библиотека</string>
+    <string name="menu_projects">Проекты</string>
+    <string name="menu_reader_continue">Читалка / Продолжить</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_statistics">Статистика</string>
+    <string name="menu_statistics_steps">Статистика шагов</string>
+
+    <!-- ============================================================ -->
+    <!-- 04. LIBRARY / PROJECTS / DETAILS -->
+    <!-- ============================================================ -->
+    <string name="details_delete">Удалить приключение</string>
+    <string name="details_delete_confirm">Удалить</string>
+    <string name="details_delete_error">Не удалось удалить приключение</string>
+    <string name="details_delete_message">Файл приключения, автосохранение и все ручные сохранения будут удалены. Это действие нельзя отменить.</string>
+    <string name="details_delete_title">Удалить приключение?</string>
+    <string name="details_error">Не удалось загрузить приключение</string>
+    <string name="details_header">Приключение</string>
+    <string name="details_load_slot">Загрузить слот</string>
+    <string name="details_loading">Загрузка приключения…</string>
+    <string name="details_meta_fmt">Глав: %1$d · Сцен: %2$d</string>
+    <string name="details_read">Читать</string>
+    <string name="details_restart">Начать заново</string>
+    <string name="details_restart_confirm">Начать</string>
+    <string name="details_restart_message">Автосохранение будет сброшено. Ручные сохранения останутся.</string>
+    <string name="details_restart_title">Начать заново?</string>
+    <string name="details_retry">Повторить</string>
+    <string name="library_loading">Загрузка…</string>
+    <string name="library_title">Мои приключения</string>
+    <string name="library_toast_folder_access_error_fmt">Ошибка доступа к папке: %1$s</string>
+    <string name="library_toast_folder_not_selected">Папка не выбрана</string>
+    <string name="project_copy_suffix_fmt">%1$s (копия)</string>
+    <string name="project_default_title">Новый квест</string>
+    <string name="projects_create">Создать новый проект</string>
+    <string name="projects_create_error">Не удалось создать проект</string>
+    <string name="projects_delete">Удалить</string>
+    <string name="projects_delete_confirm">Удалить</string>
+    <string name="projects_delete_error">Не удалось удалить проект</string>
+    <string name="projects_delete_message">Проект «%1$s» будет удалён вместе с черновиком. Это действие нельзя отменить.</string>
+    <string name="projects_delete_title">Удалить проект?</string>
+    <string name="projects_duplicate">Дублировать</string>
+    <string name="projects_duplicate_error">Не удалось дублировать проект</string>
+    <string name="projects_empty">Проектов пока нет. Создайте первый.</string>
+    <string name="projects_loading">Загрузка проектов…</string>
+    <string name="projects_title">Проекты</string>
+
+    <!-- ============================================================ -->
+    <!-- 05. READER / DEBUG PANEL -->
+    <!-- ============================================================ -->
+    <string name="debug_add_flag">+ Флаг</string>
+    <string name="debug_add_flag_title">Добавить флаг</string>
+    <string name="debug_add_stat">+ Стат</string>
+    <string name="debug_add_stat_title">Добавить стат</string>
+    <string name="debug_current_scene_fmt">Текущая сцена: %1$s</string>
+    <string name="debug_edit">изм.</string>
+    <string name="debug_edit_stat_title">Изменить значение</string>
+    <string name="debug_flags_title">Флаги</string>
+    <string name="debug_gate_explanation">Симуляция прогресса шагомера. При достижении порога глава откроется.</string>
+    <string name="debug_gate_open">Открыть главу сейчас</string>
+    <string name="debug_gate_progress_fmt">Сцена «%1$s»: пройдено %2$d из %3$d (осталось %4$d)</string>
+    <string name="debug_gate_remaining_label">Осталось шагов</string>
+    <string name="debug_gate_title">Шаги до следующей главы</string>
+    <string name="debug_name_label">Имя</string>
+    <string name="debug_no_flags">(нет флагов)</string>
+    <string name="debug_no_stats">(нет статов)</string>
+    <string name="debug_reset_confirm">Сбросить</string>
+    <string name="debug_reset_message">Сбросить флаги и статы к начальному состоянию?</string>
+    <string name="debug_reset_title">Сбросить?</string>
+    <string name="debug_reset_to_initial">Сбросить к начальному состоянию</string>
+    <string name="debug_stats_title">Статы</string>
+    <string name="debug_title">Отладка</string>
+    <string name="debug_value_label">Значение</string>
+    <string name="debug_value_number_label">Значение (число)</string>
+    <string name="reader_broken_dialog_intro_fmt">Файл повреждён (%1$d ошибок):\n\n</string>
+    <string name="reader_broken_dialog_title">Не удалось открыть</string>
+    <string name="reader_choice_disabled_reason_fmt">Недоступно: %1$s</string>
+    <string name="reader_choice_gate_reason">Сначала пройдите шаги</string>
+    <string name="reader_choice_reason_compare_fmt">нужно: %1$s %2$s %3$d (сейчас %4$d)</string>
+    <string name="reader_choice_reason_literal">условие не выполнено</string>
+    <string name="reader_choice_reason_need_fmt">нужно: %1$s</string>
+    <string name="reader_choice_reason_not">условие уже выполнено</string>
+    <string name="reader_choice_reason_or"> или </string>
+    <string name="reader_choice_reason_range_fmt">нужно: %1$s от %2$d до %3$d (сейчас %4$d)</string>
+    <string name="reader_compile_error_dialog_intro_fmt">Файл не прошёл проверку (%1$d ошибок):\n\n</string>
+    <string name="reader_death_button_chapter_restart">📖 В начало главы</string>
+    <string name="reader_death_button_restart">🏠 Начать приключение заново</string>
+    <string name="reader_death_button_restart_preview">🔄 Начать предпросмотр заново</string>
+    <string name="reader_death_button_step_back">↩ Один шаг назад</string>
+    <string name="reader_default_death_text">💀 Вы погибли.</string>
+    <string name="reader_dialog_more_fmt">\n…и ещё %1$d</string>
+    <string name="reader_end_button_restart">Начать заново</string>
+    <string name="reader_end_button_restart_preview">Вернуться в редактор</string>
+    <string name="reader_end_text_full">Конец\n\n%1$s</string>
+    <string name="reader_end_text_preview">▶ Конец предпросмотра\n\n%1$s</string>
+    <string name="reader_error_launch_fmt">Ошибка запуска читалки: %1$s</string>
+    <string name="reader_gate_health_connect_hint">\n(Health Connect: обновление раз в ~1 минуту)</string>
+    <string name="reader_gate_progress_fmt">Пройдено %1$d из %2$d шагов (осталось %3$d).</string>
+    <string name="reader_gate_waiting">Ожидание данных шагомера…</string>
+    <string name="reader_health_dialog_title">❤️ Здоровье</string>
+    <string name="reader_hud_health_desc">Здоровье: %1$d</string>
+    <string name="reader_hud_inventory_desc">Инвентарь: %1$d</string>
+    <string name="reader_hud_journal_desc">Журнал: %1$d</string>
+    <string name="reader_inventory_dialog_title">🎒 Рюкзак</string>
+    <string name="reader_journal_dialog_title">📖 Журнал</string>
+    <string name="reader_menu_main_menu">В главное меню</string>
+    <string name="reader_menu_restart">Начать приключение заново</string>
+    <string name="reader_menu_slots">Сохранения</string>
+    <string name="reader_menu_step_back">↩ Шаг назад</string>
+    <string name="reader_menu_title">Меню</string>
+    <string name="reader_menu_warnings_fmt">Предупреждения (%1$d)</string>
+    <string name="reader_no_data_dialog_intro">Нет данных приключения для открытия.\n\n</string>
+    <string name="reader_parse_error_dialog_intro_fmt">Не удалось прочитать файл (%1$d ошибок):\n\n</string>
+    <string name="reader_perm_no_activity_recognition">Нет разрешения на физическую активность.</string>
+    <string name="reader_perm_no_notifications">Нет разрешения на уведомления.</string>
+    <string name="reader_preview_back">Назад</string>
+    <string name="reader_progress_error_intro">Сохранение этого приключения не удалось прочитать. Файл не будет перезаписан.\n\n</string>
+    <string name="reader_progress_error_title">Не удалось открыть сохранение</string>
+    <string name="reader_progress_read_error">Сохранение не удалось прочитать.</string>
+    <string name="reader_restart_dialog_message">Текущий прогресс по этому приключению будет удалён. Это действие нельзя отменить.</string>
+    <string name="reader_restart_dialog_positive">Начать заново</string>
+    <string name="reader_restart_dialog_title">Начать заново?</string>
+    <string name="reader_scene_not_found_fmt">Сцена не найдена: %1$s</string>
+    <string name="reader_slots_create">Создать сохранение</string>
+    <string name="reader_slots_create_error">Не удалось создать сохранение</string>
+    <string name="reader_slots_create_title">Новое сохранение</string>
+    <string name="reader_slots_default_name_fmt">Глава %1$d</string>
+    <string name="reader_slots_delete">Удалить</string>
+    <string name="reader_slots_delete_error">Не удалось удалить сохранение</string>
+    <string name="reader_slots_delete_message_fmt">«%1$s» будет удалено без возможности отмены.</string>
+    <string name="reader_slots_delete_title">Удалить сохранение?</string>
+    <string name="reader_slots_empty">Ручных сохранений пока нет.</string>
+    <string name="reader_slots_limit_fmt">Лимит сохранений: %1$d. Удалите одно из старых.</string>
+    <string name="reader_slots_load">Загрузить</string>
+    <string name="reader_slots_load_error">Не удалось загрузить сохранение</string>
+    <string name="reader_slots_load_message">Текущий автосейв будет заменён состоянием из слота. Ручные сохранения не изменятся.</string>
+    <string name="reader_slots_load_title">Загрузить сохранение?</string>
+    <string name="reader_slots_name_hint">Название сохранения</string>
+    <string name="reader_slots_not_found">Сохранение не найдено.</string>
+    <string name="reader_slots_read_error">Не удалось прочитать сохранения</string>
+    <string name="reader_slots_retry">Повторить</string>
+    <string name="reader_slots_title">Сохранения</string>
+    <string name="reader_slots_updated_fmt">Обновлено: %1$s</string>
+    <string name="reader_story_end">Конец</string>
+    <string name="reader_story_end_preview">Конец (preview)</string>
+    <string name="reader_type_errors_dialog_intro_fmt">Файл содержит %1$d ошибок в типах переменных:\n\n</string>
+    <string name="reader_warning_dialog_continue">Продолжить игру</string>
+    <string name="reader_warning_dialog_exit">Выйти из игры</string>
+    <string name="reader_warning_dialog_intro_fmt">В приключении %1$d предупреждений:\n\n</string>
+    <string name="reader_warning_dialog_prompt">\nПродолжить игру?</string>
+    <string name="reader_warning_dialog_title">Предупреждение</string>
+
+    <!-- ============================================================ -->
+    <!-- 06. STATISTICS -->
+    <!-- ============================================================ -->
+    <string name="stats_last_14_days_title">Последние 14 дней</string>
+    <string name="stats_last_30_days">За 30 дней</string>
+    <string name="stats_last_7_days">За 7 дней</string>
+    <string name="stats_loading">Загрузка…</string>
+    <string name="stats_no_data">Данных пока нет.\n\nПройдитесь с включённым шагомером — статистика появится здесь.</string>
+    <string name="stats_no_permission">Нет разрешения на физическую активность.\nШаги не будут считаться, пока разрешение не выдано.</string>
+    <string name="stats_rank_achieved">Звание «%1$s» получено</string>
+    <string name="stats_rank_beginner">Начинающий путешественник</string>
+    <string name="stats_rank_progress">%1$d%% до звания «%2$s»</string>
+    <string name="stats_rank_title">Звание</string>
+    <string name="stats_title">Статистика шагов</string>
+    <string name="stats_today">Сегодня</string>
+    <string name="stats_total">Всего пройдено</string>
+
+    <!-- ============================================================ -->
+    <!-- 07. SETTINGS -->
+    <!-- ============================================================ -->
+    <string name="settings_accessibility_title">Доступность</string>
+    <string name="settings_add_font">Добавить шрифт</string>
+    <string name="settings_app_theme_title">Тема приложения</string>
+    <string name="settings_enable_activity">Включить доступ к активности</string>
+    <string name="settings_enable_notifications">Включить уведомления</string>
+    <string name="settings_font_added_fmt">Шрифт добавлен: %1$s</string>
+    <string name="settings_font_editor_label">Шрифт редактора:</string>
+    <string name="settings_font_interface_label">Шрифт интерфейса:</string>
+    <string name="settings_font_reader_label">Шрифт текста приключений:</string>
+    <string name="settings_font_sample_editor">Так выглядит интерфейс редактора</string>
+    <string name="settings_font_sample_interface">Так выглядит интерфейс приложения</string>
+    <string name="settings_font_sample_reader">Так выглядит текст приключения</string>
+    <string name="settings_font_size_content_description_fmt">Размер шрифта: %1$d</string>
+    <string name="settings_font_size_reset">Сбросить размер шрифта</string>
+    <string name="settings_fonts_title">Шрифты</string>
+    <string name="settings_hc_enabled">Health Connect включён</string>
+    <string name="settings_hc_permission_denied">Разрешение не выдано — используется датчик телефона</string>
+    <string name="settings_hc_status_active">Включено — шаги обновляются с задержкой (Health Connect)</string>
+    <string name="settings_hc_status_off">Выключено — используется датчик телефона (шаги в реальном времени)</string>
+    <string name="settings_hc_status_unavailable">Health Connect недоступен — используется датчик телефона</string>
+    <string name="settings_hc_unavailable_device">Health Connect недоступен на этом устройстве</string>
+    <string name="settings_health_connect">Синхронизация с Health Connect</string>
+    <string name="settings_high_contrast">Высокий контраст</string>
+    <string name="settings_logging">Включить запись лога в файл</string>
+    <string name="settings_logging_disabled">Логирование выключено</string>
+    <string name="settings_logging_enabled">Логирование включено</string>
+    <string name="settings_manage_activity">Управлять разрешением на активность</string>
+    <string name="settings_manage_notifications">Управлять разрешением на уведомления</string>
+    <string name="settings_open_logs">Открыть логи</string>
+    <string name="settings_permissions_title">Разрешения</string>
+    <string name="settings_reader_mode_adaptive">Адаптивный</string>
+    <string name="settings_reader_mode_author">Как задумал автор</string>
+    <string name="settings_reader_mode_override">Оверрайд</string>
+    <string name="settings_reader_mode_title">Режим темы читалки</string>
+    <string name="settings_reader_theme_same">Как в приложении</string>
+    <string name="settings_reader_theme_title">Тема читалки</string>
+    <string name="settings_reduce_motion">Уменьшить движение</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_title">Тема оформления</string>
+    <string name="settings_title">Настройки</string>
+
+    <!-- ============================================================ -->
+    <!-- 08. THEME / THEME EDITOR -->
+    <!-- ============================================================ -->
+    <string name="theme_color_accent">Акцент</string>
+    <string name="theme_color_background">Фон</string>
+    <string name="theme_color_choice_background">Выбор: фон</string>
+    <string name="theme_color_choice_border">Выбор: рамка</string>
+    <string name="theme_color_choice_text">Выбор: текст</string>
+    <string name="theme_color_divider">Разделитель</string>
+    <string name="theme_color_hud_background">HUD: фон</string>
+    <string name="theme_color_hud_text">HUD: текст</string>
+    <string name="theme_color_muted">Второстепенный</string>
+    <string name="theme_color_selection">Выделение</string>
+    <string name="theme_color_text">Текст</string>
+    <string name="theme_color_warning">Предупреждение</string>
+    <string name="theme_contrast_dark">Тёмная</string>
+    <string name="theme_contrast_fail">ниже AA</string>
+    <string name="theme_contrast_hc_note">Высокий контраст включён и перекрывает цвета темы.</string>
+    <string name="theme_contrast_light">Светлая</string>
+    <string name="theme_contrast_role_choice">Выбор / текст</string>
+    <string name="theme_contrast_role_error">Ошибка / текст</string>
+    <string name="theme_contrast_role_error_container">Контейнер ошибки / текст</string>
+    <string name="theme_contrast_role_hud">HUD / текст</string>
+    <string name="theme_contrast_role_primary">Основной / текст</string>
+    <string name="theme_contrast_role_primary_container">Контейнер основного / текст</string>
+    <string name="theme_contrast_role_surface">Поверхность / текст</string>
+    <string name="theme_contrast_role_surface_variant">Вариант поверхности / текст</string>
+    <string name="theme_contrast_role_text">Текст / фон</string>
+    <string name="theme_contrast_title">Контраст темы</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_delete">Удалить тему</string>
+    <string name="theme_delete_confirm">Удалить</string>
+    <string name="theme_delete_message">theme.json будет удалён. Пользовательские темы не изменятся.</string>
+    <string name="theme_delete_title">Удалить тему?</string>
+    <string name="theme_deleted">Тема удалена</string>
+    <string name="theme_editor_title">Тема</string>
+    <string name="theme_error">Не удалось открыть тему</string>
+    <string name="theme_error_corrupt_fallback">theme.json повреждён; показана заготовка</string>
+    <string name="theme_error_delete_failed">Не удалось удалить тему</string>
+    <string name="theme_error_project_not_saved">Сначала сохраните проект</string>
+    <string name="theme_error_save_failed">Не удалось сохранить тему</string>
+    <string name="theme_error_validation_failed">Тема не прошла проверку</string>
+    <string name="theme_font">Шрифт</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_loading">Загрузка темы…</string>
+    <string name="theme_name">Название темы</string>
+    <string name="theme_preset">Пресет</string>
+    <string name="theme_preview">Сохранить и preview</string>
+    <string name="theme_save">Сохранить</string>
+    <string name="theme_saved">Тема сохранена</string>
+    <string name="theme_scale_fmt">Масштаб шрифта: %.2f</string>
+
+    <!-- ============================================================ -->
+    <!-- 09. EDITOR -->
+    <!-- ============================================================ -->
+    <string name="editor_actions">Действия</string>
+    <string name="editor_actions_adventure">Приключение</string>
+    <string name="editor_actions_check">Проверка</string>
+    <string name="editor_actions_scene">Сцена</string>
+    <string name="editor_add_from_template">📦 Из шаблона</string>
+    <string name="editor_add_scene">+ Сцена</string>
+    <string name="editor_chapter_details_fmt">%1$s · %2$s · %3$s</string>
+    <string name="editor_chapter_last">🏁 Финальная глава</string>
+    <string name="editor_chapter_next_steps_fmt">🚶 До следующей главы: %1$s</string>
+    <string name="editor_chapter_no_gate">⚠️ До следующей главы: 0 шагов (откроется сразу)</string>
+    <string name="editor_chapter_title_fmt">Глава %1$d</string>
+    <string name="editor_choice_delete_message_fmt">Вариант «%1$s» будет удалён без возможности отмены.</string>
+    <string name="editor_choice_delete_title">Удалить вариант действия?</string>
+    <string name="editor_choice_effects_empty">(нет эффектов)</string>
+    <string name="editor_choice_effects_info">Эффекты, применяемые при клике на «%1$s»:</string>
+    <string name="editor_choice_effects_title">Эффекты выбора</string>
+    <string name="editor_choices_count_none">нет вариантов</string>
+    <string name="editor_dialog_edit_meta_title">Редактировать приключение</string>
+    <string name="editor_dialog_health_no_issues_message">Проблем не найдено. История выглядит здоровой! ✅</string>
+    <string name="editor_dialog_health_title">Здоровье истории</string>
+    <string name="editor_dialog_restore_draft_title">Восстановить черновик?</string>
+    <string name="editor_dialog_stats_title">Статистика истории</string>
+    <string name="editor_dialog_types_missing_message">Файл без объявлений типов переменных. Type checking работает в fallback-режиме (по tags + initial_state).\n\nОбъявить типы сейчас?</string>
+    <string name="editor_dialog_types_missing_title">Типы не заданы</string>
+    <string name="editor_draft_restore_message_fmt">Найден несохранённый черновик от %1$s\nСцен: %2$d\n\nВосстановить?</string>
+    <string name="editor_draft_saved">Черновик сохранён</string>
+    <string name="editor_draft_saving">Черновик сохраняется</string>
+    <string name="editor_edit_meta">Название</string>
+    <string name="editor_exit_dialog_exit">Выйти</string>
+    <string name="editor_exit_dialog_message">В файле нет последних изменений. Черновик уже сохранён, но JSON-файл нужно обновить отдельно.</string>
+    <string name="editor_exit_dialog_save">Сохранить</string>
+    <string name="editor_exit_dialog_title">Файл не сохранён</string>
+    <string name="editor_file_save_action">Сохранить файл</string>
+    <string name="editor_file_saved">Файл сохранён</string>
+    <string name="editor_help_button">Справка</string>
+    <string name="editor_incoming_scenes_empty">Нет входящих сцен.</string>
+    <string name="editor_incoming_scenes_fmt">Входящие сцены (%1$d)</string>
+    <string name="editor_incoming_scenes_none">Входящие сцены: нет</string>
+    <string name="editor_incoming_scenes_title">Входящие сцены</string>
+    <string name="editor_load">Загрузить</string>
+    <string name="editor_new_scene_default_title_fmt">Новая сцена %1$d</string>
+    <string name="editor_new_scene_title">Новая сцена</string>
+    <string name="editor_no_scenes_hint">Сцен пока нет. Нажмите, чтобы добавить первую</string>
+    <string name="editor_no_scenes_save_hint">Чтобы сохранить свои правки в файл, нажмите на значок дискеты.</string>
+    <string name="editor_rebuild_id_confirm">Пересобрать</string>
+    <string name="editor_rebuild_id_message_fmt">ID сцены «%1$s» будет изменён:\n\nБыло:  %2$s\nСтанет: %3$s\n\nВсе выборы в других сценах, которые ссылаются на «%1$s», будут автоматически обновлены на новый ID.</string>
+    <string name="editor_rebuild_id_title">Пересобрать ID?</string>
+    <string name="editor_scene_delete_message_fmt">Сцена «%1$s» будет удалена без возможности отмены.\n\nВыборы в других сценах, которые вели на неё, станут битыми ссылками.</string>
+    <string name="editor_scene_delete_title">Удалить сцену?</string>
+    <string name="editor_scene_id_label_enter_title">ID: (введите название)</string>
+    <string name="editor_scene_id_label_will_generate">ID: (будет сгенерирован)</string>
+    <string name="editor_scene_replace_death_message_fmt">В приключении может быть только одна сцена смерти. Заменить «%1$s» на «%2$s»?</string>
+    <string name="editor_scene_replace_death_title">Заменить сцену смерти?</string>
+    <string name="editor_scene_search_more_fmt">Ещё результатов: %1$d. Уточните запрос.</string>
+    <string name="editor_scene_search_nothing">Ничего не найдено.</string>
+    <string name="editor_scene_search_placeholder">Поиск сцены…</string>
+    <string name="editor_scene_text_fullscreen_title">Текст сцены</string>
+    <string name="editor_search_more_fmt">  (ещё %1$d)</string>
+    <string name="editor_stats_avg_fmt">Средняя длина сцены: %1$s</string>
+    <string name="editor_stats_chapters_fmt">📚  Глав: %1$s</string>
+    <string name="editor_stats_choices_fmt">🔀  Выборов: %1$s</string>
+    <string name="editor_stats_longest_fmt">Самая длинная: «%1$s» — %2$s</string>
+    <string name="editor_stats_reading_fmt">⏱  Примерное время чтения: %1$s</string>
+    <string name="editor_stats_reading_less_than_minute">меньше минуты</string>
+    <string name="editor_stats_scenes_fmt">📄  Сцен: %1$s (%2$s)</string>
+    <string name="editor_stats_shortest_fmt">Самая короткая: «%1$s» — %2$s</string>
+    <string name="editor_stats_words_fmt">📝  Слов: %1$s</string>
+    <string name="editor_steps_display_fmt">%1$s (%2$s)%3$s · нажмите, чтобы изменить</string>
+    <string name="editor_steps_display_repeatable_suffix"> · каждый раз</string>
+    <string name="editor_steps_display_unset">Шаговый гейт не задан · нажмите, чтобы изменить</string>
+    <string name="editor_steps_gate_title">Шаговый гейт</string>
+    <string name="editor_steps_time_hours_fmt">≈ %1$d ч</string>
+    <string name="editor_steps_time_hours_minutes_fmt">≈ %1$d ч %2$d мин</string>
+    <string name="editor_steps_time_minutes_fmt">≈ %1$d мин</string>
+    <string name="editor_subroutines_button">Подпрограммы</string>
+    <string name="editor_tag_category_health">Здоровье</string>
+    <string name="editor_tag_category_item">Предмет</string>
+    <string name="editor_tag_category_journal">Журнал</string>
+    <string name="editor_template_apply_failed">Не удалось применить шаблон</string>
+    <string name="editor_template_args_hint_bool">Имя флага, например has_sword</string>
+    <string name="editor_template_args_hint_default">Имя переменной</string>
+    <string name="editor_template_args_hint_integer">Имя переменной или число</string>
+    <string name="editor_template_args_hint_item_count">Имя переменной, например potion</string>
+    <string name="editor_template_args_title_fmt">Параметры шаблона «%1$s»</string>
+    <string name="editor_template_no_templates_toast">Сначала создайте шаблон в «📦 Шаблоны»</string>
+    <string name="editor_template_pick_title">Выбрать шаблон</string>
+    <string name="editor_template_picker_empty">Нет шаблонов</string>
+    <string name="editor_template_picker_no_text">(без текста)</string>
+    <string name="editor_templates_button">Шаблоны</string>
+    <string name="editor_toast_add_scene_first">Добавьте хотя бы одну сцену</string>
+    <string name="editor_toast_folder_not_selected">Папка не выбрана</string>
+    <string name="editor_toast_id_generate_failed">Не удалось сгенерировать ID сцены</string>
+    <string name="editor_toast_id_matches">ID уже соответствует названию</string>
+    <string name="editor_toast_load_error">Ошибка загрузки: %1$s</string>
+    <string name="editor_toast_loaded">Приключение загружено</string>
+    <string name="editor_toast_save_error">Ошибка сохранения: %1$s</string>
+    <string name="editor_toast_saved">Приключение сохранено: %1$s</string>
+    <string name="editor_toast_scene_not_found">Сцена не найдена в собранной истории</string>
+    <string name="editor_toast_steps_integer_positive">Введите целое число больше 0</string>
+    <string name="editor_toast_template_applied">Шаблон применён</string>
+    <string name="editor_toast_title_first">Сначала задайте название сцены</string>
+    <string name="editor_toast_updated">Приключение обновлено: %1$s</string>
+    <string name="editor_validate">Проверить</string>
+    <string name="help_intro_body">Редактор собирает книгу-игру из сцен. В сцене есть текст и варианты действий — кнопки, которые видит читатель. У каждого варианта можно задать, куда он ведёт и что меняется в истории. Программировать не нужно: вы заполняете карточки и проверяете результат.</string>
+    <string name="help_intro_title">Как устроен редактор</string>
+    <string name="help_merge_body">Иногда несколько веток должны сойтись в одной сцене. Включите «Точка слияния» в настройках этой сцены. Список веток можно не заполнять: анализатор сам проверит входящие переходы и предупредит, если объявленная ветка не ведёт сюда. На чтение этот флаг не влияет — это подсказка автору и проверкам.</string>
+    <string name="help_merge_title">Слияния</string>
+    <string name="help_scenes_body">Сцена — это страница книги. Вариант действия — кнопка под текстом. У варианта есть текст, следующая сцена и два необязательных условия. «Показывать, если…» скрывает вариант целиком; «Условие» оставляет его видимым, но недоступным. Например, «показать вариант, только если у читателя есть ключ».</string>
+    <string name="help_scenes_title">Сцены и варианты действий</string>
+    <string name="help_subroutines_errors_body">• Не заполнен вход — кнопка сохранения вызова остаётся неактивной. Выберите переменную для каждого входа.\n• Не совпали типы — «Проверить» покажет ошибку подпрограммы. Например, предмет нельзя привязать к флагу «да/нет».\n• Кнопка остаётся доступной, хотя предметы кончились — подпрограмма не управляет доступностью кнопки. Добавьте такое же условие на сам выбор, например «potion > 0».\n• Переименовали ID подпрограммы — старые вызовы перестанут её находить. Проверьте вызовы после переименования.\n• Забыли сохранить подпрограмму — редактор предупредит при выходе и предложит сохранить или выйти без сохранения.</string>
+    <string name="help_subroutines_errors_title">Частые ошибки</string>
+    <string name="help_subroutines_example_body">1. Объявите переменные potion (счётчик предмета) и health (число, минимум 0).\n2. Создайте подпрограмму consume. Входы: item и health. Выходы: item и health.\n3. Добавьте шаг: условие «item больше 0», эффекты «item минус 1» и «health плюс 5».\n4. В двух разных сценах добавьте вариант «Выпить зелье» и привяжите к нему consume: item → potion, health → health.\nТеперь в обеих сценах работает одно и то же правило. Читатель не видит отдельных экранов подпрограммы — она выполняется сразу после выбора.</string>
+    <string name="help_subroutines_example_title">Пример: «Выпить зелье»</string>
+    <string name="help_subroutines_how_body">• ID — короткое имя подпрограммы для ссылок. Лучше латиницей, без пробелов: например, consume.\n• Входы — что подпрограмма должна знать. Например, какой предмет использовать и сколько сейчас здоровья.\n• Выходы — что она меняет. Например, количество предмета и здоровье. Если имя есть и во входах, и в выходах, подпрограмма берёт текущее значение и записывает новое. Ненужный выход можно не привязывать — значение просто не сохранится.\n• Тело — шаги, которые выполняются по порядку.\n• Шаг — условие (когда он срабатывает) и эффекты (что меняется). Условие можно не заполнять.\n• Эффекты — изменения: прибавить или убрать здоровье, потратить предмет, поставить флаг.</string>
+    <string name="help_subroutines_how_title">Как она устроена</string>
+    <string name="help_subroutines_intro">Подпрограмма — это общая инструкция, которую можно вызывать из разных сцен. Представьте рецепт: «выпить зелье» — проверить, что зелье есть, убрать одну штуку и добавить здоровье. Рецепт записывается один раз, а использовать его можно в любой сцене. Для читателя это выглядит как обычное действие: он выбирает вариант и сразу видит результат.</string>
+    <string name="help_subroutines_limits_body">• Это не сцена: внутри нельзя показать текст или новые варианты. Для сюжетных вставок используйте обычные сцены.\n• Нет циклов и счётчиков: шаги выполняются один раз, по порядку.\n• Подпрограмма видит только свои входы и выходы. Она не может незаметно менять другие переменные — так правила остаются предсказуемыми.\n• Вложенные вызовы других подпрограмм допустимы, но подпрограмма не может вызывать саму себя.</string>
+    <string name="help_subroutines_limits_title">Чего в подпрограмме нет</string>
+    <string name="help_subroutines_title">Подпрограммы</string>
+    <string name="help_subroutines_when_body">• Одна и та же механика повторяется в разных местах: выпить зелье, потратить предмет, получить награду, пройти проверку.\n• Нужно, чтобы правила не расходились между сценами: изменили рецепт один раз — он одинаково работает везде.\n• Хочется собрать сложное действие из нескольких шагов, но не показывать читателю промежуточные экраны.</string>
+    <string name="help_subroutines_when_title">Когда это полезно</string>
+    <string name="help_templates_body">Шаблон — это заготовка кнопки: текст, условие, эффекты и переход. Вы применяете шаблон в сцене, и получается обычный выбор; в редакторе у него остаётся пометка «Из шаблона». Шаблон не выполняет действие сам — действие делает развёрнутый выбор. Это не подпрограмма: подпрограмма — общая инструкция, а шаблон — готовый вариант действия.</string>
+    <string name="help_templates_title">Шаблоны выбора</string>
+    <string name="help_tip_body">Начните с одной короткой подпрограммы и одного вызова. Проверьте её в «Проверить», затем добавьте второй вызов в другую сцену. Если правило станет сложным, разбейте его на две подпрограммы с понятными названиями.</string>
+    <string name="help_tip_title">Совет</string>
+    <string name="help_title">Справка</string>
+    <string name="help_variables_body">Переменные — это памятки истории: сколько здоровья, сколько зелий, найден ли ключ. Объявите переменную заранее и выберите её тип: число, флаг «да/нет» или счётчик предметов. Тогда редактор сможет подсказывать ошибки, а подпрограммы — понимать, с чем они работают.</string>
+    <string name="help_variables_title">Переменные</string>
+    <string name="initial_state_delete_message_fmt">Удалить метку «%1$s» из начального состояния?</string>
+    <string name="initial_state_delete_title">Удалить метку?</string>
+    <string name="initial_state_untitled">(без имени)</string>
+    <string name="item_editor_choice_condition_hint">Условие (метка)</string>
+    <string name="item_editor_choice_next_scene_label">След. сцена:</string>
+    <string name="item_editor_choice_no_text">(без текста)</string>
+    <string name="item_editor_choice_template_label">Из шаблона:</string>
+    <string name="item_editor_choice_text_hint">Текст варианта</string>
+    <string name="item_editor_choice_visibility_hint">Показывать, если… (необязательно, скрывает кнопку)</string>
+    <string name="item_editor_scene_add_choice">Добавить вариант действия</string>
+    <string name="item_editor_scene_add_tag">Добавить метку</string>
+    <string name="item_editor_scene_chapter_end">Сделать концом главы</string>
+    <string name="item_editor_scene_chapter_end_badge">🏁 Глава</string>
+    <string name="item_editor_scene_death_allow_adventure_restart">Начать приключение заново</string>
+    <string name="item_editor_scene_death_allow_chapter_restart">В начало главы</string>
+    <string name="item_editor_scene_death_allow_step_back">Один шаг назад</string>
+    <string name="item_editor_scene_death_badge">💀 Смерть</string>
+    <string name="item_editor_scene_death_options_label">Какие кнопки видит игрок после смерти:</string>
+    <string name="item_editor_scene_death_scene">Сцена смерти</string>
+    <string name="item_editor_scene_ending">Конец игры</string>
+    <string name="item_editor_scene_merge">Точка слияния</string>
+    <string name="item_editor_scene_merge_add">+ Ветка</string>
+    <string name="item_editor_scene_merge_badge">🔀 Слияние</string>
+    <string name="item_editor_scene_merge_hint">Сцена, где сходятся ветки. Список можно не заполнять — анализатор проверит входящие переходы.</string>
+    <string name="item_editor_scene_merge_none">Ветки не указаны.</string>
+    <string name="item_editor_scene_merge_sources">Ветки, которые сходятся здесь:</string>
+    <string name="item_editor_scene_scene_gate">Шаговый гейт</string>
+    <string name="item_editor_scene_settings_toggle">Настройки сцены</string>
+    <string name="item_editor_scene_text_hint">Текст сцены</string>
+    <string name="item_editor_scene_title_hint">Название сцены</string>
+    <string name="item_editor_tag_display_name_hint">Видимое название</string>
+    <string name="item_editor_tag_name_hint">Имя метки (технич.)</string>
+    <string name="item_editor_tag_value_hint">Знач.</string>
+    <string name="item_empty_template_hint_text">Пока нет шаблонов.\nНажмите «+ Шаблон» в меню вверху.</string>
+    <string name="item_initial_state_add_tag">+ Метка</string>
+    <string name="item_initial_state_description">Метки и статы, с которыми игрок входит в историю до первой сцены. Например, стартовое здоровье, инвентарь, флаги.</string>
+    <string name="item_initial_state_title">Начальное состояние</string>
+    <string name="item_load_adventure_title">Загрузить приключение</string>
+    <string name="scene_no_id">(без id)</string>
+    <string name="scene_picker_nothing_found">Ничего не найдено</string>
+    <string name="scene_picker_query_hint">Поиск по ID или названию сцены</string>
+    <string name="scene_picker_self_row_label">self — эта же сцена</string>
+    <string name="scene_picker_start_typing">Начните вводить ID или название</string>
+    <string name="scene_picker_title">Выбрать сцену</string>
+    <string name="search_detail_choice_fmt">Выбор #%1$d</string>
+    <string name="search_detail_tag">Метка</string>
+    <string name="search_detail_text">Текст сцены</string>
+    <string name="search_detail_title">Заголовок</string>
+    <string name="subroutine_add">+ Добавить</string>
+    <string name="subroutine_add_param">+ Параметр</string>
+    <string name="subroutine_add_step">+ Шаг</string>
+    <string name="subroutine_body_scope_empty">Сначала добавьте входы или выходы — тело увидит только их.</string>
+    <string name="subroutine_body_scope_fmt">В теле доступны только: %1$s. Глобальные переменные нужно передать через входы.</string>
+    <string name="subroutine_call_choice_availability_hint">Если действие должно стать недоступным, добавьте условие на сам выбор. Подпрограмма не управляет доступностью кнопки.</string>
+    <string name="subroutine_call_dialog_choice_title">Использовать подпрограмму</string>
+    <string name="subroutine_call_discard">— не сохранять —</string>
+    <string name="subroutine_call_inputs">Входы</string>
+    <string name="subroutine_call_no_parameters">Без параметров.</string>
+    <string name="subroutine_call_no_scope">Нет переменных в области видимости. Объявите переменные на экране редактора сцен.</string>
+    <string name="subroutine_call_no_subroutines">Подпрограмм пока нет. Создайте подпрограмму на экране «Подпрограммы».</string>
+    <string name="subroutine_call_no_targets">Нет выходных параметров в области видимости.</string>
+    <string name="subroutine_call_not_selected">— не выбрано —</string>
+    <string name="subroutine_call_outputs">Выходы</string>
+    <string name="subroutine_call_pick">Подпрограмма</string>
+    <string name="subroutine_call_remove">Убрать вызов</string>
+    <string name="subroutine_choice_label">Подпрограмма (необязательно):</string>
+    <string name="subroutine_delete_message_fmt">Удалить подпрограмму «%1$s»? Вызовы, которые на неё ссылаются, станут ошибкой валидации.</string>
+    <string name="subroutine_delete_title">Удалить подпрограмму?</string>
+    <string name="subroutine_duplicate">Копия</string>
+    <string name="subroutine_editor_title">Подпрограмма</string>
+    <string name="subroutine_editor_title_new">Новая подпрограмма</string>
+    <string name="subroutine_empty_hint">Подпрограмм пока нет. Нажмите «Добавить», чтобы создать первую.</string>
+    <string name="subroutine_id_hint">например, drink_potion</string>
+    <string name="subroutine_id_label">ID подпрограммы</string>
+    <string name="subroutine_inputs_title">Входы</string>
+    <string name="subroutine_list_title">Подпрограммы</string>
+    <string name="subroutine_local_scope_hint">Тело видит только входы и выходы; глобальные переменные недоступны.</string>
+    <string name="subroutine_no_params">Нет параметров</string>
+    <string name="subroutine_outputs_title">Выходы</string>
+    <string name="subroutine_param_delete_message_fmt">Удалить %1$s «%2$s»? Эффекты и вызовы, которые его используют, станут ошибкой валидации.</string>
+    <string name="subroutine_param_delete_title">Удалить параметр?</string>
+    <string name="subroutine_param_kind_input">вход</string>
+    <string name="subroutine_param_kind_output">выход</string>
+    <string name="subroutine_param_untitled">(без имени)</string>
+    <string name="subroutine_step_call_button">Выбрать</string>
+    <string name="subroutine_step_call_fmt">Вызов: %1$s</string>
+    <string name="subroutine_step_call_title">Вызов подпрограммы</string>
+    <string name="subroutine_step_condition_hint">Условие (необязательно)</string>
+    <string name="subroutine_step_delete_message_fmt">Удалить шаг %1$d со всеми эффектами и вложенным вызовом?</string>
+    <string name="subroutine_step_delete_title">Удалить шаг?</string>
+    <string name="subroutine_step_effects_button">Изменить</string>
+    <string name="subroutine_step_effects_fmt">Эффектов: %1$d</string>
+    <string name="subroutine_step_effects_info">Эффекты применяются при выполнении шага «%1$s».</string>
+    <string name="subroutine_step_effects_title">Эффекты шага</string>
+    <string name="subroutine_step_no_call">Вызов: —</string>
+    <string name="subroutine_step_title_fmt">Шаг %1$d</string>
+    <string name="subroutine_steps_title">Тело</string>
+    <string name="subroutine_summary_fmt">Входов: %1$d · выходов: %2$d · шагов: %3$d</string>
+    <string name="subroutine_unsaved_discard">Выйти без сохранения</string>
+    <string name="subroutine_unsaved_message_fmt">Изменения подпрограммы «%1$s» не сохранены. Сохранить перед выходом?</string>
+    <string name="subroutine_unsaved_no_id">У подпрограммы не задан ID — сохранить её нельзя. Задайте ID или выйдите без сохранения.</string>
+    <string name="subroutine_unsaved_title">Есть несохранённые изменения</string>
+    <string name="subroutine_untitled">(без id)</string>
+    <string name="template_add">+ Шаблон</string>
+    <string name="template_delete_message_fmt">Шаблон «%1$s» будет удалён из списка. Уже применённые к сценам выборы не изменятся — они содержат развёрнутую копию.</string>
+    <string name="template_delete_title">Удалить шаблон?</string>
+    <string name="template_edit_add_param">+ Параметр</string>
+    <string name="template_edit_availability_label">Условие доступности (опц.)</string>
+    <string name="template_edit_effects_label">Эффекты при клике:</string>
+    <string name="template_edit_id_label">ID шаблона</string>
+    <string name="template_edit_next_scene_label">Следующая сцена:</string>
+    <string name="template_edit_params_label">Параметры (для {paramName} в тексте и точных имён в условиях и эффектах):</string>
+    <string name="template_edit_text_desc">Используйте {paramName} для подстановки параметра.</string>
+    <string name="template_edit_text_hint">Выпить {itemId}</string>
+    <string name="template_edit_text_label">Текст выбора</string>
+    <string name="template_edit_title">Редактировать шаблон</string>
+    <string name="template_edit_visibility_label">Условие видимости (опц.)</string>
+    <string name="template_id_hint_default">Только латиница, цифры и _.</string>
+    <string name="template_id_hint_invalid">Недопустимые символы. Используйте латиницу, цифры и _.</string>
+    <string name="template_list_title">Шаблоны выбора</string>
+    <string name="template_new_title">Новый шаблон</string>
+    <string name="template_next_scene_missing_fmt">⚠ %1$s (сцена не найдена)</string>
+    <string name="template_next_scene_self">🔁 @self — текущая сцена</string>
+    <string name="template_next_scene_unset">(не задано)</string>
+    <string name="template_no_id">(без id)</string>
+    <string name="template_saved_toast">Шаблон сохранён</string>
+    <string name="validation_desc_types_not_declared">Файл без объявлений типов. Type checking работает в fallback-режиме (по tags + initial_state). Объявите типы в секции «📋 Переменные» для полной проверки.</string>
+    <string name="validation_summary_errors_fmt">Ошибок: %1$d</string>
+    <string name="validation_summary_warnings_fmt">Предупреждений: %1$d</string>
+    <string name="validation_title_compare_on_non_numeric">Сравнение не-числовой переменной</string>
+    <string name="validation_title_condition_on_unestablished_flag">Условие на неустанавливаемую метку</string>
+    <string name="validation_title_condition_parse_error">Ошибка синтаксиса условия</string>
+    <string name="validation_title_dead_condition">Недостижимое условие</string>
+    <string name="validation_title_dead_end">Тупик</string>
+    <string name="validation_title_death_scene_without_health">Сцена смерти без health</string>
+    <string name="validation_title_death_without_death_scene">Смерть без сцены смерти</string>
+    <string name="validation_title_duplicate_scene_id">Дублирующийся ID сцены</string>
+    <string name="validation_title_duplicate_subroutine_id">Дубликат ID подпрограммы</string>
+    <string name="validation_title_ending_scene_with_choices">Конец игры с выборами</string>
+    <string name="validation_title_has_on_non_bool">has_ на не-Bool переменной</string>
+    <string name="validation_title_in_range_on_non_numeric">Диапазон на не-числовой переменной</string>
+    <string name="validation_title_initial_flag_on_non_bool">Флаг в initial_state не-Bool</string>
+    <string name="validation_title_initial_stat_on_non_numeric">Стат в initial_state не-числовой</string>
+    <string name="validation_title_invalid_subroutine_call">Неверный вызов подпрограммы</string>
+    <string name="validation_title_merge_no_incoming">Слияние без входящих веток</string>
+    <string name="validation_title_merge_source_not_linked">Источник слияния не ведёт в сцену</string>
+    <string name="validation_title_merge_source_unreachable">Недостижимый источник слияния</string>
+    <string name="validation_title_missing_merge_source">Источник слияния не найден</string>
+    <string name="validation_title_missing_next_scene">Выбор ведёт на несуществующую сцену</string>
+    <string name="validation_title_missing_start_scene">Не найдена стартовая сцена</string>
+    <string name="validation_title_missing_subroutine">Подпрограмма не найдена</string>
+    <string name="validation_title_modify_stat_on_non_numeric">modify_stat на не-числовой переменной</string>
+    <string name="validation_title_remove_flag_on_non_bool">remove_flag на не-Bool переменной</string>
+    <string name="validation_title_removing_unestablished_item">Снятие неустанавливаемого ресурса</string>
+    <string name="validation_title_set_flag_on_non_bool">set_flag на не-Bool переменной</string>
+    <string name="validation_title_subroutine_cycle">Цикл вызовов подпрограмм</string>
+    <string name="validation_title_subroutine_signature">Ошибка подпрограммы</string>
+    <string name="validation_title_types_not_declared">Типы переменных не заданы</string>
+    <string name="validation_title_unknown_variable">Неизвестная переменная</string>
+    <string name="validation_title_unreachable_invariant">Инвариант не сработает</string>
+    <string name="validation_title_unreachable_scene">Недостижимая сцена</string>
+    <string name="var_kind_bool">Bool (флаг)</string>
+    <string name="var_kind_int_min">IntMin (&gt;= min, без верха)</string>
+    <string name="var_kind_int_range">IntRange (min..max)</string>
+    <string name="var_kind_integer">Integer (любое целое)</string>
+    <string name="var_kind_item_count">ItemCount (счётчик предмета)</string>
+    <string name="var_kind_item_list">ItemList (список)</string>
+    <string name="variable_delete_message_fmt">Удалить переменную «%1$s»? Условия и эффекты, которые её используют, станут ошибкой валидации.</string>
+    <string name="variable_delete_title">Удалить переменную?</string>
+    <string name="variable_name_hint">Имя переменной</string>
+    <string name="variable_untitled">(без имени)</string>
+    <string name="variables_header_add">+ Переменная</string>
+    <string name="variables_header_description">Объявления типов переменных. Если пусто — type checking работает в fallback-режиме (по tags + initial_state).</string>
+    <string name="variables_header_title">Переменные</string>
+
+    <!-- ============================================================ -->
+    <!-- 10. SETUP -->
+    <!-- ============================================================ -->
+    <string name="setup_activity_button">Разрешить доступ к активности</string>
+    <string name="setup_activity_explanation">Нужно, чтобы приложение могло считать шаги в фоне, даже когда оно закрыто. Без этого разрешения приключения с шаговыми гейтами станут непроходимы — вы не сможете открывать новые главы. Источник данных (датчик телефона или Health Connect) можно будет выбрать позже в настройках.</string>
+    <string name="setup_activity_title">Доступ к физической активности</string>
+    <string name="setup_instruction">Для начала выберите или создайте папку Adventure на устройстве.</string>
+    <string name="setup_notifications_button">Разрешить уведомления</string>
+    <string name="setup_notifications_explanation">Нужно, чтобы шагомер продолжал считать шаги, даже когда приложение закрыто. Без этого уведомления система может остановить фоновую службу.</string>
+    <string name="setup_notifications_title">Разрешение на уведомления</string>
+    <string name="setup_select_folder">Выбрать папку Adventure</string>
+    <string name="setup_skip_button">Пропустить</string>
+    <string name="setup_skip_for_now">Можно пропустить — включите позже в настройках.</string>
+    <string name="setup_toast_activity_denied">Разрешение на физическую активность не дано. Шаги не будут считаться.</string>
+    <string name="setup_toast_choose_folder">Нужно выбрать папку для продолжения</string>
+    <string name="setup_toast_error_fmt">Ошибка: %1$s</string>
+    <string name="setup_toast_folder_selected">Папка выбрана!</string>
+    <string name="setup_toast_notifications_disabled">Уведомления отключены. Шагомер не сможет работать в фоне.</string>
+    <string name="setup_welcome">Добро пожаловать в Adventure!</string>
+
+    <!-- ============================================================ -->
+    <!-- 11. LOG VIEWER -->
+    <!-- ============================================================ -->
+    <string name="logs_clear_message">Содержимое debug_log.txt будет удалено. Незаписанные строки из буфера тоже будут потеряны. Это действие нельзя отменить.</string>
+    <string name="logs_clear_title">Очистить лог?</string>
+    <string name="logs_cleared">Лог очищен</string>
+    <string name="logs_copied">Лог скопирован в буфер обмена</string>
+    <string name="logs_copy">Копировать</string>
+    <string name="logs_empty">Лог пуст</string>
+    <string name="logs_error_file_unavailable">Файл лога недоступен</string>
+    <string name="logs_error_not_configured">Логирование не настроено</string>
+    <string name="logs_error_read_fmt">Ошибка чтения: %1$s</string>
+    <string name="logs_loading">Загрузка…</string>
+
+    <!-- ============================================================ -->
+    <!-- 12. SERVICES / IMPORT -->
+    <!-- ============================================================ -->
+    <string name="import_toast_create_failed">Не удалось создать файл</string>
+    <string name="import_toast_error_fmt">Ошибка импорта: %1$s</string>
+    <string name="import_toast_folder_not_selected">Папка не выбрана</string>
+    <string name="import_toast_success_fmt">Приключение импортировано: %1$s</string>
+    <string name="step_service_channel_name">Шагомер</string>
+    <string name="step_service_notification_title">Шагомер Adventure</string>
+    <string name="step_service_sensor_unavailable">Датчик шагов недоступен на этом устройстве</string>
+    <string name="step_service_today_steps_fmt">Сегодня: %1$s</string>
+    <string name="step_service_tracking_active">Отслеживание шагов активно</string>
+    <string name="step_service_waiting_for_sensor">Ожидание данных датчика…</string>
+
+    <!-- ============================================================ -->
+    <!-- 13. TECHNICAL / NON-TRANSLATABLE -->
+    <!-- ============================================================ -->
+
+    <!-- ============================================================ -->
+    <!-- 14. PLURALS -->
+    <!-- ============================================================ -->
+    <plurals name="steps">
+    <item quantity="one">%d шаг</item>
+    <item quantity="few">%d шага</item>
+    <item quantity="many">%d шагов</item>
+    <item quantity="other">%d шагов</item>
+    </plurals>
+    <plurals name="word_choices">
+    <item quantity="one">%d выбор</item>
+    <item quantity="few">%d выбора</item>
+    <item quantity="many">%d выборов</item>
+    <item quantity="other">%d выборов</item>
+    </plurals>
+    <plurals name="word_effects">
+    <item quantity="one">%d эффект</item>
+    <item quantity="few">%d эффекта</item>
+    <item quantity="many">%d эффектов</item>
+    <item quantity="other">%d эффектов</item>
+    </plurals>
+    <plurals name="word_minutes">
+    <item quantity="one">%d минута</item>
+    <item quantity="few">%d минуты</item>
+    <item quantity="many">%d минут</item>
+    <item quantity="other">%d минут</item>
+    </plurals>
+    <plurals name="word_parameters">
+    <item quantity="one">%d параметр</item>
+    <item quantity="few">%d параметра</item>
+    <item quantity="many">%d параметров</item>
+    <item quantity="other">%d параметров</item>
+    </plurals>
+    <plurals name="word_scenes">
+    <item quantity="one">%d сцена</item>
+    <item quantity="few">%d сцены</item>
+    <item quantity="many">%d сцен</item>
+    <item quantity="other">%d сцен</item>
+    </plurals>
+    <plurals name="word_tags">
+    <item quantity="one">%d метка</item>
+    <item quantity="few">%d метки</item>
+    <item quantity="many">%d меток</item>
+    <item quantity="other">%d меток</item>
+    </plurals>
+    <plurals name="word_variables">
+    <item quantity="one">%d переменная</item>
+    <item quantity="few">%d переменные</item>
+    <item quantity="many">%d переменных</item>
+    <item quantity="other">%d переменных</item>
+    </plurals>
+    <plurals name="word_words">
+    <item quantity="one">%d слово</item>
+    <item quantity="few">%d слова</item>
+    <item quantity="many">%d слов</item>
+    <item quantity="other">%d слов</item>
+    </plurals>
+
+</resources>
+

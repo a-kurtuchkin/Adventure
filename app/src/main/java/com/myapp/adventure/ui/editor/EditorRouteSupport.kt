@@ -111,7 +111,7 @@ internal fun applyDraft(
     viewModel.setHasUnsavedChanges(false)
     viewModel.setSaveStatus(SaveStatus.SAVED)
     viewModel.setFileStatus(FileSaveStatus.DIRTY)
-    Logger.log(context, "Черновик восстановлен, сцен: ${draft.scenes.size}")
+    Logger.log(context, "Draft restored, scenes: ${draft.scenes.size}")
 }
 
 private fun snapshotDraft(viewModel: AdventureEditorViewModel): EditorDraft = EditorDraft(
@@ -160,7 +160,7 @@ internal fun saveDraftImmediate(
     saveDraftForCurrentProject(context, viewModel)
     viewModel.setHasUnsavedChanges(false)
     viewModel.setSaveStatus(SaveStatus.SAVED)
-    Logger.log(context, "Черновик автосохранён, сцен: ${viewModel.scenes.size}")
+    Logger.log(context, "Draft autosaved, scenes: ${viewModel.scenes.size}")
 }
 
 /**
@@ -340,11 +340,11 @@ internal fun loadAdventureFromUri(
         viewModel.setSaveStatus(SaveStatus.LOADED)
         viewModel.setFileStatus(FileSaveStatus.CLEAN)
 
-        Logger.log(context, "Приключение загружено из файла: ${uri.lastPathSegment}")
+        Logger.log(context, "Adventure loaded from file: ${uri.lastPathSegment}")
         Toast.makeText(context, R.string.editor_toast_loaded, Toast.LENGTH_SHORT).show()
         typesMissing
     } catch (e: Exception) {
-        Logger.log(context, "Ошибка загрузки приключения: ${e.message}")
+        Logger.log(context, "Adventure load failed: ${e.message}")
         Toast.makeText(
             context,
             context.getString(R.string.editor_toast_load_error, e.message),
@@ -469,7 +469,9 @@ internal fun saveAdventureToFile(
             val folder = QuestStorage.createQuestFolder(
                 context = context,
                 baseName = QuestStorage.NEW_ADVENTURES_DIR,
-                desiredName = adventure.title.ifBlank { "Новый квест" },
+                desiredName = adventure.title.ifBlank {
+                    context.getString(R.string.project_default_title)
+                },
                 questJson = json,
             )
             if (folder != null) {
@@ -510,7 +512,7 @@ internal fun saveAdventureToFile(
         }
         return false
     } catch (e: Exception) {
-        Logger.log(context, "Ошибка сохранения: ${e.message}")
+        Logger.log(context, "Save failed: ${e.message}")
         Toast.makeText(
             context,
             context.getString(R.string.editor_toast_save_error, e.message),

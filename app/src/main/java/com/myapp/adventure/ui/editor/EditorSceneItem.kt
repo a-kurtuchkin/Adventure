@@ -195,11 +195,17 @@ private fun SceneInfoRow(
         )
         if (scene.title.isNotBlank() && scene.id.isNotBlank()) {
             TextButton(onClick = onRebuildId) {
-                Text("↻", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.editor_rebuild_symbol),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
         TextButton(onClick = onPreview) {
-            Text("▶", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.editor_preview_symbol),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
         if (scene.isChapterEnd) {
             Text(

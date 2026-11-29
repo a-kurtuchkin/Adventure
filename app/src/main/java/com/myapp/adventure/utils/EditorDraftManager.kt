@@ -50,7 +50,7 @@ object EditorDraftManager {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit().putString(KEY_DRAFT, gson.toJson(draft)).apply()
         } catch (e: Exception) {
-            Logger.log(context, "Ошибка сохранения черновика: ${e.message}")
+            Logger.log(context, "Draft save failed: ${e.message}")
         }
     }
 
@@ -60,7 +60,7 @@ object EditorDraftManager {
         return try {
             gson.fromJson(json, EditorDraft::class.java)
         } catch (e: Exception) {
-            Logger.log(context, "Ошибка чтения черновика: ${e.message}")
+            Logger.log(context, "Draft read failed: ${e.message}")
             clearDraft(context)
             null
         }

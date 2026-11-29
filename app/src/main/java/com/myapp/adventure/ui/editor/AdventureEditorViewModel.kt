@@ -441,7 +441,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             return false
         }
         val updatedRefs = updateReferences(oldId, newId)
-        Logger.log(context, "ID сцены '${scene.title}' заморожен: '$oldId' → '$newId', обновлено ссылок: $updatedRefs")
+        Logger.log(context, "Scene ID frozen: '${scene.title}' ('$oldId' → '$newId'), refs updated: $updatedRefs")
         commitState()
         return true
     }
@@ -457,7 +457,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         scene.idIsAuto = false
 
         val updatedRefs = if (newId != oldId) updateReferences(oldId, newId) else 0
-        Logger.log(context, "ID сцены пересобран: '$oldId' → '$newId', обновлено ссылок: $updatedRefs")
+        Logger.log(context, "Scene ID rebuilt: '$oldId' → '$newId', refs updated: $updatedRefs")
         commitState()
         return RebuildResult(oldId, newId, updatedRefs)
     }
@@ -506,7 +506,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         scenes.add(newScene)
         expandedScenes.add(newScene.uid)
         activeSceneUid = newScene.uid
-        Logger.log(context, "Добавлена сцена, индекс: ${scenes.size - 1}")
+        Logger.log(context, "Scene added, index: ${scenes.size - 1}")
         commitState()
     }
 
@@ -522,7 +522,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         scenes.add(newScene)
         expandedScenes.add(newScene.uid)
         activeSceneUid = newScene.uid
-        Logger.log(context, "Добавлена сцена '${trimmed.ifEmpty { "(без названия)" }}', индекс: ${scenes.size - 1}")
+        Logger.log(context, "Scene added '${trimmed.ifEmpty { "(untitled)" }}', index: ${scenes.size - 1}")
         commitState()
         return newScene
     }
@@ -531,7 +531,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         if (index in scenes.indices) {
             val removed = scenes.removeAt(index)
             expandedScenes.remove(removed.uid)
-            Logger.log(context, "Удалена сцена: ${removed.title.ifEmpty { "(без названия)" }}, индекс: $index")
+            Logger.log(context, "Scene removed: ${removed.title.ifEmpty { "(untitled)" }}, index: $index")
             commitState()
         }
     }
@@ -549,7 +549,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         val choice = EditorChoice()
         scene.choices.add(choice)
         expandedChoices.add(choice.uid)
-        Logger.log(context, "Добавлен выбор в сцену '${scene.title}' (индекс $sceneIndex)")
+        Logger.log(context, "Choice added to scene '${scene.title}' (index $sceneIndex)")
         commitState()
     }
 
@@ -557,7 +557,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         val scene = scenes.getOrNull(sceneIndex) ?: return
         if (choiceIndex in scene.choices.indices) {
             scene.choices.removeAt(choiceIndex)
-            Logger.log(context, "Удалён выбор из сцены '${scene.title}' (индекс сцены $sceneIndex, выбор $choiceIndex)")
+            Logger.log(context, "Choice removed from scene '${scene.title}' (scene index $sceneIndex, choice $choiceIndex)")
             commitState()
         }
     }
@@ -565,7 +565,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     fun addTag(sceneIndex: Int) {
         val scene = scenes.getOrNull(sceneIndex) ?: return
         scene.tags.add(EditorTag())
-        Logger.log(context, "Добавлена метка в сцену '${scene.title}' (индекс $sceneIndex)")
+        Logger.log(context, "Tag added to scene '${scene.title}' (index $sceneIndex)")
         commitState()
     }
 
@@ -573,7 +573,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         val scene = scenes.getOrNull(sceneIndex) ?: return
         if (tagIndex in scene.tags.indices) {
             val removedTag = scene.tags.removeAt(tagIndex)
-            Logger.log(context, "Удалена метка '${removedTag.name}' из сцены '${scene.title}' (индекс сцены $sceneIndex)")
+            Logger.log(context, "Tag '${removedTag.name}' removed from scene '${scene.title}' (scene index $sceneIndex)")
             commitState()
         }
     }
@@ -669,7 +669,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun addVariable() {
         variables.add(EditorVarDecl())
-        Logger.log(context, "Добавлена переменная, индекс: ${variables.size - 1}")
+        Logger.log(context, "Variable added, index: ${variables.size - 1}")
         commitState()
     }
 
@@ -678,7 +678,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             val removed = variables.removeAt(index)
             Logger.log(
                 context,
-                "Удалена переменная '${removed.name.ifEmpty { "(без имени)" }}', индекс: $index",
+                "Variable '${removed.name.ifEmpty { "(unnamed)" }}' removed, index: $index",
             )
             commitState()
         }
@@ -688,7 +688,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun addTemplate() {
         templates.add(EditorTemplate())
-        Logger.log(context, "Добавлен шаблон, индекс: ${templates.size - 1}")
+        Logger.log(context, "Template added, index: ${templates.size - 1}")
         commitState()
     }
 
@@ -697,7 +697,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             val removed = templates.removeAt(index)
             Logger.log(
                 context,
-                "Удалён шаблон '${removed.id.ifEmpty { "(без id)" }}', индекс: $index",
+                "Template '${removed.id.ifEmpty { "(no id)" }}' removed, index: $index",
             )
             commitState()
         }
@@ -950,7 +950,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     }
 
     fun buildAdventure(): Adventure {
-        Logger.log(context, "Сборка приключения '${title}' в JSON-модель")
+        Logger.log(context, "Building adventure '${title}' into the JSON model")
         val chapters = mutableListOf<Chapter>()
         val sceneList = mutableListOf<Scene>()
         var chapterIndex = 1
@@ -1028,7 +1028,10 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
                 chapters.add(
                     Chapter(
                         id = chapterId,
-                        title = "Глава $chapterIndex",
+                        title = context.getString(
+                            R.string.editor_chapter_title_fmt,
+                            chapterIndex,
+                        ),
                         // b2: chapter-level `required_steps` is legacy
                         // (v1). The editor writes per-scene `gate` now;
                         // `requiredSteps` stays `null` so Gson omits the
@@ -1040,7 +1043,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
                         scenes = sceneList.toList()
                     )
                 )
-                Logger.log(context, "Сформирована глава $chapterId (сцен: ${sceneList.size})")
+                Logger.log(context, "Built chapter $chapterId (scenes: ${sceneList.size})")
                 sceneList.clear()
                 chapterIndex++
             }
@@ -1190,7 +1193,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
      *   errors are empty when all conditions parsed cleanly.
      */
     fun buildIrAdventure(): Pair<IrAdventure, List<ParseError>> {
-        Logger.log(context, "Сборка IR-модели приключения '${title.ifBlank { "(без названия)" }}'")
+        Logger.log(context, "Building IR model for adventure '${title.ifBlank { "(untitled)" }}'")
         val parseErrors = mutableListOf<ParseError>()
 
         fun convertCategory(c: TagCategory): IrTagCategory = when (c) {
@@ -1271,7 +1274,10 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             if (currentScenes.isEmpty()) return
             irChapters += IrChapter(
                 id = "chapter_$chapterIndex",
-                title = "Глава $chapterIndex",
+                title = context.getString(
+                    R.string.editor_chapter_title_fmt,
+                    chapterIndex,
+                ),
                 scenes = currentScenes.toList(),
             )
             currentScenes.clear()

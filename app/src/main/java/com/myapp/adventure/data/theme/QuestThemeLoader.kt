@@ -103,44 +103,11 @@ object QuestThemeLoader {
         return path.split('/').none { it == ".." || it.isBlank() }
     }
 
-    private fun contrastWarnings(label: String, c: ReaderColors): List<String> {
-        val result = mutableListOf<String>()
-        result += checkContrast(label, "text", c.text, c.background)
-        result += checkContrast(label, "choice_text", c.choiceText, c.choiceBackground)
-        result += checkContrast(label, "hud_text", c.hudText, c.hudBackground)
-        return result
-    }
-
-    private fun checkContrast(
-        label: String,
-        token: String,
-        foreground: Long,
-        background: Long,
-    ): List<String> {
-        val ratio = contrastRatio(foreground, background)
-        return if (ratio < 4.5) {
-            listOf("$label.$token contrast ${String.format(Locale.US, "%.2f", ratio)} < 4.5")
-        } else {
-            emptyList()
-        }
-    }
-
-    private fun contrastRatio(a: Long, b: Long): Double {
-        val la = luminance(a)
-        val lb = luminance(b)
-        val lighter = maxOf(la, lb)
-        val darker = minOf(la, lb)
-        return (lighter + 0.05) / (darker + 0.05)
-    }
-
-    private fun luminance(color: Long): Double {
-        fun channel(value: Int): Double {
-            val v = value / 255.0
-            return if (v <= 0.03928) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
-        }
-        val r = channel(((color shr 16) and 0xFF).toInt())
-        val g = channel(((color shr 8) and 0xFF).toInt())
-        val b = channel((color and 0xFF).toInt())
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
+    private fun contrastWarnings(label: String, c: ReaderColors): List<String> =
+        c.toContrastReport().checks
+            .filter { !it.passesAa }
+            .map {
+                "$label.${it.role.logKey} contrast " +
+                    "${String.format(Locale.US, "%.2f", it.ratio)} < $WCAG_AA_TEXT_CONTRAST"
+            }
 }

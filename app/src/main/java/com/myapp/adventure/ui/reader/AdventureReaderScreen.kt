@@ -1,6 +1,7 @@
 package com.myapp.adventure.ui.reader
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,8 +119,22 @@ fun AdventureReaderScreen(
     }?.first
     val choiceFocusRequester = remember { FocusRequester() }
     val choiceBringIntoView = remember { BringIntoViewRequester() }
+    val hudMenuFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     var focusAfterChoice by remember { mutableStateOf(false) }
+    var focusChoice by remember { mutableStateOf<Choice?>(null) }
+    var focusChoiceSceneId by remember { mutableStateOf<String?>(null) }
+    var restoreHudFocus by remember { mutableStateOf(false) }
+
+    val focusTargetChoice = if (
+        focusAfterChoice && state.currentSceneId == focusChoiceSceneId
+    ) {
+        choiceStates.firstOrNull { (choice, choiceState) ->
+            choice == focusChoice && !state.isGateActive && choiceState !is ChoiceState.Disabled
+        }?.first ?: firstEnabledChoice
+    } else {
+        firstEnabledChoice
+    }
 
     LaunchedEffect(
         state.currentSceneId,
@@ -134,7 +149,7 @@ fun AdventureReaderScreen(
             // menu when the old Button disappears.
             withFrameNanos { }
             delay(50)
-            if (firstEnabledChoice != null) {
+            if (focusTargetChoice != null) {
                 runCatching {
                     choiceBringIntoView.bringIntoView()
                     withFrameNanos { }
@@ -148,6 +163,28 @@ fun AdventureReaderScreen(
 
     var overlayKey by rememberSaveable {
         mutableStateOf(if (openSlotsInitially) ReaderOverlay.SLOTS.key else "")
+    }
+    var slotsOpenedFromMenu by remember { mutableStateOf(false) }
+    var focusMenuSlots by remember { mutableStateOf(false) }
+
+    val closeSlotsOverlay: () -> Unit = {
+        if (slotsOpenedFromMenu) {
+            slotsOpenedFromMenu = false
+            focusMenuSlots = true
+            overlayKey = ReaderOverlay.MENU.key
+        } else {
+            overlayKey = ""
+            restoreHudFocus = true
+        }
+    }
+
+    LaunchedEffect(overlayKey, restoreHudFocus) {
+        if (overlayKey.isEmpty() && restoreHudFocus) {
+            withFrameNanos { }
+            delay(100)
+            runCatching { hudMenuFocusRequester.requestFocus() }
+            restoreHudFocus = false
+        }
     }
 
     // One-shot: the menu navigated away and the reader is being shown again.
@@ -174,7 +211,9 @@ fun AdventureReaderScreen(
     }
 
     if (overlay != null) {
-        BackHandler { overlayKey = "" }
+        BackHandler {
+            if (overlay == ReaderOverlay.SLOTS) closeSlotsOverlay() else overlayKey = ""
+        }
         when (overlay) {
             ReaderOverlay.HEALTH,
             ReaderOverlay.INVENTORY,
@@ -209,6 +248,8 @@ fun AdventureReaderScreen(
                     canStepBack = !state.previewMode && !state.isDead &&
                         state.previousStepSnapshot != null,
                     warningsCount = state.cachedPlayerWarnings.size,
+                    focusSlotsInitially = focusMenuSlots,
+                    onSlotsFocusConsumed = { focusMenuSlots = false },
                     onBack = { overlayKey = "" },
                     onMainMenu = {
                         // Keep the menu visible during the exit transition;
@@ -217,6 +258,7 @@ fun AdventureReaderScreen(
                         onNavigateToMenu()
                     },
                     onSlots = {
+                        slotsOpenedFromMenu = true
                         overlayKey = ReaderOverlay.SLOTS.key
                         viewModel.refreshSlots()
                     },
@@ -240,7 +282,7 @@ fun AdventureReaderScreen(
                     loading = state.slotsLoading,
                     error = state.slotsError,
                     currentChapterNumber = viewModel.currentChapterNumber(),
-                    onBack = { overlayKey = "" },
+                    onBack = closeSlotsOverlay,
                     currentSection = currentSection,
                     canOpenReader = canOpenReader,
                     onNavigateGlobal = onNavigateGlobal,
@@ -294,6 +336,7 @@ fun AdventureReaderScreen(
     ) {
         ReaderHud(
             previewMode = state.previewMode,
+            menuFocusRequester = hudMenuFocusRequester,
             health = viewModel.getHealthValue(),
             inventory = viewModel.getInventoryCount(),
             journal = viewModel.getJournalCount(),
@@ -400,9 +443,11 @@ fun AdventureReaderScreen(
                                 forceDisabled = forceDisabled,
                                 onClick = {
                                     focusAfterChoice = true
+                                    focusChoice = choice
+                                    focusChoiceSceneId = state.currentSceneId
                                     onChoiceClick(choice)
                                 },
-                                modifier = if (choice == firstEnabledChoice) {
+                                modifier = if (choice == focusTargetChoice) {
                                     Modifier
                                         .focusRequester(choiceFocusRequester)
                                         .bringIntoViewRequester(choiceBringIntoView)
@@ -425,6 +470,7 @@ fun AdventureReaderScreen(
 @Composable
 private fun ReaderHud(
     previewMode: Boolean,
+    menuFocusRequester: FocusRequester,
     health: Int,
     inventory: Int,
     journal: Int,
@@ -440,6 +486,11 @@ private fun ReaderHud(
     val healthDescription = stringResource(R.string.reader_hud_health_desc, health)
     val inventoryDescription = stringResource(R.string.reader_hud_inventory_desc, inventory)
     val journalDescription = stringResource(R.string.reader_hud_journal_desc, journal)
+    val menuInteraction = remember { MutableInteractionSource() }
+    val healthInteraction = remember { MutableInteractionSource() }
+    val inventoryInteraction = remember { MutableInteractionSource() }
+    val journalInteraction = remember { MutableInteractionSource() }
+    val debugInteraction = remember { MutableInteractionSource() }
 
     Row(
         modifier = Modifier
@@ -447,7 +498,13 @@ private fun ReaderHud(
             .background(MaterialTheme.colorScheme.surfaceVariant),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(onClick = onMenuClick) {
+        TextButton(
+            onClick = onMenuClick,
+            modifier = Modifier
+                .focusRequester(menuFocusRequester)
+                .readerFocusRing(menuInteraction),
+            interactionSource = menuInteraction,
+        ) {
             Text(
                 text = if (previewMode) stringResource(R.string.reader_preview_back)
                 else stringResource(R.string.action_menu),
@@ -458,7 +515,10 @@ private fun ReaderHud(
         Spacer(Modifier.weight(1f))
         TextButton(
             onClick = onHealthClick,
-            modifier = Modifier.semantics { contentDescription = healthDescription },
+            modifier = Modifier
+                .semantics { contentDescription = healthDescription }
+                .readerFocusRing(healthInteraction),
+            interactionSource = healthInteraction,
         ) {
             Text(
                 text = stringResource(R.string.reader_hud_health_fmt, health),
@@ -469,7 +529,10 @@ private fun ReaderHud(
         }
         TextButton(
             onClick = onInventoryClick,
-            modifier = Modifier.semantics { contentDescription = inventoryDescription },
+            modifier = Modifier
+                .semantics { contentDescription = inventoryDescription }
+                .readerFocusRing(inventoryInteraction),
+            interactionSource = inventoryInteraction,
         ) {
             Text(
                 text = stringResource(R.string.reader_hud_inventory_fmt, inventory),
@@ -480,7 +543,10 @@ private fun ReaderHud(
         }
         TextButton(
             onClick = onJournalClick,
-            modifier = Modifier.semantics { contentDescription = journalDescription },
+            modifier = Modifier
+                .semantics { contentDescription = journalDescription }
+                .readerFocusRing(journalInteraction),
+            interactionSource = journalInteraction,
         ) {
             Text(
                 text = stringResource(R.string.reader_hud_journal_fmt, journal),
@@ -491,7 +557,11 @@ private fun ReaderHud(
         }
         Spacer(Modifier.weight(1f))
         if (previewMode) {
-            TextButton(onClick = onDebugClick) {
+            TextButton(
+                onClick = onDebugClick,
+                modifier = Modifier.readerFocusRing(debugInteraction),
+                interactionSource = debugInteraction,
+            ) {
                 Text(
                     text = stringResource(R.string.action_debug),
                     fontSize = 18.sp,
@@ -627,9 +697,13 @@ private fun ChoiceButton(
             }
         }
         else -> {
+            val interactionSource = remember { MutableInteractionSource() }
             Button(
                 onClick = onClick,
-                modifier = modifier.fillMaxWidth(),
+                modifier = modifier
+                    .fillMaxWidth()
+                    .readerFocusRing(interactionSource),
+                interactionSource = interactionSource,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

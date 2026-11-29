@@ -68,7 +68,7 @@ class ReaderSlotsScreenTest {
     fun emptyStateShowsCreateButton() {
         setScreen()
 
-        rule.onNodeWithText("Ручных сохранений пока нет.").assertIsDisplayed()
+        rule.onNodeWithText("No manual saves yet.").assertIsDisplayed()
         rule.onNodeWithTag(ReaderSlotsTestTags.CREATE).assertIsEnabled()
     }
 
@@ -78,13 +78,13 @@ class ReaderSlotsScreenTest {
         setScreen(onCreate = { created = it })
 
         rule.onNodeWithTag(ReaderSlotsTestTags.CREATE).performClick()
-        rule.onNodeWithText("Новое сохранение").assertIsDisplayed()
-        rule.onNodeWithTag(ReaderSlotsTestTags.NAME_FIELD).assertTextContains("Глава 3")
+        rule.onNodeWithText("New save").assertIsDisplayed()
+        rule.onNodeWithTag(ReaderSlotsTestTags.NAME_FIELD).assertTextContains("Chapter 3")
         rule.onNodeWithTag(ReaderSlotsTestTags.NAME_FIELD)
-            .performTextReplacement("  Мой слот  ")
+            .performTextReplacement("  My slot  ")
         rule.onNodeWithTag(ReaderSlotsTestTags.CREATE_CONFIRM).performClick()
 
-        rule.runOnIdle { assertEquals("Мой слот", created) }
+        rule.runOnIdle { assertEquals("My slot", created) }
     }
 
     @Test
@@ -96,16 +96,16 @@ class ReaderSlotsScreenTest {
 
         rule.onNodeWithTag(ReaderSlotsTestTags.CREATE).assertIsNotEnabled()
         rule.onNodeWithText(
-            "Лимит сохранений: ${SaveSlotPaths.MAX_SLOTS_PER_ADVENTURE}. Удалите одно из старых.",
+            "Save limit: ${SaveSlotPaths.MAX_SLOTS_PER_ADVENTURE}. Delete an older save.",
         ).assertIsDisplayed()
     }
 
     @Test
     fun errorShowsMessageAndRetryCallback() {
         var retried = false
-        setScreen(error = "Не удалось прочитать", onRetry = { retried = true })
+        setScreen(error = "Could not read", onRetry = { retried = true })
 
-        rule.onNodeWithText("Не удалось прочитать").assertIsDisplayed()
+        rule.onNodeWithText("Could not read").assertIsDisplayed()
         rule.onNodeWithTag(ReaderSlotsTestTags.RETRY).performClick()
 
         rule.runOnIdle { assertEquals(true, retried) }
@@ -114,10 +114,10 @@ class ReaderSlotsScreenTest {
     @Test
     fun loadRequiresConfirmationAndReturnsSlotId() {
         var loaded: String? = null
-        setScreen(slots = listOf(slot("slot-1", "Перед боем")), onLoad = { loaded = it })
+        setScreen(slots = listOf(slot("slot-1", "Before battle")), onLoad = { loaded = it })
 
         rule.onNodeWithTag(ReaderSlotsTestTags.load("slot-1")).performClick()
-        rule.onNodeWithText("Загрузить сохранение?").assertIsDisplayed()
+        rule.onNodeWithText("Load save?").assertIsDisplayed()
         rule.onNodeWithTag(ReaderSlotsTestTags.LOAD_CONFIRM).performClick()
 
         rule.runOnIdle { assertEquals("slot-1", loaded) }
@@ -126,10 +126,10 @@ class ReaderSlotsScreenTest {
     @Test
     fun deleteRequiresConfirmationAndReturnsSlotId() {
         var deleted: String? = null
-        setScreen(slots = listOf(slot("slot-2", "Старый слот")), onDelete = { deleted = it })
+        setScreen(slots = listOf(slot("slot-2", "Old slot")), onDelete = { deleted = it })
 
         rule.onNodeWithTag(ReaderSlotsTestTags.delete("slot-2")).performClick()
-        rule.onNodeWithText("«Старый слот» будет удалено без возможности отмены.")
+        rule.onNodeWithText("“Old slot” will be deleted without undo.")
             .assertIsDisplayed()
         rule.onNodeWithTag(ReaderSlotsTestTags.DELETE_CONFIRM).performClick()
 
@@ -138,7 +138,7 @@ class ReaderSlotsScreenTest {
 
     @Test
     fun loadingDisablesRowActions() {
-        setScreen(slots = listOf(slot("slot-1", "Слот")), loading = true)
+        setScreen(slots = listOf(slot("slot-1", "Slot")), loading = true)
 
         rule.onNodeWithTag(ReaderSlotsTestTags.load("slot-1")).assertIsNotEnabled()
         rule.onNodeWithTag(ReaderSlotsTestTags.delete("slot-1")).assertIsNotEnabled()

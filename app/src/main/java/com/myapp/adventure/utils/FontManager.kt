@@ -83,7 +83,7 @@ object FontManager {
             .putString(fontKey(scope), normalized)
             .apply()
         _settings.value = _settings.value.with(scope, fontName = normalized)
-        Logger.log(appContext, "Выбран шрифт ${scope.name}: $normalized")
+        Logger.log(appContext, "Font selected ${scope.name}: $normalized")
     }
 
     fun setFontSizePx(context: Context, scope: FontScope, sizePx: Int) {
@@ -94,7 +94,7 @@ object FontManager {
             .putInt(sizeKey(scope), clamped)
             .apply()
         _settings.value = _settings.value.with(scope, sizePx = clamped)
-        Logger.log(appContext, "Размер шрифта ${scope.name}: $clamped")
+        Logger.log(appContext, "Font size ${scope.name}: $clamped")
     }
 
     /** Legacy compatibility: the old single setting lived in the UI scope. */
@@ -146,7 +146,7 @@ object FontManager {
         prefs.edit().putStringSet(KEY_CUSTOM_FONTS, customFonts).apply()
         typefaceCache.remove(fileName)
         fontFamilyCache.remove(fileName)
-        Logger.log(appContext, "Шрифт добавлен: $fileName")
+        Logger.log(appContext, "Font added: $fileName")
     }
 
     @Synchronized
@@ -172,7 +172,7 @@ object FontManager {
             }
         }
     } catch (e: Exception) {
-        Logger.log(context, "Не удалось загрузить шрифт $fontName: ${e.message}")
+        Logger.log(context, "Font load failed $fontName: ${e.message}")
         Typeface.DEFAULT
     }
 

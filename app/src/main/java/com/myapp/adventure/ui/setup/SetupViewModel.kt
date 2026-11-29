@@ -100,7 +100,7 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                     .apply()
 
                 Logger.init(app, uri.toString())
-                Logger.log(app, "Папка выбрана: $uri")
+                Logger.log(app, "Folder selected: $uri")
 
                 createSubFolders(app, uri)
 
@@ -108,7 +108,7 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 // Folder is ready; proceed to the permissions walkthrough.
                 _step.value = SetupStep.NOTIFICATIONS
             } catch (e: Exception) {
-                Logger.log(app, "Ошибка при выборе папки: ${e.message}")
+                Logger.log(app, "Folder selection failed: ${e.message}")
                 _events.send(
                     SetupEvent.ShowToast(
                         app.getString(R.string.setup_toast_error_fmt, e.message),
@@ -179,9 +179,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 DocumentsContract.Document.MIME_TYPE_DIR,
                 name,
             )
-            Logger.log(app, "Папка $name создана")
+            Logger.log(app, "Folder $name created")
         } catch (e: Exception) {
-            Logger.log(app, "Папка $name уже существует или ошибка: ${e.message}")
+            Logger.log(app, "Folder $name already exists or failed: ${e.message}")
         }
     }
 
@@ -203,9 +203,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 questJson = json,
                 themeJson = themeJson,
             )
-            Logger.log(app, "Тестовое приключение создано в test_adventure/quest.json + theme.json")
+            Logger.log(app, "Test adventure created in test_adventure/quest.json + theme.json")
         } catch (e: Exception) {
-            Logger.log(app, "Ошибка создания тестового приключения: ${e.message}")
+            Logger.log(app, "Test adventure creation failed: ${e.message}")
         }
     }
 
@@ -215,7 +215,7 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 action = StepCounterConstants.ACTION_START
             }
             app.startForegroundService(intent)
-            Logger.log(app, "Сервис шагомера запущен из SetupViewModel")
+            Logger.log(app, "Step counter service started from SetupViewModel")
         }
     }
 }

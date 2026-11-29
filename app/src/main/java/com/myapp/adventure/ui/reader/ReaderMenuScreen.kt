@@ -1,25 +1,34 @@
 package com.myapp.adventure.ui.reader
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.myapp.adventure.R
 import com.myapp.adventure.ui.AppSection
+import kotlinx.coroutines.delay
 
 /**
  * Phase 3.4-d: full-screen reader menu, a Compose overlay inside
@@ -42,6 +51,8 @@ import com.myapp.adventure.ui.AppSection
 fun ReaderMenuScreen(
     canStepBack: Boolean,
     warningsCount: Int,
+    focusSlotsInitially: Boolean,
+    onSlotsFocusConsumed: () -> Unit,
     onBack: () -> Unit,
     onMainMenu: () -> Unit,
     onSlots: () -> Unit,
@@ -53,6 +64,18 @@ fun ReaderMenuScreen(
     onNavigateGlobal: (AppSection) -> Unit,
 ) {
     var showRestartConfirm by rememberSaveable { mutableStateOf(false) }
+    val slotsFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(focusSlotsInitially) {
+        if (focusSlotsInitially) {
+            withFrameNanos { }
+            repeat(4) {
+                delay(100)
+                runCatching { slotsFocusRequester.requestFocus() }
+            }
+            onSlotsFocusConsumed()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -74,6 +97,7 @@ fun ReaderMenuScreen(
         ReaderMenuItem(
             text = stringResource(R.string.reader_menu_slots),
             onClick = onSlots,
+            modifier = Modifier.focusRequester(slotsFocusRequester),
         )
         if (canStepBack) {
             ReaderMenuItem(
@@ -116,14 +140,27 @@ fun ReaderMenuScreen(
 }
 
 @Composable
-private fun ReaderMenuItem(text: String, onClick: () -> Unit) {
+private fun ReaderMenuItem(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick,
+            )
+            .readerFocusRing(
+                interactionSource = interactionSource,
+                shape = RoundedCornerShape(8.dp),
+            )
             .padding(horizontal = 24.dp, vertical = 16.dp),
     )
 }

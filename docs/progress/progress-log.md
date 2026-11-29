@@ -22,6 +22,7 @@ From `progress-log-3.md` onward, **one log file per phase** — see
 | `progress-log-4.md` | Ф4 (from Ф4.1) | English |
 | `progress-log-5.md` | Ф5 | English |
 | `progress-log-6.md` | Ф6 | English |
+| `progress-log-7.md` | Ф7 | English |
 | … | … | … |
 
 **Rule (from `documentation-rules.md §2`).** Each `progress-log-N.md`

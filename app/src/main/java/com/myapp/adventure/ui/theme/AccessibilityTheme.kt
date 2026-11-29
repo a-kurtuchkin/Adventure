@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
+internal val LocalHighContrast = staticCompositionLocalOf { false }
 
 internal fun contrastRatio(a: Color, b: Color): Double {
     val lighter = maxOf(a.luminance(), b.luminance())

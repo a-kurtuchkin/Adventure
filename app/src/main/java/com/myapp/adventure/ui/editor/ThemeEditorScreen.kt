@@ -1,6 +1,7 @@
 package com.myapp.adventure.ui.editor
 
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,23 +49,26 @@ import com.myapp.adventure.data.theme.QuestThemePreset
 import com.myapp.adventure.data.theme.QuestThemePresets
 import com.myapp.adventure.data.theme.ReaderColors
 import com.myapp.adventure.data.theme.ReaderTypography
+import com.myapp.adventure.data.theme.toContrastSummary
 import com.myapp.adventure.ui.AppSection
 import com.myapp.adventure.ui.GlobalMenuButton
+import com.myapp.adventure.ui.theme.ThemeContrastBadge
+import com.myapp.adventure.ui.theme.ThemeContrastDialog
 import com.myapp.adventure.utils.FontManager
 
-private enum class ColorToken(val label: String) {
-    BACKGROUND("Фон"),
-    TEXT("Текст"),
-    MUTED("Второстепенный"),
-    ACCENT("Акцент"),
-    CHOICE_BACKGROUND("Выбор: фон"),
-    CHOICE_TEXT("Выбор: текст"),
-    CHOICE_BORDER("Выбор: рамка"),
-    HUD_BACKGROUND("HUD: фон"),
-    HUD_TEXT("HUD: текст"),
-    DIVIDER("Разделитель"),
-    SELECTION("Выделение"),
-    WARNING("Предупреждение"),
+private enum class ColorToken(@StringRes val labelRes: Int) {
+    BACKGROUND(R.string.theme_color_background),
+    TEXT(R.string.theme_color_text),
+    MUTED(R.string.theme_color_muted),
+    ACCENT(R.string.theme_color_accent),
+    CHOICE_BACKGROUND(R.string.theme_color_choice_background),
+    CHOICE_TEXT(R.string.theme_color_choice_text),
+    CHOICE_BORDER(R.string.theme_color_choice_border),
+    HUD_BACKGROUND(R.string.theme_color_hud_background),
+    HUD_TEXT(R.string.theme_color_hud_text),
+    DIVIDER(R.string.theme_color_divider),
+    SELECTION(R.string.theme_color_selection),
+    WARNING(R.string.theme_color_warning),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,7 +87,9 @@ fun ThemeEditorScreen(
     var presetMenu by remember { mutableStateOf(false) }
     var fontMenu by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var contrastDialog by remember { mutableStateOf(false) }
     val theme = state.theme
+    val contrastSummary = remember(theme) { theme?.toContrastSummary() }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -205,10 +211,29 @@ fun ThemeEditorScreen(
             )
         }
 
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.theme_contrast_title),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            if (contrastSummary != null) {
+                ThemeContrastBadge(
+                    summary = contrastSummary,
+                    onClick = { contrastDialog = true },
+                )
+            }
+        }
+
         val colors = if (darkTab) theme.dark else theme.light
         ColorToken.entries.forEach { token ->
             ColorField(
-                label = token.label,
+                label = stringResource(token.labelRes),
                 value = colors.color(token),
                 onColorChange = { color ->
                     viewModel.updateTheme { current ->
@@ -340,6 +365,14 @@ fun ThemeEditorScreen(
             },
         )
     }
+
+    if (contrastDialog && contrastSummary != null && theme != null) {
+        ThemeContrastDialog(
+            themeName = theme.displayName,
+            summary = contrastSummary,
+            onDismiss = { contrastDialog = false },
+        )
+    }
 }
 
 @Composable
@@ -376,7 +409,7 @@ private fun ColorField(
                 parseHexColor(newValue)?.let(onColorChange)
             },
             singleLine = true,
-            label = { Text("#RRGGBB") },
+            label = { Text(stringResource(R.string.theme_color_hex_hint)) },
             modifier = Modifier.weight(1.2f),
         )
     }

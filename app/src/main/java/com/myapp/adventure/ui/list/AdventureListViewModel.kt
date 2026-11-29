@@ -115,10 +115,10 @@ class AdventureListViewModel(application: Application) : AndroidViewModel(applic
                     )
                 )
             }
-            Logger.log(app, "Загружено приключений: ${items.size}")
+            Logger.log(app, "Adventures loaded: ${items.size}")
             LoadResult(items = items)
         } catch (e: Exception) {
-            Logger.log(app, "Ошибка загрузки списка: ${e.message}")
+            Logger.log(app, "Adventure list load failed: ${e.message}")
             LoadResult(
                 items = emptyList(),
                 errorMessage = app.getString(
@@ -150,7 +150,7 @@ class AdventureListViewModel(application: Application) : AndroidViewModel(applic
                 }
             }
         } catch (e: Exception) {
-            Logger.log(app, "Ошибка чтения файла: ${e.message}")
+            Logger.log(app, "File read failed: ${e.message}")
             null
         }
     }

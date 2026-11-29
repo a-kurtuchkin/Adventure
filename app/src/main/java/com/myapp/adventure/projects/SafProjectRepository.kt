@@ -3,6 +3,7 @@ package com.myapp.adventure.projects
 import android.content.Context
 import androidx.core.net.toUri
 import com.google.gson.Gson
+import com.myapp.adventure.R
 import com.myapp.adventure.data.Adventure
 import com.myapp.adventure.data.Chapter
 import com.myapp.adventure.data.Scene
@@ -29,7 +30,9 @@ class SafProjectRepository(
     }
 
     override suspend fun create(title: String): ProjectRef? = withContext(Dispatchers.IO) {
-        val cleanTitle = title.trim().ifBlank { "Новый квест" }
+        val cleanTitle = title.trim().ifBlank {
+            context.getString(R.string.project_default_title)
+        }
         val template = Adventure(
             version = 5,
             title = cleanTitle,
@@ -37,7 +40,7 @@ class SafProjectRepository(
             chapters = listOf(
                 Chapter(
                     id = "chapter_1",
-                    title = "Глава 1",
+                    title = context.getString(R.string.editor_chapter_title_fmt, 1),
                     scenes = listOf(Scene(id = "scene_1", text = "")),
                 )
             ),
@@ -61,7 +64,7 @@ class SafProjectRepository(
                 context = context,
                 source = source,
                 baseName = QuestStorage.NEW_ADVENTURES_DIR,
-                desiredName = "${source.name} (копия)",
+                desiredName = context.getString(R.string.project_copy_suffix_fmt, source.name),
             ) ?: return@withContext null
 
             val json = QuestStorage.readQuestJson(context, copy.questFileUri)
@@ -74,10 +77,16 @@ class SafProjectRepository(
                 QuestStorage.writeQuestJson(
                     context,
                     copy.questFileUri,
-                    gson.toJson(adventure.copy(title = "$title (копия)")),
+                    gson.toJson(
+                        adventure.copy(
+                            title = context.getString(R.string.project_copy_suffix_fmt, title),
+                        ),
+                    ),
                 )
             }
-            copy.toProjectRef(title = "$title (копия)")
+            copy.toProjectRef(
+                title = context.getString(R.string.project_copy_suffix_fmt, title),
+            )
         }
 
     override suspend fun delete(project: ProjectRef): Boolean = withContext(Dispatchers.IO) {

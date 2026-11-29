@@ -56,7 +56,7 @@ object AdventureImportHelper {
                 ).show()
                 return null
             }
-            Logger.log(context, "Приключение импортировано: ${folder.name}/quest.json")
+            Logger.log(context, "Adventure imported: ${folder.name}/quest.json")
             Toast.makeText(
                 context,
                 context.getString(R.string.import_toast_success_fmt, folder.name),
@@ -64,7 +64,7 @@ object AdventureImportHelper {
             ).show()
             folder.name
         } catch (e: Exception) {
-            Logger.log(context, "Ошибка импорта: ${e.message}")
+            Logger.log(context, "Import failed: ${e.message}")
             Toast.makeText(
                 context,
                 context.getString(R.string.import_toast_error_fmt, e.message),

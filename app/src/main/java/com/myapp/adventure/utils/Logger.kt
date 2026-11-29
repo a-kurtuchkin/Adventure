@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import com.myapp.adventure.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -128,19 +129,26 @@ object Logger {
      * sees the latest lines. Runs on [Dispatchers.IO].
      */
     suspend fun getLogContent(context: Context): String {
-        if (baseUri == null) return "Логирование не настроено"
+        if (baseUri == null) {
+            return context.getString(R.string.logs_error_not_configured)
+        }
         val appContext = context.applicationContext
         return withContext(Dispatchers.IO) {
             flushLocked(appContext)
             val fileUri = getOrCreateLogFile(appContext)
-                ?: return@withContext "Файл лога недоступен"
+                ?: return@withContext appContext.getString(
+                    R.string.logs_error_file_unavailable,
+                )
             try {
                 appContext.contentResolver.openInputStream(fileUri)
                     ?.bufferedReader()
                     ?.use { it.readText() }
-                    ?: "Лог пуст"
+                    ?: appContext.getString(R.string.logs_empty)
             } catch (e: Exception) {
-                "Ошибка чтения: ${e.message}"
+                appContext.getString(
+                    R.string.logs_error_read_fmt,
+                    e.message.orEmpty(),
+                )
             }
         }
     }

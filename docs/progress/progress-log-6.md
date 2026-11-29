@@ -916,3 +916,152 @@ Entry format is the same as in
   `high_contrast=true` and `reduce_motion=true` after the toggles.
   Visual reader/app high-contrast and restart smoke are still pending;
   U9/Ф6.10 stay `◐`.
+
+---
+
+- **2026-11-29 · U9.base accepted**
+
+  High contrast was refined to strict monochrome after review: every
+  `ColorScheme` role and every extended status colour becomes black or
+  white. User confirmed menu, settings, reader, gate, choices, dialogs
+  and editor after the change, and confirmed reduced motion/persistence.
+  U9/Ф6.10 → `☑`.
+
+  Both accessibility switches were left enabled on the test device after
+  the smoke.
+
+---
+
+- **2026-11-29 · U4.base theme contrast indicator (visual smoke pending)**
+
+  1. Added shared `ThemeContrast` model with WCAG AA text pairs:
+     - reader: body, choice, HUD;
+     - app: background/surface/surface variant/primary/primary
+       container/error/error container.
+  2. `QuestThemeLoader` now derives its warnings from the same report
+     instead of duplicating contrast math.
+  3. Settings app/reader theme rows show an `AA` or `!` badge; tapping
+     opens light/dark pair details.
+  4. Theme editor shows the same badge for the author theme and exposes
+     both light/dark details.
+  5. When high contrast is enabled, the details dialog adds a note that
+     strict monochrome overrides the theme.
+  6. Fixed the app theme row label/badge layout with a weighted label.
+
+  **Verified:** unit **175/175** (including WCAG reference pairs and
+  app/reader reports), lint 0 errors / 8 warnings, `assembleDebug`
+  successful. Device smoke: Settings app/reader badges and details
+  dialog, author-theme badge and details dialog all open correctly;
+  high-contrast note is shown.
+
+  **Accepted:** user verified `AA` and `!` badges, ratio details and the
+  low-contrast warning in ThemeEditor. U4/Ф6.11 → `☑`.
+
+---
+
+- **2026-11-29 · Ф6.12 audit script prepared (results pending)**
+
+  Created `docs/reader-accessibility.md` as a draft audit for keyboard/
+  D-pad and TalkBack. It contains 12 keyboard checks and 14 TalkBack
+  checks, expected behavior, test-data prerequisites and a results
+  section. The document stays a draft until the user runs the audit and
+  Ф6.13 stabilizes it. Ф6.12 → `◐`.
+
+---
+
+- **2026-11-29 · Ф6.12 ADB audit pass (controller/tablet pending)**
+
+  Ran the keyboard-simulation part on RMX3830 with `adb shell input
+  keyevent` and `uiautomator dump`; no screenshots were used.
+
+  Passed: initial focus (not on a choice), HUD focus order, reader menu
+  focusability, post-choice focus on the first enabled choice, disabled
+  choice skipping, global menu current-section disabled.
+
+  Findings:
+  - K4: Back from Slots returns to the reader with no focused node.
+  - K5: Back from the reader menu returns to the reader with no focused
+    node.
+  - K10: Back from a HUD overlay returns with no focused node.
+  - K7/K9 were not reachable in this run; gate and same-scene checks
+    remain for the tablet/controller pass.
+
+  Updated `docs/reader-accessibility.md` for Xbox controller mapping
+  (D-pad/left stick, A, B), split ADB/tablet results, and recorded the
+  findings. TalkBack and controller/tablet passes remain pending.
+
+---
+
+- **2026-11-29 · Ф6.12 A2 controller results**
+
+  Controller/tablet pass completed by the user and recorded in
+  `docs/reader-accessibility.md`:
+  - PASS: K2, K5, K6, K7, K8, K10, K11, K12.
+  - FAIL: K3 — focus trapped in the slot-name field; K4 — no visible
+    focus after returning from Slots (next stick movement restores it).
+  - PARTIAL: K1 — initial focus confirmed on the main menu, not reader.
+  - NOT RUN: K9 — gate scenario.
+
+  Additional notes: focus indication on choices is too subtle; K7 moves
+  focus to the first enabled choice instead of the activated one; K12
+  suggested wrap-around navigation for long lists. TalkBack pass still
+  pending.
+
+---
+
+- **2026-11-29 · Ф6.12 focus fixes before TalkBack**
+
+  1. K3: slot-name dialog now handles Back/Escape and D-pad down;
+     down from the field moves to «Отмена», Back closes the dialog.
+     Verified with ADB.
+  2. K4: closing Slots now returns to the reader menu (not the reader)
+     so the user keeps context; focus auto-request did not produce a
+     focused node in ADB, but next stick movement focuses the menu.
+  3. K6: added a 2dp focus ring for choices, HUD buttons, reader menu
+     items and dialog buttons.
+  4. K7: same-scene actions now restore focus to the activated choice
+     when it is still enabled; otherwise the first enabled choice.
+  5. K12: wrap-around deferred as a Nice enhancement.
+
+  **Verified:** unit **175/175**, lint 0 errors / 8 warnings,
+  `assembleDebug` successful; ADB confirmed K3 and focus after choice.
+  K4 still needs tablet/controller confirmation; K9 and TalkBack remain
+  pending.
+
+---
+
+- **2026-11-29 · Ф6.12 audit accepted with limitations**
+
+  User confirmed TalkBack works; the per-check T1–T14 table was not
+  filled, so the result is recorded as a user-level PASS. K9 (gate) is
+  N/A because the user has no way to run it. K4 remains partial: after
+  Slots the app returns to the reader menu, but auto-focus is not
+  confirmed; the next controller movement focuses the menu.
+
+  `docs/reader-accessibility.md` marks the audit complete with these
+  limitations. Ф6.12 → `☑`; Ф6.13 remains the stabilization step.
+
+---
+
+- **2026-11-29 · Ф6.13 reader accessibility doc stable**
+
+  Rewrote `docs/reader-accessibility.md` as a stable reference covering:
+  scope, priority order, semantics, focus behavior, adaptive layout,
+  typography/Unicode/RTL, accessibility settings, theme interaction,
+  audit procedure, results and known limitations.
+
+  Added the document to `docs/index.md` and linked it from
+  `docs/theming.md`. Recorded TalkBack as a user-level PASS, K4 as partial
+  and K9 as N/A. Ф6.13 → `☑`; Phase 6 base is complete.
+
+---
+
+- **2026-11-29 · Ф6 gate accepted — Phase 6 closed with limitations**
+
+  All Ф6.1–Ф6.16 rows are `☑`; `docs/reader-accessibility.md` is stable.
+  The audit is accepted with the recorded limitations: K4 partial, K9
+  N/A, and TalkBack as a user-level PASS. No further Ф6 code changes are
+  planned.
+
+  **Gate Ф6 closed. This file is now sealed. Continuation in
+  [`progress-log-7.md`](./progress-log-7.md).**

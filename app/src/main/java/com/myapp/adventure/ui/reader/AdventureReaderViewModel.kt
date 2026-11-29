@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.myapp.adventure.R
 import com.myapp.adventure.data.AdventureLoadResult
 import com.myapp.adventure.data.AdventureLoads
 import com.myapp.adventure.data.OperationLogBuffer
@@ -144,8 +145,9 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
             try {
                 initNormalState(baseState)
             } catch (e: ProgressMigrationException) {
+                Logger.log(app, "Progress read failed: ${e.message}")
                 return ReaderInitResult.ProgressError(
-                    e.message ?: "Сохранение не удалось прочитать.",
+                    app.getString(R.string.reader_progress_read_error),
                 )
             }
         }
@@ -758,7 +760,7 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
                     slotsError = null,
                 )
             } catch (e: Exception) {
-                onSlotsFailure("Не удалось прочитать сохранения", e)
+                onSlotsFailure(app.getString(R.string.reader_slots_read_error), e)
             }
         }
     }
@@ -769,8 +771,10 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
         val uri = state.adventureFileUri ?: return
         if (state.manualSlots.size >= SaveSlotPaths.MAX_SLOTS_PER_ADVENTURE) {
             _state.value = state.copy(
-                slotsError = "Достигнут лимит сохранений " +
-                        "(${SaveSlotPaths.MAX_SLOTS_PER_ADVENTURE}). Удалите одно из старых.",
+                slotsError = app.getString(
+                    R.string.reader_slots_limit_fmt,
+                    SaveSlotPaths.MAX_SLOTS_PER_ADVENTURE,
+                ),
             )
             return
         }
@@ -787,7 +791,7 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
                 )
                 Logger.log(app, "Manual slot '${created.id}' saved")
             } catch (e: Exception) {
-                onSlotsFailure("Не удалось создать сохранение", e)
+                onSlotsFailure(app.getString(R.string.reader_slots_create_error), e)
             }
         }
     }
@@ -800,7 +804,7 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
         viewModelScope.launch {
             try {
                 val slot = SlotManager.loadSlot(app, uri, slotId)
-                    ?: throw SaveSlotException("Сохранение не найдено.")
+                    ?: throw SaveSlotException(app.getString(R.string.reader_slots_not_found))
                 val applied = applySavedProgress(_state.value, slot.state)
                 _state.value = applied.copy(
                     slotsLoading = false,
@@ -813,7 +817,7 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
                 loadCurrentScene()
                 Logger.log(app, "Manual slot '${slot.id}' loaded")
             } catch (e: Exception) {
-                onSlotsFailure("Не удалось загрузить сохранение", e)
+                onSlotsFailure(app.getString(R.string.reader_slots_load_error), e)
             }
         }
     }
@@ -833,7 +837,7 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
                     slotsError = null,
                 )
             } catch (e: Exception) {
-                onSlotsFailure("Не удалось удалить сохранение", e)
+                onSlotsFailure(app.getString(R.string.reader_slots_delete_error), e)
             }
         }
     }
@@ -846,10 +850,10 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
     }
 
     private fun onSlotsFailure(prefix: String, error: Exception) {
-        Logger.log(app, "$prefix: ${error.message}")
+        Logger.log(app, "Slots operation failed: ${error.message}")
         _state.value = _state.value.copy(
             slotsLoading = false,
-            slotsError = "$prefix: ${error.message ?: "неизвестная ошибка"}",
+            slotsError = prefix,
         )
     }
 
@@ -865,7 +869,10 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
 
         val scene = compiled.scenesById[SceneId(state.currentSceneId)] ?: run {
             _state.value = state.copy(
-                storyEndedMessage = "scene not found: ${state.currentSceneId}",
+                storyEndedMessage = app.getString(
+                R.string.reader_scene_not_found_fmt,
+                state.currentSceneId,
+            ),
             )
             return
         }
@@ -910,12 +917,16 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
         }
 
         if (scene.isEnding) {
-            _state.value = next.copy(storyEndedMessage = "Конец")
+            _state.value = next.copy(
+                storyEndedMessage = app.getString(R.string.reader_story_end),
+            )
             return
         }
 
         if (scene.choices.isEmpty()) {
-            _state.value = next.copy(storyEndedMessage = "Конец (preview)")
+            _state.value = next.copy(
+                storyEndedMessage = app.getString(R.string.reader_story_end_preview),
+            )
             return
         }
 
@@ -992,8 +1003,8 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
             isGateActive = false,
             remainingSteps = 0,
             storyEndedMessage = when {
-                scene.isEnding -> "Конец"
-                scene.choices.isEmpty() -> "Конец (preview)"
+                scene.isEnding -> app.getString(R.string.reader_story_end)
+                scene.choices.isEmpty() -> app.getString(R.string.reader_story_end_preview)
                 else -> null
             },
         )

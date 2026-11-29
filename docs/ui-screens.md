@@ -79,11 +79,11 @@ their Back action; the kebab is additive.
 | `menu` | `MenuScreen` | Default hub: library, editor, statistics, settings | Setup; Back from primary screens |
 | `library` | `AdventureListScreen` | Import and select adventures | Menu or global kebab |
 | `projects` | `ProjectManagerScreen` | List/create/duplicate/delete `NewAdventures` projects | Menu or Editor actions |
-| `editor_theme` | `ThemeEditorScreen` | Author theme preset/core overrides, save/delete `theme.json`, preview | Editor actions |
+| `editor_theme` | `ThemeEditorScreen` | Author theme preset/core overrides, contrast badge/details, save/delete `theme.json`, preview | Editor actions |
 | `adventure_details` | `AdventureDetailsScreen` | Full description, author, counts, «Читать», «Начать заново», «Загрузить слот», «Удалить приключение» | Library row |
 | `statistics` | `StatisticsScreen` | Step statistics | Menu or global kebab |
 | `logs` | `LogViewerScreen` | View/copy/clear the app log | Settings only |
-| `settings` | `SettingsScreen` | Permissions, Health Connect, theme, accessibility, fonts, logging/logs | Menu or global kebab |
+| `settings` | `SettingsScreen` | Permissions, Health Connect, theme, theme-contrast badges, accessibility, fonts, logging/logs | Menu or global kebab |
 | `editor` | `EditorRoute` → `EditorScenesList` | Edit the current adventure | Menu → Create or global kebab |
 | `editor_meta` | `EditMetaRoute` | Adventure metadata | Editor actions |
 | `editor_variables` | `VariablesRoute` | Variable declarations | Editor actions |

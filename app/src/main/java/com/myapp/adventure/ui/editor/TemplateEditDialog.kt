@@ -98,7 +98,7 @@ fun TemplateEditDialog(
                 BareTextField(
                     value = localId,
                     onValueChange = { localId = it },
-                    placeholder = "use_item",
+                    placeholder = stringResource(R.string.editor_condition_example_use_item),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
@@ -134,7 +134,7 @@ fun TemplateEditDialog(
                 BareTextField(
                     value = localVisibility,
                     onValueChange = { localVisibility = it },
-                    placeholder = "itemId > 0",
+                    placeholder = stringResource(R.string.editor_condition_example_item_positive),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
@@ -144,7 +144,7 @@ fun TemplateEditDialog(
                 BareTextField(
                     value = localAvailability,
                     onValueChange = { localAvailability = it },
-                    placeholder = "itemId > 0",
+                    placeholder = stringResource(R.string.editor_condition_example_item_positive),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
@@ -343,7 +343,7 @@ private fun TemplateParamRow(
             BareTextField(
                 value = decl.min?.toString() ?: "",
                 onValueChange = { onMinChanged(it.toIntOrNull()) },
-                placeholder = "min",
+                placeholder = stringResource(R.string.editor_param_min_hint),
                 modifier = Modifier.width(56.dp),
             )
         }
@@ -351,7 +351,7 @@ private fun TemplateParamRow(
             BareTextField(
                 value = decl.max?.toString() ?: "",
                 onValueChange = { onMaxChanged(it.toIntOrNull()) },
-                placeholder = "max",
+                placeholder = stringResource(R.string.editor_param_max_hint),
                 modifier = Modifier.width(56.dp),
             )
         }

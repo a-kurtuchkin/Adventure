@@ -674,7 +674,7 @@ private fun ParameterSection(
                         BareTextField(
                             value = parameter.min?.toString() ?: "",
                             onValueChange = { onMinChanged(index, it.toIntOrNull()) },
-                            placeholder = "min",
+                            placeholder = stringResource(R.string.editor_param_min_hint),
                             modifier = Modifier.width(56.dp),
                         )
                     }
@@ -682,7 +682,7 @@ private fun ParameterSection(
                         BareTextField(
                             value = parameter.max?.toString() ?: "",
                             onValueChange = { onMaxChanged(index, it.toIntOrNull()) },
-                            placeholder = "max",
+                            placeholder = stringResource(R.string.editor_param_max_hint),
                             modifier = Modifier.width(56.dp),
                         )
                     }

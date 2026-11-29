@@ -58,8 +58,12 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.myapp.adventure.R
+import com.myapp.adventure.data.theme.AppThemeConfig
 import com.myapp.adventure.data.theme.ReaderThemeMode
+import com.myapp.adventure.data.theme.toContrastSummary
 import com.myapp.adventure.ui.theme.FontScopeProvider
+import com.myapp.adventure.ui.theme.ThemeContrastBadge
+import com.myapp.adventure.ui.theme.ThemeContrastDialog
 import com.myapp.adventure.utils.FontManager
 import com.myapp.adventure.utils.FontScope
 import com.myapp.adventure.utils.FontScopeSettings
@@ -80,6 +84,7 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var contrastTheme by remember { mutableStateOf<AppThemeConfig?>(null) }
 
     val addFontLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -222,6 +227,12 @@ fun SettingsScreen(
                 label = theme.displayName,
                 selected = state.themeId == theme.id,
                 onClick = { viewModel.setAppTheme(theme.id) },
+                trailing = {
+                    ThemeContrastBadge(
+                        summary = theme.toContrastSummary(),
+                        onClick = { contrastTheme = theme },
+                    )
+                },
             )
         }
 
@@ -236,6 +247,12 @@ fun SettingsScreen(
                 label = theme.displayName,
                 selected = state.readerThemeId == theme.id,
                 onClick = { viewModel.setReaderTheme(theme.id) },
+                trailing = {
+                    ThemeContrastBadge(
+                        summary = theme.toContrastSummary(),
+                        onClick = { contrastTheme = theme },
+                    )
+                },
             )
         }
 
@@ -334,6 +351,14 @@ fun SettingsScreen(
         TextButton(onClick = onOpenLogs) {
             Text(stringResource(R.string.settings_open_logs))
         }
+    }
+
+    contrastTheme?.let { theme ->
+        ThemeContrastDialog(
+            themeName = theme.displayName,
+            summary = theme.toContrastSummary(),
+            onDismiss = { contrastTheme = null },
+        )
     }
 }
 
@@ -445,7 +470,12 @@ private fun FontSizeRow(
 }
 
 @Composable
-private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun RadioRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -454,7 +484,11 @@ private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         RadioButton(selected = selected, onClick = onClick)
         Spacer(Modifier.width(8.dp))
-        Text(label)
+        Text(label, modifier = Modifier.weight(1f))
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            trailing()
+        }
     }
 }
 
@@ -506,7 +540,7 @@ private fun FontPicker(
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Start,
             )
-            Text("▾")
+            Text(stringResource(R.string.settings_dropdown_symbol))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { font ->

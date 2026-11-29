@@ -241,6 +241,12 @@ Rules:
   reader animations must read the same accessibility flag.
 - Author colours are checked for WCAG AA text contrast; failures produce a
   warning (U14) and fallback for the affected token.
+- U4.base exposes a theme contrast badge (`AA` or `!`) in Settings theme
+  choices and in the author theme editor. Details show the text pairs and
+  ratios for both light and dark modes; when high contrast is enabled the
+  dialog also states that strict monochrome overrides the theme.
+- Reader-side focus, semantics and the current theme/audit limitations
+  are documented in [reader-accessibility.md](./reader-accessibility.md).
 - Author font family is used only in the reader/preview; it never changes
   app chrome.
 - Author assets must be local and validated; no remote URLs.

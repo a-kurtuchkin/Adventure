@@ -24,10 +24,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.myapp.adventure.R
 import com.myapp.adventure.ui.AppSection
 
 /**
@@ -35,8 +37,8 @@ import com.myapp.adventure.ui.AppSection
  * [AdventureReaderScreen] (preview mode only). Replaces the large View
  * `AlertDialog` that the old reader Fragment used to build.
  *
- * Debug labels are deliberately kept as inline Russian literals, per
- * `docs/i18n-policy.md` ("Debug panel labels ... not user-facing").
+ * The panel is author-facing UI; labels live in `strings.xml` and are
+ * translated with the rest of the app.
  *
  * The panel is a pure renderer: it reads `ReaderUiState` fields and routes
  * every mutation through callbacks. Because the parent collects state,
@@ -83,7 +85,7 @@ fun DebugPanelScreen(
             .safeDrawingPadding(),
     ) {
         ReaderOverlayHeader(
-            title = "Отладка",
+            title = stringResource(R.string.debug_title),
             onBack = onBack,
             currentSection = currentSection,
             canOpenReader = canOpenReader,
@@ -98,14 +100,14 @@ fun DebugPanelScreen(
                 .padding(16.dp),
         ) {
             Text(
-                text = "Текущая сцена: $sceneId",
+                text = stringResource(R.string.debug_current_scene_fmt, sceneId),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            SectionTitle("Статы")
+            SectionTitle(stringResource(R.string.debug_stats_title))
             if (stats.isEmpty()) {
-                EmptyHint("(нет статов)")
+                EmptyHint(stringResource(R.string.debug_no_stats))
             } else {
                 stats.toSortedMap().forEach { (name, value) ->
                     StatRow(
@@ -121,19 +123,19 @@ fun DebugPanelScreen(
                 }
             }
             TextButton(onClick = { dialogKey = DebugDialog.ADD_STAT.key }) {
-                Text("+ Стат")
+                Text(stringResource(R.string.debug_add_stat))
             }
 
-            SectionTitle("Флаги")
+            SectionTitle(stringResource(R.string.debug_flags_title))
             if (flags.isEmpty()) {
-                EmptyHint("(нет флагов)")
+                EmptyHint(stringResource(R.string.debug_no_flags))
             } else {
                 flags.sorted().forEach { flag ->
                     FlagRow(name = flag, onDelete = { onDeleteFlag(flag) })
                 }
             }
             TextButton(onClick = { dialogKey = DebugDialog.ADD_FLAG.key }) {
-                Text("+ Флаг")
+                Text(stringResource(R.string.debug_add_flag))
             }
 
             if (gateRequiredSteps != null) {
@@ -151,7 +153,7 @@ fun DebugPanelScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Сбросить к начальному состоянию",
+                    text = stringResource(R.string.debug_reset_to_initial),
                     color = MaterialTheme.colorScheme.error,
                 )
             }
@@ -242,10 +244,10 @@ private fun StatRow(
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         TextButton(onClick = onEdit) {
-            Text("изм.")
+            Text(stringResource(R.string.debug_edit))
         }
         TextButton(onClick = onDelete) {
-            Text("×")
+            Text(stringResource(R.string.symbol_delete))
         }
     }
 }
@@ -264,7 +266,7 @@ private fun FlagRow(name: String, onDelete: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         TextButton(onClick = onDelete) {
-            Text("×")
+            Text(stringResource(R.string.symbol_delete))
         }
     }
 }
@@ -282,9 +284,9 @@ private fun GateSection(
     }
     val parsed = stepsInput.toIntOrNull()
 
-    SectionTitle("Шаги до следующей главы")
+    SectionTitle(stringResource(R.string.debug_gate_title))
     Text(
-        text = "Симуляция прогресса шагомера. При достижении порога глава откроется.",
+        text = stringResource(R.string.debug_gate_explanation),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -292,7 +294,13 @@ private fun GateSection(
 
     val done = (requiredSteps - remainingSteps).coerceIn(0, requiredSteps)
     Text(
-        text = "Сцена «$sceneId»: пройдено $done из $requiredSteps (осталось $remainingSteps)",
+        text = stringResource(
+            R.string.debug_gate_progress_fmt,
+            sceneId,
+            done,
+            requiredSteps,
+            remainingSteps,
+        ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.tertiary,
     )
@@ -306,7 +314,7 @@ private fun GateSection(
         OutlinedTextField(
             value = stepsInput,
             onValueChange = { stepsInput = it },
-            label = { Text("Осталось шагов") },
+            label = { Text(stringResource(R.string.debug_gate_remaining_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.weight(1f),
@@ -315,13 +323,13 @@ private fun GateSection(
             onClick = { parsed?.let(onSetRemainingSteps) },
             enabled = parsed != null && parsed >= 0,
         ) {
-            Text("Применить")
+            Text(stringResource(R.string.dialog_apply))
         }
     }
 
     TextButton(onClick = onPassGate) {
         Text(
-            text = "Открыть главу сейчас",
+            text = stringResource(R.string.debug_gate_open),
             color = MaterialTheme.colorScheme.primary,
         )
     }
@@ -343,7 +351,7 @@ private fun EditStatDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Изменить значение") },
+        title = { Text(stringResource(R.string.debug_edit_stat_title)) },
         text = {
             Column {
                 Text(
@@ -355,7 +363,7 @@ private fun EditStatDialog(
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    label = { Text("Значение") },
+                    label = { Text(stringResource(R.string.debug_value_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -366,12 +374,12 @@ private fun EditStatDialog(
                 onClick = { parsed?.let(onConfirm) },
                 enabled = parsed != null,
             ) {
-                Text("ОК")
+                Text(stringResource(R.string.dialog_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(stringResource(R.string.dialog_cancel))
             }
         },
     )
@@ -388,20 +396,20 @@ private fun AddStatDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Добавить стат") },
+        title = { Text(stringResource(R.string.debug_add_stat_title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Имя") },
+                    label = { Text(stringResource(R.string.debug_name_label)) },
                     singleLine = true,
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    label = { Text("Значение (число)") },
+                    label = { Text(stringResource(R.string.debug_value_number_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -412,12 +420,12 @@ private fun AddStatDialog(
                 onClick = { onConfirm(trimmedName, value.toIntOrNull() ?: 0) },
                 enabled = trimmedName.isNotEmpty(),
             ) {
-                Text("ОК")
+                Text(stringResource(R.string.dialog_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(stringResource(R.string.dialog_cancel))
             }
         },
     )
@@ -433,12 +441,12 @@ private fun AddFlagDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Добавить флаг") },
+        title = { Text(stringResource(R.string.debug_add_flag_title)) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Имя") },
+                label = { Text(stringResource(R.string.debug_name_label)) },
                 singleLine = true,
             )
         },
@@ -447,12 +455,12 @@ private fun AddFlagDialog(
                 onClick = { onConfirm(trimmedName) },
                 enabled = trimmedName.isNotEmpty(),
             ) {
-                Text("ОК")
+                Text(stringResource(R.string.dialog_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(stringResource(R.string.dialog_cancel))
             }
         },
     )
@@ -465,16 +473,16 @@ private fun ResetStateDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Сбросить?") },
-        text = { Text("Сбросить флаги и статы к начальному состоянию?") },
+        title = { Text(stringResource(R.string.debug_reset_title)) },
+        text = { Text(stringResource(R.string.debug_reset_message)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Сбросить")
+                Text(stringResource(R.string.debug_reset_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text(stringResource(R.string.dialog_cancel))
             }
         },
     )
