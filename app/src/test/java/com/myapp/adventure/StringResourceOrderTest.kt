@@ -112,7 +112,7 @@ class StringResourceOrderTest {
     private fun sectionFor(key: String, nonTranslatable: Boolean): String {
         if (nonTranslatable) return "TECHNICAL"
         return when (key.substringBefore('_')) {
-            "app", "action", "icon", "label" -> "SHARED"
+            "app", "action", "icon", "label", "language" -> "SHARED"
             "dialog" -> "DIALOGS"
             "menu" -> "MENU"
             "library", "projects", "project", "details" -> "LIBRARY"

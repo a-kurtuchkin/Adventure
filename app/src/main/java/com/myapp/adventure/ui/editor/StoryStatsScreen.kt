@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,7 @@ fun StoryStatsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -78,7 +80,7 @@ fun StoryStatsScreen(
                     Text(
                         text = stringResource(
                             R.string.editor_stats_scenes_fmt,
-                            formatInt(stats.totalScenes),
+                            formatInt(stats.totalScenes, locale),
                             pluralWithNumber(context, R.plurals.word_scenes, stats.totalScenes),
                         ),
                         style = MaterialTheme.typography.bodyLarge,
@@ -87,7 +89,7 @@ fun StoryStatsScreen(
                     Text(
                         text = stringResource(
                             R.string.editor_stats_words_fmt,
-                            formatInt(stats.totalWords),
+                            formatInt(stats.totalWords, locale),
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -96,7 +98,7 @@ fun StoryStatsScreen(
                     Text(
                         text = stringResource(
                             R.string.editor_stats_choices_fmt,
-                            formatInt(stats.totalChoices),
+                            formatInt(stats.totalChoices, locale),
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -105,7 +107,7 @@ fun StoryStatsScreen(
                     Text(
                         text = stringResource(
                             R.string.editor_stats_chapters_fmt,
-                            formatInt(stats.totalChapters),
+                            formatInt(stats.totalChapters, locale),
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,

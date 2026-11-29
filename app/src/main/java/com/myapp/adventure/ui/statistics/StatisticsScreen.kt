@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,7 +32,6 @@ import com.myapp.adventure.data.StepBucket
 import com.myapp.adventure.ui.AppSection
 import com.myapp.adventure.ui.GlobalMenuButton
 import com.myapp.adventure.ui.theme.AdventureTheme
-import com.myapp.adventure.utils.ruQuantityString
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -279,16 +279,18 @@ private fun Card(content: @Composable () -> Unit) {
 
 @Composable
 private fun formatSteps(value: Long): String {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val locale = LocalLocale.current.platformLocale
     return remember(value, locale) {
         val formattedNumber = NumberFormat
             .getIntegerInstance(locale)
             .format(value)
-        // ruQuantityString forces the Russian plural forms even on non-ru
-        // devices; the string is "N шаг/шага/шагов" — strip the leading "N".
-        val stepsText = ruQuantityString(
-            context, R.plurals.steps, value.toInt()
+        // Android resources select the plural form for the active locale;
+        // strip the leading raw "N" before applying grouped formatting.
+        val stepsText = resources.getQuantityString(
+            R.plurals.steps,
+            value.toInt(),
+            value.toInt(),
         )
         val suffix = stepsText.replace(value.toString(), "").trim()
         "$formattedNumber $suffix"

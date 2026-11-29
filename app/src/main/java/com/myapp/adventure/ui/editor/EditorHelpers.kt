@@ -3,55 +3,35 @@ package com.myapp.adventure.ui.editor
 import com.myapp.adventure.R
 
 /**
- * Ф4-infra (3b-6a): locale-aware integer formatting with non-breaking
- * thousand groups ("1 234" on any device). Same output as
- * `StatisticsScreen.formatSteps`, but without needing a `NumberFormat`
- * field — this function is stateless and reusable from Compose code.
+ * Locale-aware integer formatting. The caller supplies the active app
+ * locale; grouping and digits follow that locale.
  *
- * **Why not `NumberFormat.getIntegerInstance`.** That allocates a new
- * formatter per call and is a `:app`-internal concern; a single
- * `String.format` with `%,d` + `.replace(',', ' ')` is the simplest
- * equivalent. The `%,d` respects the device locale's grouping
- * character (`,` in en, `.` in de, etc.), and `.replace(',', ' ')`
- * normalizes it to a space for all locales where the `%`-formatter
- * produces a comma. On locales where the formatter uses a period
- * (de, ru in some versions), the string is left as-is — the space
- * is not forced. See `pluralWithNumber` for the "N word" composition.
- *
- * **Deferred to Ф7.3.** Once `strings.xml` gets English defaults and
- * `values-ru/`, the plural composition in `pluralWithNumber` will use
- * the device locale (via `resources.getQuantityString` without
- * `ruQuantityString`); `formatInt` itself does not change.
+ * `pluralWithNumber` passes the locale from the current Android
+ * configuration so the number and the plural suffix stay in sync.
  */
-fun formatInt(n: Int): String =
-    String.format(java.util.Locale.getDefault(), "%,d", n).replace(',', ' ')
+fun formatInt(n: Int, locale: java.util.Locale): String =
+    java.text.NumberFormat.getIntegerInstance(locale).format(n)
 
 /**
  * Ф4-infra (3b-6a): combines locale-aware number grouping ([formatInt])
- * with the Russian plural suffix (`шаг` / `шага` / `шагов`).
- *
- * **Why `ruQuantityString`.** See `PluralHelper.kt` KDoc: plurals must
- * be evaluated against the **Russian** plural rules regardless of the
- * device locale, because this project currently ships Russian strings
- * in `values/` (default) — a non-`ru` device would otherwise pick the
- * wrong rule. Ф7.3 removes this.
+ * with a plural suffix resolved by the active Android locale.
  *
  * **The `removePrefix` trick.** `getQuantityString` returns
- * `"<N> <word>"` (e.g. `"1234 шага"`). We want just `<word>` so we can
- * prepend a locale-grouped `<N>`. `removePrefix(n.toString())` strips
- * the raw `<N>` (Kotlin's `Int.toString()` — no grouping), leaving
- * `" шага"`; `.trim()` gives `"шага"`. The grouping is then applied
- * via [formatInt]. Two `N` forms in play — raw (`1234`, used by
- * `removePrefix`) and grouped (`1 234`, used in the result) — do not
- * collide because they are used in different branches of the same
- * function.
+ * `"<N> <word>"` (e.g. `"1234 шага"` or `"1234 steps"`). We want just
+ * `<word>` so we can prepend a locale-grouped `<N>`.
+ * `removePrefix(n.toString())` strips the raw `<N>` (Kotlin's
+ * `Int.toString()` — no grouping), leaving the suffix; `.trim()` removes
+ * the separator. The grouping is then applied via [formatInt]. Two `N`
+ * forms in play — raw (`1234`, used by `removePrefix`) and grouped
+ * (`1 234`, used in the result) — do not collide.
  *
  * **`Context` parameter.** This function is top-level, so any Compose
  * screen can pass its own context; no Fragment reference is stored.
  */
 fun pluralWithNumber(context: android.content.Context, pluralsResId: Int, n: Int): String {
-    val formattedNumber = formatInt(n)
-    val pluralText = com.myapp.adventure.utils.ruQuantityString(context, pluralsResId, n)
+    val locale = context.resources.configuration.locales[0]
+    val formattedNumber = formatInt(n, locale)
+    val pluralText = context.resources.getQuantityString(pluralsResId, n, n)
     val suffix = pluralText.removePrefix(n.toString()).trim()
     return "$formattedNumber $suffix"
 }

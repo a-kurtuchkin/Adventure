@@ -27,9 +27,8 @@ import com.myapp.adventure.utils.Logger
 import com.myapp.adventure.utils.QuestStorage
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Phase 4-b: file/draft work extracted from the old editor Fragment.
@@ -74,7 +73,12 @@ internal fun readDraftForRestore(
         return null
     }
 
-    val dateFormat = SimpleDateFormat("d MMMM, HH:mm", Locale.getDefault())
+    val locale = context.resources.configuration.locales[0]
+    val dateFormat = DateFormat.getDateTimeInstance(
+        DateFormat.MEDIUM,
+        DateFormat.SHORT,
+        locale,
+    )
     return DraftRestore(
         draft = draft,
         dateText = dateFormat.format(Date(draft.savedAt)),

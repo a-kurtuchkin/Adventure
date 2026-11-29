@@ -1,7 +1,6 @@
 package com.myapp.adventure.service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -333,8 +332,10 @@ class StepCounterService : Service(), SensorEventListener {
             !isSensorAvailable -> getString(R.string.step_service_sensor_unavailable)
             !hasFirstEvent -> getString(R.string.step_service_waiting_for_sensor)
             else -> {
-                val stepsText = com.myapp.adventure.utils.ruQuantityString(
-                    this, com.myapp.adventure.R.plurals.steps, todaySteps
+                val stepsText = resources.getQuantityString(
+                    R.plurals.steps,
+                    todaySteps,
+                    todaySteps,
                 )
                 getString(R.string.step_service_today_steps_fmt, stepsText)
             }
@@ -364,13 +365,7 @@ class StepCounterService : Service(), SensorEventListener {
     }
 
     private fun createNotificationChannel() {
-        val channel = NotificationChannel(
-            StepCounterConstants.NOTIFICATION_CHANNEL_ID,
-            getString(R.string.step_service_channel_name),
-            NotificationManager.IMPORTANCE_LOW
-        )
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(channel)
+        StepCounterNotifications.ensureChannel(this)
     }
 
     // ==================== Baseline persistence ====================

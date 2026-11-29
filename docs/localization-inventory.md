@@ -82,8 +82,9 @@ All 9 plurals are Russian-shaped (`one`, `few`, `many`, `other`):
 `steps`, `word_scenes`, `word_words`, `word_choices`, `word_minutes`,
 `word_parameters`, `word_effects`, `word_variables`, `word_tags`.
 
-`PluralHelper.ruQuantityString` is still the current consumer. It must be
-removed before English UI is accepted.
+The helper is gone after Ф7A.1f; call sites use
+`resources.getQuantityString(...)`. English uses `one`/`other`, Russian
+uses `one`/`few`/`many`/`other`.
 
 ### Duplicate values
 

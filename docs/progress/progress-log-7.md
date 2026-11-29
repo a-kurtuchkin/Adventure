@@ -176,3 +176,282 @@ Entry format is the same as in
   Added `StringResourceParityTest` (keys/placeholders/plurals/locale
   integrity). Unit **178/178**; lint **no new issues**; `assembleDebug`
   successful. `Ф7A.1e.1–1e.6` → `☑`. Next: Ф7A.1f plurals cleanup.
+
+---
+
+- **2026-11-29 · Ф7A.1f plurals cleanup**
+
+  Deleted `utils/PluralHelper.kt` and removed every
+  `ruQuantityString`/`ruResources` call. Step-counter notification,
+  editor `pluralWithNumber`, and statistics now call
+  `resources.getQuantityString(...)`, so Android selects the active
+  locale's plural rules.
+
+  Kept the nine plural resources (they are used by editor/statistics).
+  English uses `one`/`other`; Russian keeps `one`/`few`/`many`/`other`.
+  Statistics now reads `LocalResources.current` instead of
+  `LocalContext.current.resources`, fixing the configuration-aware lint
+  warning.
+
+  Updated `docs/i18n-policy.md` to the current English-default policy and
+  removed references to the deleted helper. Unit **178/178**; lint **no
+  new issues**; `assembleDebug` successful. `Ф7A.1f` → `☑`.
+
+  Next: `Ф7A.2` locale-aware dates/numbers and remaining static locale
+  review.
+
+---
+
+- **2026-11-29 · Ф7A.2 locale-aware formatting**
+
+  `formatInt(n, locale)` now uses `NumberFormat` with the supplied locale;
+  `pluralWithNumber` reads the active configuration locale. Story stats
+  numbers use `LocalLocale`.
+
+  Editor draft-restore, project list and reader slot timestamps now use
+  `DateFormat.getDateTimeInstance(..., locale)` with `LocalLocale` or the
+  active context configuration. Statistics already used localized
+  date/number formats.
+
+  Removed all `Locale.getDefault` and `SimpleDateFormat` call sites.
+  Remaining `Locale.ROOT`/`Locale.US`/ISO formats are intentional:
+  storage keys, log timestamps and machine-readable validation output.
+
+  Added `LocaleFormattingTest` for EN/RU grouping. Unit **179/179**; lint
+  **no new issues**; `assembleDebug` successful. `Ф7A.2` → `☑`.
+
+  Next: `Ф7A.3a` locale resolution, `locales_config` and AppCompat
+  persistence.
+
+---
+
+- **2026-11-29 · Ф7A.3a locale foundation**
+
+  Added `res/xml/locales_config.xml` (`en`, `ru`), manifest
+  `android:localeConfig` with API 33 target annotation, and the
+  AppCompat `AppLocalesMetadataHolderService` with
+  `autoStoreLocales=true`.
+
+  Added `SupportedLanguage`, pure `LocaleResolver`, and
+  `LocaleController` (`system` = empty override, unsupported → English,
+  explicit selection independent of system locale). Labels for English
+  and Russian are resources.
+
+  Added `LocaleResolverTest` and `LocaleConfigTest`: resolver matrix,
+  language fallback, config ↔ registry parity. Unit **187/187**; lint
+  **no new issues**; `assembleDebug` successful.
+
+  `Ф7A.3a.1`/`3a.2` → `☑`; `3a.3` → `◐`: API 26/33 persistence and
+  process-death checks still require device/emulator validation before
+  `3b`.
+---
+
+- **2026-11-29 · Ф7A.3a.3 API 35 device check**
+
+  Physical RMX3830, Android 15 / API 35. Installed the debug APK and used
+  `adb shell cmd locale set-app-locales com.myapp.adventure --locales ru`.
+  UI dump showed Russian menu labels; `force-stop` + relaunch kept
+  `[ru]`. Clearing app locales (system mode) restored English on the
+  `en-RU` system locale.
+
+  Unit resolver/config tests and API 35 persistence pass. API 26–32
+  AutoStore backport is still unverified: no AVD/system image is
+  installed. `3a.3` remains `◐`.
+---
+
+- **2026-11-29 · Ф7A.3a.3 API 26 persistence verified**
+
+  Installed the Android SDK command-line tools and API 26 Google APIs
+  x86_64 image, created `Adventure_API_26` (Pixel, Android 8.0), and
+  booted it with WHPX.
+
+  `LocaleControllerInstrumentedTest` launches `MainActivity` and verifies
+  AppCompat set/get on API 26. A seed run leaves `ru`, `force-stop`
+  kills the process, and `LocalePersistenceInstrumentedTest` launches the
+  activity again and confirms `[ru]`; it then clears to system. The
+  opt-in probe is skipped in the normal suite via an instrumentation
+  argument.
+
+  API 35 shell check (set ru, force-stop/relaunch, clear to system) and
+  API 26 instrumentation both pass. `Ф7A.3a.3` → `☑`; `3b` is next.
+---
+
+- **2026-11-29 · Ф7A.3b language dropdown implemented**
+
+  Added a Language section in Settings using the existing
+  OutlinedButton/DropdownMenu pattern. Options are System
+  (resolved system language), English and Русский; selected item uses a
+  radio indicator. Labels are endonyms; System is localized.
+
+  Selecting an option calls `LocaleController` and lets AppCompat
+  recreate the Activity. API 35 check: selecting Русский recreated the
+  screen and stayed in Settings with `[ru]`; selecting System cleared the
+  override (`[]`) and returned to English. System label now uses
+  `LocaleManager.getSystemLocales()` on API 33+ and
+  `LocaleList.getDefault()` on older APIs, so it shows the actual system
+  language rather than the app override.
+
+  Unit **187/187**; lint **no new issues**; debug APK built. `3b` is
+  `◐` pending editor-draft/app-label/notification checks.
+---
+
+- **2026-11-29 · Ф7A.3b notification channel check**
+
+  Found the existing foreground-notification channel still named in
+  Russian while the app was using English. Added
+  `StepCounterNotifications.ensureChannel(...)` and call it from both
+  `MainActivity` and `StepCounterService`, so the channel name follows the
+  active locale on every launch/recreate.
+
+  Verified on the API 35 phone via `dumpsys notification`: channel changed
+  `Шагомер` → `Step counter` when switching to system/English, and back to
+  `Шагомер` under `ru`. Notification title follows too.
+
+  App label is `app_name` with `translatable=false` (“Adventure”), so it is
+  intentionally language-neutral. Editor-draft preservation still needs an
+  interactive check in the user's project; `3b` remains `◐`.
+---
+
+- **2026-11-29 · Ф7A.3b accepted**
+
+  User confirmed all remaining checks: editor draft survives language
+  switching, TalkBack/D-pad dropdown works, and both locales look correct
+  on phone/tablet. Notification channel/title and Settings recreation were
+  verified earlier. `Ф7A.3b` → `☑`.
+
+  Next: `Ф7A.4` full 7A test matrix and gate.
+---
+
+- **2026-11-29 · Ф7A.4a static/unit guards**
+
+  Added `ComposeHardcodedStringTest`: scans runtime UI sources for literal
+  `Text`, `contentDescription`, labels, titles and placeholders. Preview-
+  only theme labels and interpolated dynamic labels are explicitly
+  exempted.
+
+  Existing guards pass: resource order, EN/RU parity/placeholders,
+  locale resolver/config/format, and the new Compose scan. Unit
+  **188/188**; lint **0 warnings**; `assembleDebug` successful.
+  `Ф7A.4a` → `☑`. Next: `4b` runtime/API matrix.
+---
+
+- **2026-11-29 · Ф7A.4b runtime/API matrix**
+
+  Added `PluralResourcesInstrumentedTest`. API 26: locale controller 1/1,
+  plural rules 2/2. API 35: plural rules 2/2; AppCompat backport probes
+  are SDK-scoped to API 32 and skipped on newer releases.
+
+  API 35 manual matrix: system/English/Russian switch, Settings
+  recreation, Russian UI, System override clear, notification channel
+  (`Шагомер`/`Step counter`) and title. App label is intentionally
+  language-neutral. Unsupported-system fallback is covered by
+  `LocaleResolverTest`.
+
+  `Ф7A.4b` → `☑`; next `4c` manual acceptance/report (gate after 7A.5).
+---
+
+- **2026-11-29 · Ф7A.4c acceptance matrix**
+
+  | Check | Evidence | Result |
+  |---|---|---|
+  | Unit/static guards | 188 unit tests, lint 0 warnings | PASS |
+  | API 26 locale controller | instrumentation, 1/1 | PASS |
+  | API 26 plurals | instrumentation, 2/2 | PASS |
+  | API 35 plurals | instrumentation, 2/2 | PASS |
+  | API 35 language UI | dropdown System/English/Русский | PASS |
+  | Settings recreation | stayed in Settings after switch | PASS |
+  | System override clear | `[]` + English fallback | PASS |
+  | Process death | API 26 probe; API 35 force-stop | PASS |
+  | Notification channel/title | `Шагомер` ↔ `Step counter` | PASS |
+  | App label | `Adventure`, intentionally language-neutral | PASS |
+  | Draft preservation | user-confirmed | PASS |
+  | TalkBack/D-pad | user-confirmed | PASS |
+  | Phone/tablet visuals | user-confirmed | PASS |
+
+  Unsupported-system selection is covered by resolver tests; no separate
+  system-language device switch was required. `Ф7A.4c` → `☑`. The 7A gate
+  closes after `7A.5` documentation.
+---
+
+- **2026-11-29 · Ф7A.5 localization docs stable**
+
+  Added [`docs/localization.md`](../localization.md) as the stable app
+  localization guide: resource layout, language selection, fallback,
+  ordering/plurals, testing and the add-language runbook. Linked it from
+  `docs/index.md`; updated `docs/i18n-policy.md`.
+
+  **Gate 7A closed 2026-11-29.** All 7A tasks are `☑`, unit/static
+  guards pass, API 26/35 runtime matrix and manual acceptance are
+  recorded. Adventure-content localization (7B) is still pending, so
+  **log 7 remains open and is not sealed**.
+---
+
+- **2026-11-29 · 7B plan recorded**
+
+  Replaced the old F7B.1–F7B.7 outline with the approved structure:
+  `7B.0a–f` planning, `7B.1` IDs/extraction, `7B.2` sidecar catalogs,
+  `7B.3` card/reader language selection, `7B.4a–e` translation editor,
+  `7B.5` XLIFF 2.2, `7B.6` tests + test-adventure rework, `7B.7` docs/gate.
+
+  Decisions recorded: sidecar catalogs with `source_hash`; no full quest
+  copies; empty translation is an error; missing falls back to source;
+  XLIFF 2.2 core is canonical (PGS reserved for L5); no legacy migration
+  beyond the test adventure. No code changes.
+---
+
+- **2026-11-29 · 7B.0a storage decisions**
+
+  Added draft [`docs/quest-localization.md`](../quest-localization.md)
+  with the approved storage model: `quest.json` source, sidecar
+  `localization.json`, `locales/<tag>.json`, BCP-47 tags, scan-based
+  locale discovery, no full quest copies, optional metadata for
+  read-only quests, and test-adventure source `ru` reworked in 7B.6.
+
+  `Ф7B.0a` → `☑`. Next: `0b` StringId/catalog schema.
+---
+
+- **2026-11-29 · 7B.0b ID/catalog decisions**
+
+  Recorded the ID model in [`docs/quest-localization.md`](../quest-localization.md):
+
+  - scene IDs: safe slug `[a-z][a-z0-9_-]{0,63}`;
+  - choice IDs: local immutable `c[a-z0-9]{4}` (`c7f3k` style), persisted;
+  - `StringId` dotted path, no escaping;
+  - explicit `ids_frozen` consent; global refactor before freeze;
+  - catalog `entries` with `text` + `source_hash` (SHA-256, CRLF/trim);
+  - exact translated fields and exclusions documented.
+
+  `Ф7B.0b` → `☑`. Next: `0c` fallback/stale/validation rules.
+---
+
+- **2026-11-29 · 7B.0c fallback/validation decisions**
+
+  Ratified statuses `MISSING/CURRENT/STALE/UNVERIFIED/EMPTY/ORPHAN/INVALID`,
+  per-key fallback (translation → source → UI default), stale/unverified
+  translations shown with warnings, empty as error with source fallback,
+  orphan retention, catalog-level rejection, and `CURRENT`-only progress.
+
+  `Ф7B.0c` → `☑`. Next: `0d` quest-card language selection.
+---
+
+- **2026-11-29 · 7B.0d quest-card language selection**
+
+  Recorded default app-language/source policy, per-quest override storage,
+  dropdown options (Same as app / Original / catalogs with progress),
+  incomplete-catalog fallback and reader content-locale handoff. App UI
+  locale remains independent from content language.
+
+  `Ф7B.0d` → `☑`. Next: `0e` translation-editor UX.
+---
+
+- **2026-11-29 · 7B.0e translation-editor UX**
+
+  Recorded the editor contract: separate screen/toolbar, master-detail,
+  source-readonly/target editor, structural translation order, status
+  filters/progress, copy/jump, external `ACTION_PROCESS_TEXT` via Activity
+  Result with confirmation/undo and help dialog, autosave/conflict
+  handling, optional two-pane layout (default off), D-pad/TalkBack.
+
+  Split `7B.4a–e` into `4a–g`: data/session, persistence/autosave,
+  screen/toolbar/languages, list/order/filters, detail editor, Translate/
+  help, responsive/a11y/tests. `Ф7B.0e` → `☑`. Next: `0f` XLIFF/acceptance.

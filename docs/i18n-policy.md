@@ -1,116 +1,109 @@
 # i18n policy
 
 **Status:** evolving. Governs where user-facing strings live and how they
-are written. This file is the single source of truth until full
-localization lands in Ф7; the language rules for documentation itself are
-in [`documentation-rules.md §1`](./documentation-rules.md#1-language).
+are written. The language rules for documentation itself are in
+[`documentation-rules.md §1`](./documentation-rules.md#1-language).
 
 ## Where strings live
 
 | Kind of string | Where | Language |
 |---|---|---|
-| User-facing UI (labels, buttons, toasts, dialog titles, error messages) | `app/src/main/res/values/strings.xml` | RU (source key). EN added in Ф7.3. |
-| Log/debug strings (`Logger.log(...)`) | inline in `.kt` | RU (temporary; Ф7.3 may move them). |
-| Debug panel labels (`DebugPanelScreen.kt`) | inline in `.kt` | RU (temporary; debug-only, not user-facing). |
-| Adventure content (scene text, choice text, tag display names) | `test_adventure.json` / user files | Per-author; **not** translated by the app. |
-| Developer-facing strings (exception messages, code comments, KDoc) | `.kt` inline | EN (per `CONTRIBUTING.md`). |
+| User-facing UI (labels, buttons, toasts, dialog titles, errors) | `app/src/main/res/values/strings.xml` | English default |
+| Russian UI | `app/src/main/res/values-ru/strings.xml` | Russian |
+| Log-viewer UI | `strings.xml` (`logs_*`) | Both locales |
+| Diagnostic payload (`Logger.log(...)`) | inline in `.kt` | English |
+| Debug panel | `strings.xml` (`debug_*`) | Both locales; author-facing |
+| Adventure content (scene/choice text, tag display names) | quest JSON / future catalogs | Per-author; not translated by 7A |
+| Developer-facing strings (internal exceptions, comments, KDoc) | `.kt` inline | English |
 
-**Why user-facing strings go into `strings.xml`.** Two reasons that matter
-today: (a) **digest / source-control readability** — a `.kt` or `.xml`
-file with Russian `setText("Меню")` / `android:text="Сохранить"`
-some tools (gitingest, some diff viewers) have trouble with; moving the
-Cyrillic into one small `strings.xml` keeps the source files largely
-ASCII; (b) **ready for Ф7.3** — `values-en/` translation is a lookup
-step, not a rewrite.
+`values/` is the English default so an unsupported system locale falls
+back to English. `values-ru/` carries Russian. Do not add `values-en/`:
+it would duplicate the default and drift.
 
-**Why log / debug / content strings stay outside.** Log strings are
-diagnostic, not user-facing (the reader rarely sees them); translating
-them to `strings.xml` adds ~80 keys with no reader benefit. Debug panel
-labels are for developers only. Adventure content belongs to the author,
-not the app's UI.
+## Principles
 
-## Naming convention
+- All user-visible app strings go through Android resources:
+  `stringResource(...)` in Compose, `getString(...)` elsewhere.
+- `values/` is the source of truth for keys; `values-ru/` must contain
+  every translatable key.
+- Diagnostic log payload is English technical text, not a resource.
+  Log-viewer UI is localized.
+- The debug panel is author-facing UI and is translated.
+- Adventure content is not app UI. Content localization is 7B.
+- Accessibility labels, notifications and content descriptions are UI
+  strings and follow the same rules.
 
-- **`snake_case`, prefix by area:**
+## Naming and order
 
-  | Prefix | Area |
-    |---|---|
-  | `app_*` | Application-wide (`app_name`). |
-  | `menu_*` | Main menu (`MenuFragment`). |
-  | `library_*` | Adventure list (`AdventureListFragment`). |
-  | `editor_*` | Editor: toolbar, scene card, choice card, map. |
-  | `template_*` | Template list screen and edit dialog (since Ф4.3.2a). |
-  | `reader_*` | Reader (`AdventureReaderFragment`). |
-  | `stats_*` | Statistics (`StatisticsFragment`). |
-  | `settings_*` | Settings (`SettingsFragment`). |
-  | `setup_*` | First-run setup (`SetupFragment`). |
-  | `logs_*` | Log viewer (`LogViewerFragment`). |
-  | `search_*` | Search dialog (`AdventureEditorFragment.showSearchDialog`). |
-  | `validation_*` | Validation dialog (`AdventureEditorFragment.showValidationDialog`). |
-  | `action_*` | Shared action buttons outside dialogs (`action_menu`, `action_back`, `action_undo`, `action_redo`, `action_debug`). |
-  | `dialog_*` | Shared dialog buttons (`dialog_save`, `dialog_cancel`, …). |
+- Keys use `snake_case` with a feature prefix (`reader_*`, `editor_*`,
+  `settings_*`, `theme_*`, `dialog_*`, `debug_*`, `logs_*`, etc.).
+- `values/strings.xml` has a hard section order enforced by
+  `StringResourceOrderTest`; keys are alphabetical inside a section.
+- `values-ru/strings.xml` follows the same order.
+- Shared actions/dialogs use shared keys (`dialog_ok`, `dialog_cancel`,
+  `dialog_apply`) instead of per-screen duplicates.
+- Placeholders are positional: `%1$d`, `%2$s`, `%1$.2f`. Every locale
+  must keep the same placeholders.
 
-- **Plurals** use `<plurals name="<area>_<noun>_plural">` — same pattern
-  as the existing `steps` (one / few / many / other).
+### Plurals
 
-- **Placeholders** use positional format: `%1$d`, `%2$s` — same pattern
-  as the existing `stats_rank_progress`.
+Use Android `<plurals>` with `resources.getQuantityString(...)`.
 
-- **Shared buttons** (`save`, `cancel`, `delete`, `ok`, …) live under the
-  `dialog_*` prefix and are reused across screens — do not duplicate
-  `dialog_cancel` as `editor_cancel` + `template_cancel`.
+- English: `one` / `other`.
+- Russian: `one` / `few` / `many` / `other`.
+- Current plurals: `steps` and the `word_*` counters.
+- Do not force a locale at the call site; the active app locale chooses
+  the rules.
 
 ## What NOT to do
 
-- **Do not inline user-facing Russian in `.kt` or `.xml`** — use
-  `@string/…` in layouts and `getString(R.string.…)` in Kotlin. The
-  only exceptions are the two rows in the table above marked
-  "RU (temporary)".
-- **Do not add `values-en/` yet.** The translation phase is Ф7.3. An
-  empty `values-en/` with copies of Russian would make an English
-  system show Russian UI with the false appearance that translations
-  exist; an empty `values-en/` with no copies would show Russian UI
-  anyway (Android falls back to `values/`). Either way, the directory
-  buys nothing until real EN strings are ready.
-- **Do not translate progress-log entries, KDoc, comments, or
-  developer-facing strings** — those follow
-  [`documentation-rules.md §1`](./documentation-rules.md#1-language).
+- Do not inline user-facing Russian or English in composables, services
+  or dialogs.
+- Do not hardcode locale-sensitive dates, numbers or plural forms.
+- Do not add `translatable=false` to user-facing strings. The approved
+  exceptions are brand/technical symbols and format-only resources in the
+  technical section of `strings.xml`.
+- Do not translate diagnostic log payload, comments or internal technical
+  errors.
+- Do not add `values-en/`.
 
-## Migration status
+## Adding a language
 
-- **Ф4-infra (batch 1, this batch):** policy file, `strings.xml` header
-  comment + shared dialog buttons.
-- **Ф4-infra (batch 2a):** `fragment_*.xml` layouts (editor, list,
-  map, reader, log viewer, menu, settings, setup, template list) →
-  `@string/…`. Also `action_*` shared button prefix introduced.
-- **Ф4-infra (batch 2b):** `dialog_*.xml` and `item_*.xml` layouts →
-  `@string/…`, except debug-panel layouts (`dialog_debug_*`,
-  `item_debug_*`) which were deliberately left inline. Those layouts were
-  deleted in Phase 3.4-e; the debug panel is now `DebugPanelScreen.kt`
-  with inline RU labels.
-- **Phase 5 (UI migration cleanup):** all remaining `res/layout/*.xml`
-  files were deleted — the app is Compose-only, so the layout-related
-  notes above are historical.
-- **Ф4-infra (batch 3):** all user-facing `setText(...)` /
-  `Toast.makeText(...)` / `AlertDialog` titles and buttons in Kotlin →
-  `getString(R.string.…)`, except `Logger.log` and debug-panel labels.
-- **Ф4-infra (batch 3b-5-fix):** `ruQuantityString` workaround
-  (`app/.../utils/PluralHelper.kt`). `<plurals>` rules come from the
-  **device** locale, not from the source `values/` directory — on a
-  non-`ru` device, Russian plurals get wrong forms
-  (`4882 шагов` instead of `4882 шага`). Forcing the Russian locale at
-  the call site fixes it for every device until English defaults land.
-  **Remove this workaround in Ф7.3**, when `values/` becomes English
-  and `values-ru/` carries the Russian forms.
-- **Ф7.3:** `values-en/` translation, generated from `strings.xml`.
-  After this phase, `ruQuantityString` is deleted and call sites use
-  `context.resources.getQuantityString(...)` — the device locale then
-  picks the right rules automatically.
+1. Add `values-<tag>/strings.xml` translated from `values/`.
+2. Add the tag to the supported-language list and, when locale switching
+   lands, to `res/xml/locales_config.xml`.
+3. Run `StringResourceParityTest`, `StringResourceOrderTest`,
+   `MissingTranslation` and placeholder checks.
+4. Verify the language in the system/app language selection.
+5. Ship it with an app update. Dynamic language packs are out of scope.
+
+## Current migration status
+
+- `Ф7A.1e` completed: English default + `values-ru`; 643 strings and
+  9 plurals in EN, 621 translatable strings and 9 plurals in RU.
+- `Ф7A.1f` completed: `PluralHelper`/`ruQuantityString` removed; call
+  sites use `resources.getQuantityString(...)`.
+- `Ф7A.2` completed: numbers and dates use the active app locale;
+  no static `Locale.getDefault`/`SimpleDateFormat` remains.
+- `Ф7A.3a` completed: `locales_config`, AppCompat auto-store,
+  supported-language registry, resolver and controller; API 26 and 35
+  validation passed.
+- `Ф7A.3b` completed: Settings language dropdown (System/English/
+  Русский), endonyms, system label from the real system locale.
+  Notification channel/title follow the app locale; editor draft, TalkBack,
+  D-pad and visual checks are accepted.
+- `Ф7A.4` completed: static/unit guards, API 26/35 matrix and manual
+  acceptance.
+- `Ф7A.5` completed: [`localization.md`](./localization.md) is stable and
+  includes the add-language runbook.
+- `Ф7B` remains open for adventure-content localization; log 7 stays open
+  until 7B closes.
+- Adventure content localization remains in 7B.
 
 ## See also
 
 - [`documentation-rules.md §1`](./documentation-rules.md#1-language) —
-  language rules for documentation itself.
-- [`glossary.md`](./glossary.md) — Russian ↔ English term reference.
-- [`checklist-tracker.md`](./checklist-tracker.md) §Ф7.3 — full
-  localization phase.
+  documentation language rules.
+- [`glossary.md`](./glossary.md) — Russian ↔ English terminology.
+- [`checklist-tracker.md`](./checklist-tracker.md) §Ф7A — localization
+  plan.

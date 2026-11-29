@@ -34,6 +34,8 @@
     <string name="action_undo">↶</string>
     <string name="label_empty">(empty)</string>
     <string name="label_without_title">(untitled)</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
 
     <!-- ============================================================ -->
     <!-- 02. SHARED: DIALOGS -->
@@ -266,6 +268,8 @@
     <string name="settings_hc_unavailable_device">Health Connect is not available on this device</string>
     <string name="settings_health_connect">Sync with Health Connect</string>
     <string name="settings_high_contrast">High contrast</string>
+    <string name="settings_language_system_fmt">System (%1$s)</string>
+    <string name="settings_language_title">Language</string>
     <string name="settings_logging">Write log to file</string>
     <string name="settings_logging_disabled">Logging disabled</string>
     <string name="settings_logging_enabled">Logging enabled</string>

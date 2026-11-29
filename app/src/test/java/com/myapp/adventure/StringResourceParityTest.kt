@@ -52,10 +52,12 @@ class StringResourceParityTest {
             "values-ru must not contain translatable=false resources",
             ruStrings.values.none { it.getAttribute("translatable") == "false" },
         )
+        val endonyms = setOf("language_english", "language_russian")
         assertFalse(
             "English default still contains Cyrillic translatable strings",
             enTranslatable.any { key ->
-                enStrings.getValue(key).textContent.any { it in '\u0400'..'\u04FF' }
+                key !in endonyms &&
+                    enStrings.getValue(key).textContent.any { it in '\u0400'..'\u04FF' }
             },
         )
     }

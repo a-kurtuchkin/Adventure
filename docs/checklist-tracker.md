@@ -413,10 +413,11 @@ device-macrobenchmark отложен (не блокирует гейт).
 
 | ID | Пункт | Статус | Файлы / проверка |
 |---|---|---|---|
-| L2 | Стабильные ID строк, генерируемые из IR | ☐ | `values/strings.xml` (сейчас только `stats_*`, `steps`) |
-| L1 | Извлечение строк из IR | ☐ | `:engine` |
-| L3 | Экспорт контекста (дерево/граф) | ☐ | обход IR/`EditorModels`; карта сцен не делается |
-| L4 | PO / XLIFF | ☐ | экспортёр |
+| L2 | Стабильные ID строк, генерируемые из IR | ☐ | `:engine`; scene/choice ID, без индексов |
+| L1 | Извлечение строк из IR | ☐ | `:engine`; source остаётся в IR |
+| L3 | Экспорт контекста для перевода | ☐ | обход IR/`EditorModels`; без карты сцен |
+| L4 | XLIFF 2.2 | ☐ | экспорт/импорт; PO — Nice |
+| L8.base-content | Язык текста квеста в карточке | ☐ | per-quest override; fallback source |
 | L5, L7, L8.advanced | Плюрализация / инкрементальная / динамическая подгрузка | → | Nice: L5 — оба трека, L7 — контент, L8.advanced — UI |
 
 ### Фаза 7A. Локализация приложения (L6, L8.base)
@@ -433,12 +434,16 @@ device-macrobenchmark отложен (не блокирует гейт).
 | Ф7A.1e.4 | **L6:** перевести секцию 09: editor (включая help/subroutines/templates/validation) | Секция 09 английская; placeholders сохранены; длинные help-тексты переведены | Ф7A.1e.3 | ☑ |
 | Ф7A.1e.5 | **L6:** перевести секции 10–14 и plurals; финальный English default | Секции 10–14 английские; EN plurals 1/2; RU plurals не изменены; в default нет русских строк | Ф7A.1e.4 | ☑ |
 | Ф7A.1e.6 | **L6:** translation QA: key/placeholder parity, длина строк, `MissingTranslation`, сборка | Ключи EN/RU совпадают для translatable; placeholders совпадают; `MissingTranslation` = 0; сборка и тесты зелёные | Ф7A.1e.5 | ☑ |
-| Ф7A.1f | **L6:** убрать `PluralHelper.ruQuantityString`; русские плюрали через Android `<plurals>` | Нет вызовов `PluralHelper`; 1/2/5/21 корректны в RU и 1/2 в EN; строки не смешивают языки | Ф7A.1e.6 | ☐ |
-| Ф7A.2 | **L6:** locale-корректность: `Logger`, даты/числа/время, отсутствие статических `Locale` без явного источника | Нет статической локали без allowlist; даты/числа/время следуют выбранной локали; `lint` по Locale = 0; тесты форматирования RU/EN | Ф6.9 (U7) | ☐ |
-| Ф7A.3a | **L8.base:** locale resolution и платформенная интеграция: `AppCompatDelegate` для API 26+, `locales_config` (`en`, `ru`), manifest, persistence; «Системный» = пустой override; unsupported → English | Выбор сохраняется после process death; системный язык определяется на первом запуске; unsupported даёт English; API 26–32 и 33+ работают; Android 13+ видит оба языка в системных настройках | Ф7A.1f | ☐ |
-| Ф7A.3b | **L8.base:** UI выбора языка: системный/русский/английский, показ определённого системного языка; поведение переключения | Переключение работает в Settings; Activity recreation сохраняет экран/маршрут; черновик не теряется; app label и notification channel обновляются; текст квестов — вне 7A | Ф7A.3a | ☐ |
-| Ф7A.4 | Тесты 7A: ресурсы, locale resolution, lifecycle и пользовательские поверхности | CI: Hardcoded text, Compose-литералы, `MissingTranslation`, placeholders; матрица: system RU/EN/unsupported, explicit RU/EN, system selection, first launch, process death, API 26/33+, app label, notification, plurals, TalkBack, отсутствие mixed UI | Ф7A.1f, Ф7A.3a, Ф7A.3b | ☐ |
-| Ф7A.5 | Документация: `docs/localization.md` → stable (приложение) | Документ stable: строки UI, смена языка, **runbook добавления нового языка**: `values-xx`, `locales_config`, список языков, тесты; примеры. Без динамических language packs | Ф7A.4 | ☐ |
+| Ф7A.1f | **L6:** убрать `PluralHelper.ruQuantityString`; русские плюрали через Android `<plurals>` | Нет вызовов `PluralHelper`; 1/2/5/21 корректны в RU и 1/2 в EN; строки не смешивают языки | Ф7A.1e.6 | ☑ |
+| Ф7A.2 | **L6:** locale-корректность: `Logger`, даты/числа/время, отсутствие статических `Locale` без явного источника | Нет статической локали без allowlist; даты/числа/время следуют выбранной локали; `lint` по Locale = 0; тесты форматирования RU/EN | Ф6.9 (U7) | ☑ |
+| Ф7A.3a.1 | **L8.base:** платформенная конфигурация: `locales_config.xml` (`en`, `ru`), `android:localeConfig`, `AppLocalesMetadataHolderService` с `autoStoreLocales` | Manifest и XML валидны; `locales_config` содержит только поддерживаемые теги; API 26–32 сохраняют выбор, Android 13+ видит языки в системных настройках | Ф7A.1f | ☑ |
+| Ф7A.3a.2 | **L8.base:** `SupportedLanguages`, чистый locale resolver, `LocaleController` на `AppCompatDelegate`; «Системный» = пустой override; unsupported → English | Для override/system/unsupported возвращается правильный тег; `setSystem()` очищает override; явный выбор не зависит от системного языка | Ф7A.3a.1 | ☑ |
+| Ф7A.3a.3 | Тесты 3a: resolver matrix, localeConfig parity, persistence/API coverage | Unit-тесты resolver; тест `locales_config` ↔ supported list; Robolectric/устройство на API 26 и 33+; process death сохраняет выбор | Ф7A.3a.2 | ☑ |
+| Ф7A.3b | **L8.base:** UI выбора языка: системный/русский/английский, показ определённого системного языка; поведение переключения | Переключение работает в Settings; Activity recreation сохраняет экран/маршрут; черновик не теряется; app label и notification channel обновляются; текст квестов — вне 7A | Ф7A.3a.3 | ☑ |
+| Ф7A.4a | Static/unit/CI guards: resource order/parity, locale resolver/config/format, Compose-литералы, lint/`MissingTranslation` | Проходят `StringResourceOrderTest`, `StringResourceParityTest`, `LocaleResolverTest`, `LocaleConfigTest`, `LocaleFormattingTest`, `ComposeHardcodedStringTest`; `lintDebug` без новых issues | Ф7A.3b | ☑ |
+| Ф7A.4b | Runtime/API matrix: API 26 и 35, system/override/first launch/process death, plurals, app label, notification | API 26 и 35 проходят; system RU/EN/unsupported и explicit RU/EN корректны; plural-формы 1/2/5/21 и 1/2 корректны; app label/channel/title локализованы | Ф7A.4a | ☑ |
+| Ф7A.4c | Manual UX + acceptance: TalkBack/D-pad, phone/tablet, draft, mixed UI, итоговая матрица | Ручные проверки подтверждены; матрица зафиксирована в progress log; гейт 7A — после 7A.5 | Ф7A.4b | ☑ |
+| Ф7A.5 | Документация: `docs/localization.md` → stable (приложение) | Документ stable: строки UI, смена языка, **runbook добавления нового языка**: `values-xx`, `locales_config`, список языков, тесты; примеры. Без динамических языковых пакетов | Ф7A.4c | ☑ |
 
 **Гейт Ф7A:**
 - `strings.xml` без хардкода; `lint` Hardcoded text = **0**; Compose-литералы и `MissingTranslation` проверяются.
@@ -449,36 +454,55 @@ device-macrobenchmark отложен (не блокирует гейт).
 - Даты/числа/время форматируются по выбранной локали; `Logger` и код не используют статический `Locale` без allowlist.
 - App label и notification channel меняются вместе с языком.
 
+**Статус гейта:** закрыт 2026-11-29. Лог 7 остаётся открытым до завершения 7B.
+
 **Границы 7A (что НЕ делать):**
-- **L1–L4 (строки IR, каталог, экспорт PO/XLIFF) — в 7B.** UI-локализация не зависит от каталога квестов.
+- **L1–L4 (строки IR, каталог, XLIFF 2.2) — в 7B.** UI-локализация не зависит от каталога квестов.
 - **L5 (плюрализация), L7 (инкрементальная локализация), L8.advanced (динамическая подгрузка)** — Nice, не в скоуп.
 - **Не начинать 7A до гейта Ф6.** UI-строки выносятся после UI-рефакторинга.
 - **L6 covers UI extraction and ru/en resources.** Перевод на другие языки приложения — вне скоупа.
 - **L8.base — только Android.** Для будущего single-file HTML (E1) переключение языка — отдельная логика в JS-runtime (Ф8), не здесь.
 
-### Фаза 7B. Локализация квестов (L1, L2, L3, L4)
+### Фаза 7B. Локализация квестов (L1, L2, L3, L4, L8.base-контент)
 
 | ID | Задача | Готово когда (проверяемо) | Зависит от | Статус |
 |---|---|---|---|---|
-| Ф7B.1 | **L2:** схема стабильных ID строк: `StringId` генерируется из **структурного пути в IR**, а не из текста (`scene.<id>.text`, `scene.<id>.choice.<n>.text`, `hud.label.health`); автор может переопределить ID | Схема описана в `docs/engine-strings.md` (draft); `StringId` — стабильный при изменении текста, но меняющийся при переименовании сцены (с миграцией); unit-тест: правка текста не меняет ID, переименование сцены — меняет с миграцией | Ф4 (гейт) | ☐ |
-| Ф7B.2 | **L1:** извлечение строк из IR в `StringCatalog` (`Map<StringId, String>` на локаль) | `:engine` умеет `extractStrings(ir) → StringCatalog`; строки не хардкодятся в IR — только ID + значения в каталоге; unit-тест: `test_adventure.json` → каталог со всеми сценами/выборами/HUD | Ф7B.1 | ☐ |
-| Ф7B.3 | **L3:** экспорт контекста перевода (дерево/граф) — обход IR/`EditorModels` | Экспортёр выдаёт контекст: сцена → реплики → выборы → эффекты, с ID; для каждой строки — где она встречается; формат — JSON (для PO/XLIFF); обход графа не дублируется, экран карты сцен не требуется | Ф7B.2 | ☐ |
-| Ф7B.4 | **L4:** экспорт PO и XLIFF | Экспорт в `.po` (gettext) и `.xliff` 1.2/2.0; импорт обратно; round-trip: экспорт → правка → импорт → каталог совпадает; валидация XLIFF через schema/парсер | Ф7B.3 | ☐ |
-| Ф7B.5 | **L8.base (контент):** смена языка текста квеста | При наличии каталога для выбранного языка текст квеста меняется; при отсутствии каталога/ключа — fallback на исходный текст; UI-локализация — вне 7B | Ф7B.2, Ф7A.3b | ☐ |
-| Ф7B.6 | Тесты 7B: round-trip PO/XLIFF, смена языка контента/fallback | Тест round-trip PO/XLIFF; smoke-тест смены языка контента и fallback на исходный текст | Ф7B.4, Ф7B.5 | ☐ |
-| Ф7B.7 | Документация: `docs/quest-localization.md` → stable | Документ stable: схема ID, каталог строк, экспорт PO/XLIFF, смена языка контента, как добавить новый язык; примеры | Ф7B.6 | ☐ |
+| Ф7B.0a | **Планирование:** storage и source locale. `quest.json` + `localization.json` + `locales/<tag>.json`; версия формата; source выбирает автор; тестовое приключение — единственный legacy-кейс | Решение зафиксировано в `docs/quest-localization.md`; для старого тестового квеста указан source; полные копии `quest.json` запрещены | Ф7A (гейт) | ☑ |
+| Ф7B.0b | **Планирование:** `StringId` и схема каталога. Scene ID — safe slug `[a-z][a-z0-9_-]{0,63}`; choice ID — локальный `c[a-z0-9]{4}`; `text` + `source_hash`; frozen IDs; что не переводится | Грамматика и JSON-схема entries утверждены; выбор ID, freeze/refactor и тесты text/reorder/rename/collision описаны | Ф7B.0a | ☑ |
+| Ф7B.0c | **Планирование:** fallback, stale и validation. Missing → source; empty → ошибка; source_hash → stale; extra/orphan keys | Правила missing/empty/stale/extra зафиксированы; поведение редактора и reader согласовано | Ф7B.0b | ☑ |
+| Ф7B.0d | **Планирование:** выбор языка квеста в карточке. Default app locale при наличии каталога, иначе source; per-quest override; reader API | UX карточки и хранение per-quest выбора описаны; смена языка контента не меняет UI-локаль | Ф7B.0c | ☑ |
+| Ф7B.0e | **Планирование:** UX редактора перевода. Workspace, mobile/tablet, filters, search, progress, source/target, autosave, переход к сцене | Проведён UX-разбор экранов и состояний; список строк и действия утверждены | Ф7B.0d | ☑ |
+| Ф7B.0f | **Планирование:** XLIFF 2.2, тест-матрица и структура `quest-localization.md` | Выбран XLIFF 2.2 (core namespace 2.0; PGS — задел под L5); PO — Nice; тест-матрица и оглавление документа утверждены | Ф7B.0e | ☐ |
+| Ф7B.1 | **L2+L1:** `StringId` и извлечение из IR: `adventure.title/description`, `chapter.*.title`, `scene.*.text`, `scene.*.choice.<choiceId>.text`, `death.*.text`, `tag.*.display_name`; source text остаётся в IR | `:engine` умеет `extractStrings(ir)`; scene slugs и persisted choice ID стабильны при reorder; rename только до freeze/через global refactor; HUD исключён; unit-тесты | Ф7B.0f, Ф4 (гейт) | ☐ |
+| Ф7B.2 | **L1:** sidecar-каталоги: `localization.json`, `locales/<tag>.json`, `source_hash`, SAF loader/writer; fallback и key validation | Квест без каталога читается из source; missing → source; empty/extra/stale дают диагностику; round-trip записи каталога; тест на тестовом приключении | Ф7B.1 | ☐ |
+| Ф7B.3 | **L8.base (контент):** язык в карточке квеста и reader. Dropdown доступных языков, default app locale/source, per-quest override, fallback | Язык меняется из карточки; выбор сохраняется per quest; reader показывает переведённые title/description/scene/choice/tag/death; missing → source; UI-локаль не меняется | Ф7B.2, Ф7A.3b | ☐ |
+| Ф7B.4a | **Редактор перевода: data/session.** Извлечь translation units, загрузить source/catalog, target locale, статусы `CURRENT/MISSING/STALE/UNVERIFIED/EMPTY/ORPHAN/INVALID`, progress; создание/выбор target-каталога | Unit-модель, статусы, progress и выбор каталога работают без UI; тесты source/catalog | Ф7B.2, Ф7B.0e | ☐ |
+| Ф7B.4b | **Редактор перевода: сохранение.** Atomic write каталога через `QuestStorage`, autosave debounce 600–800 мс, save on blur/back, dirty state, внешний conflict → `Reload/Overwrite`, без silent overwrite | Autosave не теряет данные; conflict и SAF-ошибки обрабатываются; back/blur сохраняют | Ф7B.4a | ☐ |
+| Ф7B.4c | **Редактор перевода: экран и toolbar.** Отдельный экран, вход из редактора, target selector, добавление target-языка любого валидного BCP-47, обязательный source locale, freeze consent, back guard | Screen открывается для проекта; язык/проект сохраняются; source обязателен; freeze подтверждён | Ф7B.4b | ☐ |
+| Ф7B.4d | **Редактор перевода: список.** Master-detail; structural order metadata → chapters → scenes → text/choices → death → tags; search; filters All/Untranslated/Stale/Unverified/Orphan/Invalid; progress; Next untranslated | Порядок и counters корректны; фильтры/поиск работают; orphan виден; source-identical — info, не фильтр | Ф7B.4c | ☐ |
+| Ф7B.4e | **Редактор перевода: detail editor.** Source read-only + Copy, target field + Copy, context, Previous/Next по filtered list, validation, stale/empty, fallback preview, jump to scene | Source нельзя редактировать; target валидируется; copy/jump/prev-next работают | Ф7B.4d | ☐ |
+| Ф7B.4f | **Редактор перевода: Translate + help.** `ACTION_PROCESS_TEXT` через Activity Result; availability/disabled; `?`-диалог (privacy, language pair, fallback); cancel; confirm+undo при замене; placeholder validation; long-text copy fallback; без mass-translate | Внешний переводчик вызывается и возвращает текст; cancel ничего не меняет; help доступен; ошибки не теряются | Ф7B.4e | ☐ |
+| Ф7B.4g | **Редактор перевода: responsive/a11y/tests.** Two-pane toggle только на широком экране, default off; D-pad/TalkBack, keyboard/scroll; phone/tablet; autosave/conflict tests | Two-pane опционален; фокус/TalkBack работают; responsive layout проверен; тесты зелёные | Ф7B.4f | ☐ |
+| Ф7B.5 | **L4:** XLIFF 2.2 export/import с контекстом сцены; round-trip | XLIFF 2.2 core валиден; context присутствует; export → edit → import сохраняет entries; PGS не обязателен до L5; PO — Nice | Ф7B.4g, Ф7B.0f | ☐ |
+| Ф7B.6 | **Тесты 7B:** fallback/stale/editor/card/XLIFF; переделать `test_adventure` под source locale, каталоги и все изменения 7B | Автотесты и device smoke зелёные; тестовое приключение содержит исходный язык и минимум один каталог перевода | Ф7B.5, Ф7B.3, Ф7B.4g | ☐ |
+| Ф7B.7 | Документация: `docs/quest-localization.md` → stable + гейт 7B | Документ stable: storage, ID, fallback, card, editor, XLIFF 2.2, test adventure; гейт 7B закрыт | Ф7B.6 | ☐ |
 
 **Гейт Ф7B:**
-- Экспорт PO содержит контекст сцены (L3), валиден (L4), round-trip работает.
-- Стабильные ID строк генерируются из IR, не из текста (L2); правка текста не ломает перевод.
-- Текст квеста меняется по языку при наличии каталога и откатывается на исходный при его отсутствии.
+- Sidecar-каталоги, `localization.json`, source locale и `source_hash` работают; полных копий `quest.json` нет.
+- ID стабильны при правке текста/перестановке choices; HUD и app UI исключены.
+- Missing fallback на source; empty/stale/extra диагностируются.
+- Карточка переключает язык квеста; per-quest выбор сохраняется; UI-локаль не меняется.
+- Редактор перевода покрывает source/target, фильтры, прогресс, stale, autosave и переход к сцене.
+- XLIFF 2.2 round-trip валиден и содержит контекст.
+- `test_adventure` переделан под source locale, каталог и все изменения 7B.
 
 **Границы 7B (что НЕ делать):**
-- **L5 (плюрализация), L7 (инкрементальная локализация), L8.advanced (динамическая подгрузка)** — Nice, не в скоуп. Схему ID (Ф7B.1) проектировать так, чтобы L5 (plural forms) лёг сверху без переделки: `StringId` + `quantity` параметр.
-- **Не начинать 7B до гейтов Ф2–Ф4.** Строки извлекаются из стабильной IR-модели.
-- **L3 — не новый граф и не экран карты.** Использовать обход IR/`EditorModels`; экран карты сцен не делается.
+- **L5 (plural/gender/select), L7 (инкрементальная локализация), L8.advanced (динамическая подгрузка)** — Nice, не в скоуп. XLIFF 2.2 core использовать сразу; PGS-модуль заложить в схему, но не требовать до L5.
+- **PO/XLIFF 1.2/2.0 не канон.** Канонический обмен — XLIFF 2.2; PO — Nice только при реальной необходимости.
+- **L3 — не новый граф и не экран карты.** Контекст для XLIFF берётся из обхода IR/`EditorModels`.
 - **L1–L4 — только контент квеста.** UI-строки — в 7A.
 - **Не тащить ICU/CLDR сверх нужного** — плюрализация (L5) отложена.
+- **Legacy migration не строить:** старых квестов нет, кроме тестового; его переделать в 7B.6.
 
 ---
 
@@ -500,7 +524,7 @@ device-macrobenchmark отложен (не блокирует гейт).
 | Ф8.1 | **E5:** документированная JSON-схема IR (JSON Schema, draft 2020-12) + разделение private/public | `docs/ir-schema.json` валиден по JSON Schema; приватные поля (например, авторские заметки) помечены и **не** попадают в публичный экспорт; `test_adventure.json` валидируется схемой | Ф7B (гейт) | ☐ |
 | Ф8.2 | **E5:** обратный импорт + round-trip: экспорт → импорт = исходный IR | `exportPublic(ir) → JSON` → `import(json) → ir'`; `ir == ir'` по семантике (с точностью до порядка, если он не значим); тест в CI; приватные поля не теряются при импорте в редактор | Ф8.1 | ☐ |
 | Ф8.3 | **E7:** матрица экспорта (документ): single-file HTML / ZIP / Android | `docs/export-matrix.md`: для каждого формата — что входит, для чего (шаринг / ассеты / текущее приложение), ограничения; ссылки на задачи | Ф8.1 | ☐ |
-| Ф8.4 | **E7:** ZIP-экспорт (IR + ассеты + локали) | ZIP содержит `adventure.json` + `strings/` + `assets/` + `manifest.json`; импорт ZIP обратно работает; round-trip | Ф8.2, Ф7B.4 | ☐ |
+| Ф8.4 | **E7:** ZIP-экспорт (IR + ассеты + локали) | ZIP содержит `adventure.json` + `locales/` + `assets/` + `localization.json`; импорт ZIP обратно работает; round-trip | Ф8.2, Ф7B.5 | ☐ |
 | Ф8.5 | **E7:** Android-экспорт (текущий формат приложения) | Экспорт совместим с текущим импортом `AdventureImportHelper`; старые приключения открываются; smoke-тест | Ф8.2 | ☐ |
 | Ф8.6 | **E1.base — если в скоупе:** JS-runtime core: `step()`, `evaluate()`, `applyEffect()`, чтение IR | `engine.js` (или TS→JS) реализует те же операции, что `:engine`; unit-тесты на тех же кейсах, что Kotlin-рантайм (`has_X`, `>=`, AND/OR, эффекты); паритет поведения подтверждён | Ф8.2 | ☐ |
 | Ф8.7 | **E1.base — если в скоупе:** JS-UI shell: рендер сцены, выборы (включая disabled + reason из N4), HUD, смена языка | HTML-страница рендерит сцену, выборы, HUD; disabled-выборы видны с причиной; смена языка ru/en работает; клавиатурная навигация (базовая) | Ф8.6 | ☐ |
@@ -671,11 +695,12 @@ device-macrobenchmark отложен (не блокирует гейт).
 | ID | Пункт | Фаза | Задачи | Артефакт (проверяемо) | Гейт |
 |---|---|---|---|---|---|
 | L1 | Извлечение строк из IR | 7B | Ф7B.2 | `extractStrings(ir) → StringCatalog`; `test_adventure.json` → каталог всех сцен/выборов/HUD | Ф7B |
-| L2 | Стабильные ID строк из IR | 7B | Ф7B.1 | `StringId` — структурный путь; правка текста не меняет ID; переименование сцены — с миграцией; unit-тест | Ф7B |
-| L3 | Экспорт контекста (дерево/граф) | 7B | Ф7B.3 | Экспортёр выдаёт контекст сцены через обход IR/`EditorModels`; экран карты сцен не требуется | Ф7B |
-| L4 | PO/XLIFF | 7B | Ф7B.4 | Экспорт/импорт `.po` и `.xliff`; round-trip; валидация XLIFF | Ф7B |
+| L2 | Стабильные ID строк из IR | 7B | Ф7B.1 | `StringId` — структурный путь; scene slug + local choice ID; правка текста не меняет ID; rename только до freeze/через global refactor; unit-тест | Ф7B |
+| L3 | Экспорт контекста (дерево/граф) | 7B | Ф7B.5 | Контекст сцены для XLIFF через обход IR/`EditorModels`; экран карты сцен не требуется | Ф7B |
+| L4 | XLIFF 2.2 | 7B | Ф7B.5 | Экспорт/импорт XLIFF 2.2 core; round-trip; PGS — задел под L5 | Ф7B |
 | L6 | Локализация UI | 7A | Ф7A.1a–Ф7A.1f, Ф7A.2 | Lint Hardcoded text = **0**; Compose-литералы и `MissingTranslation` = 0; `values/` English default, `values-ru/` заполнен; приложение работает на обеих локалях | Ф7A |
 | L8.base | Переключение языка | 7A | Ф7A.3a–Ф7A.3b | Выбор языка в настройках (ru/en/system); system fallback; без перезапуска (или с явным); состояние сохраняется | Ф7A |
+| L8.base-content | Язык текста квеста | 7B | Ф7B.3 | Dropdown в карточке; per-quest override; source fallback; UI-локаль не меняется | Ф7B |
 
 ### E — Экспорт (3)
 
@@ -736,7 +761,7 @@ device-macrobenchmark отложен (не блокирует гейт).
 | U8 | Reduced motion (расширенный) | 11 | После U9.base (переключатель уже есть) |
 | U10 | Линтер-choice | 11 | После A5 (realtime-линтер) |
 | L5 | Плюрализация | 11 | После L1–L4; StringId (Ф7B.1) проектируется с запасом под plural |
-| L7 | Инкрементальная локализация | 11 | После L4 (Ф7B.4), когда каталог > 500 строк |
+| L7 | Инкрементальная локализация | 11 | После L4 (Ф7B.5), когда каталог > 500 строк |
 | E2 | PWA | 11 | Только если E1.base = A (JS-runtime готов) |
 | E3 | Мобильная дистрибуция | 11 | После E7 |
 | E4 | Steam | 11 | После E1.base = A (JS-runtime) |

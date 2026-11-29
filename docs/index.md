@@ -32,6 +32,8 @@ You extend the app, add features, or integrate new step sources.
 - [Reader accessibility](./reader-accessibility.md) — semantics, focus,
   adaptive layout, Unicode/RTL, accessibility settings, theme priority,
   audit results and known limitations.
+- [Application localization](./localization.md) — EN/RU resources,
+  language selection, fallback, tests and the add-language runbook.
 - [Engine architecture](./engine-architecture.md) — deep dive into the
   `:engine` module: IR, parser, runtime, analyzer.
 - [Engine types](./engine-types.md) — the variable type system (Ф2):

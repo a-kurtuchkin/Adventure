@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -170,6 +171,7 @@ private fun ProjectRow(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val locale = LocalLocale.current.platformLocale
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -194,7 +196,11 @@ private fun ProjectRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = DateFormat.getDateTimeInstance().format(Date(project.modifiedAt)),
+            text = DateFormat.getDateTimeInstance(
+                DateFormat.MEDIUM,
+                DateFormat.SHORT,
+                locale,
+            ).format(Date(project.modifiedAt)),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -41,9 +41,12 @@ Desirable, but dependent on earlier work:
   file format, written only once the format stabilises.
 - **Deep architecture docs** — sequence diagrams and per-class notes, written
   once the feature set stabilises.
-- **English UI locale** — the Russian → English mapping is being prepared in
-  [`docs/glossary.md`](./docs/glossary.md); the actual Android resources
-  (`values-en/`) will follow.
+- **Additional UI locales** — English and Russian shipped in 7A; more
+  languages can be added through the documented `values-xx` runbook.
+- **Chapter/location shells** — optional grouping of scenes with scoped
+  conditions (for example, rules active across one place or one chapter).
+  Design-only for now; not every adventure needs it. See
+  [`docs/roadmap.md`](./docs/roadmap.md#chapterlocation-shells-g1).
 - **Screenshots and tutorials** for the authoring guide — deliberately
   deferred until the UI stabilises.
 

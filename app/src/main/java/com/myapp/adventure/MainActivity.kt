@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.myapp.adventure.service.StepCounterConstants
+import com.myapp.adventure.service.StepCounterNotifications
 import com.myapp.adventure.service.StepCounterService
 import com.myapp.adventure.ui.AppNavHost
 import com.myapp.adventure.ui.theme.AdventureTheme
@@ -33,6 +34,8 @@ class MainActivity : AppCompatActivity() {
         ThemeManager.apply(this)
 
         super.onCreate(savedInstanceState)
+
+        StepCounterNotifications.ensureChannel(this)
 
         val prefs = getSharedPreferences("adventure_prefs", MODE_PRIVATE)
         val savedUri = prefs.getString("adventure_folder_uri", null)

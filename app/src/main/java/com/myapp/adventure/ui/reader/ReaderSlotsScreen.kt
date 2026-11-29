@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,9 +44,8 @@ import com.myapp.adventure.R
 import com.myapp.adventure.data.SaveSlot
 import com.myapp.adventure.data.SaveSlotPaths
 import com.myapp.adventure.ui.AppSection
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 /** Stable semantics tags shared by Robolectric and instrumented UI tests. */
 internal object ReaderSlotsTestTags {
@@ -319,6 +319,7 @@ private fun SlotRow(
     onLoadClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
+    val locale = LocalLocale.current.platformLocale
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -332,7 +333,7 @@ private fun SlotRow(
         Text(
             text = stringResource(
                 R.string.reader_slots_updated_fmt,
-                formatSlotTime(slot.updatedAt),
+                formatSlotTime(slot.updatedAt, locale),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -356,5 +357,9 @@ private fun SlotRow(
     }
 }
 
-private fun formatSlotTime(timestamp: Long): String =
-    SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(timestamp))
+private fun formatSlotTime(timestamp: Long, locale: java.util.Locale): String =
+    DateFormat.getDateTimeInstance(
+        DateFormat.SHORT,
+        DateFormat.SHORT,
+        locale,
+    ).format(Date(timestamp))
