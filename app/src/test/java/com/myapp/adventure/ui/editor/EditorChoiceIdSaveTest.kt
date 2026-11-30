@@ -16,6 +16,8 @@ import com.myapp.adventure.data.FileSaveStatus
 import com.myapp.adventure.data.Scene
 import com.myapp.adventure.data.isValidChoiceId
 import com.myapp.adventure.data.isValidSceneId
+import com.myapp.adventure.localization.LocalizationMetadataResult
+import com.myapp.adventure.localization.LocalizationMetadataStore
 import com.myapp.adventure.projects.EditorProjectSession
 import com.myapp.adventure.projects.ProjectRef
 import com.myapp.adventure.utils.EditorDraftManager
@@ -91,6 +93,39 @@ class EditorChoiceIdSaveTest {
 
         assertFalse(loaded.idsNeedSave)
         assertEquals("c7f3k", loaded.scenes.single().choices.single().id)
+    }
+
+    @Test
+    fun sourceLanguagePersistsWithSavedQuest() {
+        val editor = editorWithPersistedChoice()
+        val folder = provider.createFolder("source-quest")
+        val questFile = provider.createFileIn(folder, "quest.json")
+        EditorProjectSession.setCurrent(
+            application,
+            ProjectRef(
+                id = "project-source",
+                fileUri = questFile.toString(),
+                fileName = "quest.json",
+                title = "Source",
+                author = "",
+                modifiedAt = 0L,
+            ),
+        )
+        editor.setSourceLocale("ru")
+
+        assertTrue(saveAdventureToFile(application, editor))
+        val metadata = LocalizationMetadataStore.load(application, questFile) as
+            LocalizationMetadataResult.Loaded
+        assertEquals("ru", metadata.metadata.sourceLocale)
+
+        val loaded = AdventureEditorViewModel(application)
+        loadAdventureFromUri(
+            context = application,
+            viewModel = loaded,
+            uri = questFile,
+            clearDraft = false,
+        )
+        assertEquals("ru", loaded.sourceLocale)
     }
 
     @Test

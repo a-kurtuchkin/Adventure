@@ -40,6 +40,7 @@ data class EditorUiState(
     val title: String = "",
     val author: String = "",
     val description: String = "",
+    val sourceLocale: String? = null,
     val variables: List<EditorVarDecl> = emptyList(),
     val templates: List<EditorTemplate> = emptyList(),
     val subroutines: List<EditorSubroutine> = emptyList(),

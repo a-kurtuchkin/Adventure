@@ -1,7 +1,9 @@
 package com.myapp.adventure.localization
 
 import android.content.Context
+import android.net.Uri
 import androidx.core.content.edit
+import com.myapp.adventure.utils.QuestStorage
 import java.util.Locale
 
 sealed interface ContentLanguageSelection {
@@ -14,6 +16,51 @@ data class ContentLanguageResolution(
     val resolvedTag: String?,
     val clearStoredSelection: Boolean = false,
 )
+
+data class ResolvedContentLanguage(
+    val questId: String,
+    val sourceLocale: String?,
+    val appLocale: String,
+    val catalogLocales: List<String>,
+    val selection: ContentLanguageSelection,
+    val resolvedTag: String?,
+)
+
+fun resolveStoredContentLanguage(
+    context: Context,
+    questFileUri: Uri,
+    appLocale: String,
+): ResolvedContentLanguage {
+    val metadata = LocalizationMetadataStore.load(context, questFileUri)
+    val sourceLocale = (metadata as? LocalizationMetadataResult.Loaded)
+        ?.metadata
+        ?.sourceLocale
+    val catalogLocales = LocalizationCatalogStore.listLocales(context, questFileUri)
+    val questId = QuestStorage.questIdForFile(context, questFileUri)
+        ?: questFileUri.toString()
+    val stored = ContentLanguagePreferenceStore.get(context, questId)
+    val resolved = resolveContentLanguage(
+        selection = stored,
+        appLocale = appLocale,
+        sourceLocale = sourceLocale,
+        catalogLocales = catalogLocales,
+    )
+    if (resolved.clearStoredSelection) {
+        ContentLanguagePreferenceStore.clear(context, questId)
+    }
+    return ResolvedContentLanguage(
+        questId = questId,
+        sourceLocale = sourceLocale,
+        appLocale = appLocale,
+        catalogLocales = catalogLocales,
+        selection = if (resolved.clearStoredSelection) {
+            ContentLanguageSelection.SameAsApp
+        } else {
+            stored
+        },
+        resolvedTag = resolved.resolvedTag,
+    )
+}
 
 object ContentLanguagePreferenceStore {
 

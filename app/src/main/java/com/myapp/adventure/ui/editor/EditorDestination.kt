@@ -16,6 +16,7 @@ sealed interface EditorDestination {
     data object Meta : EditorDestination
     data object Validation : EditorDestination
     data object Stats : EditorDestination
+    data object Translation : EditorDestination
 }
 
 /**

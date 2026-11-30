@@ -132,6 +132,7 @@ class StringResourceOrderTest {
             "subroutine",
             "template",
             "search",
+            "translation",
             -> "EDITOR"
             "setup" -> "SETUP"
             "logs" -> "LOGS"

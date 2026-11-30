@@ -128,6 +128,68 @@ class LocalizationCatalogStoreTest {
     }
 
     @Test
+    fun conditionalSaveDetectsConflicts() {
+        val first = LocalizationCatalog(
+            locale = "en",
+            entries = mapOf("adventure.title" to CatalogEntry("A")),
+        )
+        val created = LocalizationCatalogStore.saveIfUnchanged(
+            context,
+            questFile,
+            first,
+            expectedContentHash = null,
+        )
+        assertTrue(created is CatalogSaveResult.Saved)
+        val firstSnapshot = (created as CatalogSaveResult.Saved).snapshot
+        assertEquals(1, firstSnapshot.catalog.entries.size)
+
+        val second = first.copy(entries = mapOf("adventure.title" to CatalogEntry("B")))
+        val updated = LocalizationCatalogStore.saveIfUnchanged(
+            context,
+            questFile,
+            second,
+            expectedContentHash = firstSnapshot.contentHash,
+        )
+        assertTrue(updated is CatalogSaveResult.Saved)
+        val secondSnapshot = (updated as CatalogSaveResult.Saved).snapshot
+
+        val stale = LocalizationCatalogStore.saveIfUnchanged(
+            context,
+            questFile,
+            first,
+            expectedContentHash = firstSnapshot.contentHash,
+        )
+        assertEquals(CatalogSaveResult.Conflict, stale)
+
+        val overwriteWithoutBase = LocalizationCatalogStore.saveIfUnchanged(
+            context,
+            questFile,
+            first,
+            expectedContentHash = null,
+        )
+        assertEquals(CatalogSaveResult.Conflict, overwriteWithoutBase)
+
+        val loaded = LocalizationCatalogStore.loadSnapshot(context, questFile, "en", "ru")
+        assertEquals(
+            secondSnapshot.contentHash,
+            (loaded as CatalogSnapshotResult.Loaded).snapshot.contentHash,
+        )
+    }
+
+    @Test
+    fun missingConditionalFileIsConflictWhenBaseHashExpected() {
+        assertEquals(
+            CatalogSaveResult.Conflict,
+            LocalizationCatalogStore.saveIfUnchanged(
+                context,
+                questFile,
+                LocalizationCatalog(locale = "en"),
+                expectedContentHash = "sha256:missing",
+            ),
+        )
+    }
+
+    @Test
     fun malformedCatalogIsReportedAndDoesNotBreakTheFolder() {
         assertTrue(
             QuestStorage.writeCatalogJson(context, questFile, "en", "{"),

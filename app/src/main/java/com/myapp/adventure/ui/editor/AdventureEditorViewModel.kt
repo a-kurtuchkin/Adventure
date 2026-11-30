@@ -75,6 +75,8 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     var title: String = ""
     var author: String = ""
     var description: String = ""
+    var sourceLocale: String? = null
+        private set
     var idsFrozen: Boolean = false
         private set
     var idsNeedSave: Boolean = false
@@ -109,6 +111,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             title = title,
             author = author,
             description = description,
+            sourceLocale = sourceLocale,
             variables = variables.map { it.copy() },
             templates = templates.map { it.deepCopy() },
             subroutines = subroutines.map { it.deepCopy() },
@@ -140,6 +143,12 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun setFileStatus(status: FileSaveStatus) {
         _uiState.value = _uiState.value.copy(fileStatus = status)
+    }
+
+    fun setSourceLocale(value: String?) {
+        if (sourceLocale == value) return
+        sourceLocale = value
+        commitState()
     }
 
     fun setIdsFrozen(value: Boolean) {
@@ -1935,6 +1944,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             title,
             author,
             description,
+            sourceLocale,
             variables,
             templates,
             subroutines,

@@ -55,6 +55,7 @@ fun EditorToolbar(
     onStats: () -> Unit,
     onTemplates: () -> Unit,
     onSubroutines: () -> Unit,
+    onTranslate: () -> Unit,
     onProjects: () -> Unit,
     onTheme: () -> Unit,
     onHelp: () -> Unit,
@@ -126,6 +127,10 @@ fun EditorToolbar(
             ActionItem(
                 stringResource(R.string.editor_subroutines_button),
                 onAction(onSubroutines),
+            )
+            ActionItem(
+                stringResource(R.string.editor_translate_button),
+                onAction(onTranslate),
             )
             ActionItem(
                 stringResource(R.string.menu_projects),

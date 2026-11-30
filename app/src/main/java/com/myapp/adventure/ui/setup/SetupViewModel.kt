@@ -7,6 +7,10 @@ import android.provider.DocumentsContract
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.myapp.adventure.R
+import com.myapp.adventure.localization.LocalizationMetadata
+import com.myapp.adventure.localization.LocalizationMetadataJson
+import com.myapp.adventure.localization.LocalizationMetadataResult
+import com.myapp.adventure.localization.LocalizationMetadataStore
 import com.myapp.adventure.service.StepCounterConstants
 import com.myapp.adventure.service.StepCounterService
 import com.myapp.adventure.utils.Logger
@@ -187,25 +191,48 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun seedTestQuest(app: Application) {
         try {
-            val exists = QuestStorage.listQuestFolders(app, QuestStorage.ADVENTURES_DIR)
-                .any { it.name == "test_adventure" }
-            if (exists) return
+            val existing = QuestStorage.listQuestFolders(app, QuestStorage.ADVENTURES_DIR)
+                .firstOrNull { it.name == "test_adventure" }
+            if (existing != null) {
+                ensureTestSourceLanguage(app, existing.questFileUri)
+                return
+            }
             val json = app.resources.openRawResource(R.raw.test_adventure)
                 .bufferedReader()
                 .use { it.readText() }
             val themeJson = app.resources.openRawResource(R.raw.test_theme)
                 .bufferedReader()
                 .use { it.readText() }
-            QuestStorage.createQuestFolder(
+            val folder = QuestStorage.createQuestFolder(
                 context = app,
                 baseName = QuestStorage.ADVENTURES_DIR,
                 desiredName = "test_adventure",
                 questJson = json,
                 themeJson = themeJson,
             )
-            Logger.log(app, "Test adventure created in test_adventure/quest.json + theme.json")
+            if (folder == null) return
+            ensureTestSourceLanguage(app, folder.questFileUri)
+            Logger.log(
+                app,
+                "Test adventure created in test_adventure/quest.json + theme.json + localization.json",
+            )
         } catch (e: Exception) {
             Logger.log(app, "Test adventure creation failed: ${e.message}")
+        }
+    }
+
+    private fun ensureTestSourceLanguage(app: Application, questFileUri: Uri) {
+        if (LocalizationMetadataStore.load(app, questFileUri) !is LocalizationMetadataResult.Missing) {
+            return
+        }
+        val metadata = LocalizationMetadata.create("ru") ?: return
+        if (QuestStorage.writeLocalizationJson(
+                app,
+                questFileUri,
+                LocalizationMetadataJson.encode(metadata),
+            )
+        ) {
+            Logger.log(app, "Test adventure source locale seeded: ru")
         }
     }
 

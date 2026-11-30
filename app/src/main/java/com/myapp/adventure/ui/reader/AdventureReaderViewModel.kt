@@ -37,6 +37,8 @@ import com.myapp.adventure.engine.ir.Scene
 import com.myapp.adventure.engine.ir.SceneId
 import com.myapp.adventure.engine.ir.TagCategory
 import com.myapp.adventure.engine.ir.types.TypeError
+import com.myapp.adventure.localization.LocalizedReaderAdventure
+import com.myapp.adventure.localization.localizeReaderAdventure
 import com.myapp.adventure.utils.Logger
 import com.myapp.adventure.utils.ProgressManager
 import com.myapp.adventure.utils.ProgressMigrationException
@@ -128,8 +130,18 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
             currentWarningsFingerprint = computeWarningsFingerprint(cachedPlayerWarnings)
         }
 
+        val readerAdventure = if (!previewMode && adventureFileUri != null) {
+            localizeReaderAdventure(app, adventureFileUri, adventure)
+        } else {
+            LocalizedReaderAdventure(
+                adventure = adventure,
+                languageTag = null,
+                catalogState = null,
+            )
+        }
+
         val baseState = ReaderUiState(
-            adventure = adventure,
+            adventure = readerAdventure.adventure,
             compiled = compiled,
             previewMode = previewMode,
             adventureFileUri = adventureFileUri,

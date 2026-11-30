@@ -12,8 +12,16 @@ object LocalizationHash {
 
     fun sourceHash(text: String): String {
         val normalized = normalizeSourceText(text)
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest(normalized.toByteArray(Charsets.UTF_8))
+        return hashBytes(normalized.toByteArray(Charsets.UTF_8))
+    }
+
+    fun contentHash(json: String): String =
+        hashBytes(json.toByteArray(Charsets.UTF_8))
+
+    fun isValidHash(value: String): Boolean = HASH_REGEX.matches(value)
+
+    private fun hashBytes(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
         val hex = CharArray(digest.size * 2)
         for ((index, byte) in digest.withIndex()) {
             val value = byte.toInt() and 0xFF
@@ -22,6 +30,4 @@ object LocalizationHash {
         }
         return "sha256:" + String(hex)
     }
-
-    fun isValidHash(value: String): Boolean = HASH_REGEX.matches(value)
 }

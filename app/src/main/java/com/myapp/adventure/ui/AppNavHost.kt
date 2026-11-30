@@ -68,6 +68,7 @@ import com.myapp.adventure.ui.settings.SettingsScreen
 import com.myapp.adventure.ui.setup.SetupScreen
 import com.myapp.adventure.ui.statistics.StatisticsScreen
 import com.myapp.adventure.ui.theme.FontScopeProvider
+import com.myapp.adventure.ui.translation.TranslationEditorScreen
 import com.myapp.adventure.data.FileSaveStatus
 import com.myapp.adventure.utils.AccessibilitySettingsManager
 import com.myapp.adventure.utils.FontScope
@@ -86,6 +87,9 @@ object AppRoutes {
     @Serializable @SerialName("projects") data object Projects
     @Serializable @SerialName("editor_theme") data object ThemeEditor
     @Serializable @SerialName("adventure_details") data class AdventureDetails(
+        val fileUri: String,
+    )
+    @Serializable @SerialName("translation_editor") data class TranslationEditor(
         val fileUri: String,
     )
     @Serializable @SerialName("statistics") data object Statistics
@@ -355,6 +359,13 @@ fun AppNavHost(
                             EditorDestination.Meta -> navController.navigate(AppRoutes.EditMeta)
                             EditorDestination.Validation -> navController.navigate(AppRoutes.Validation)
                             EditorDestination.Stats -> navController.navigate(AppRoutes.StoryStats)
+                            EditorDestination.Translation -> {
+                                EditorProjectSession.current(context)?.let { project ->
+                                    navController.navigate(
+                                        AppRoutes.TranslationEditor(project.fileUri),
+                                    )
+                                }
+                            }
                         }
                     },
                     onNavigateGlobal = ::navigateGlobal,
@@ -363,6 +374,23 @@ fun AppNavHost(
                     onPreviewRequest = { request ->
                         val id = previewViewModel.put(request)
                         navController.navigate(AppRoutes.Reader(previewId = id))
+                    },
+                )
+            }
+        }
+
+        screen<AppRoutes.TranslationEditor> {
+            FontScopeProvider(FontScope.EDITOR) {
+                TranslationEditorScreen(
+                    onBack = { navController.popBackStack() },
+                    onJumpToScene = { sceneId ->
+                        val uid = editorViewModel.scenes
+                            .firstOrNull { it.id == sceneId }
+                            ?.uid
+                        if (uid != null) {
+                            editorViewModel.requestJumpToScene(uid)
+                            navController.popBackStack()
+                        }
                     },
                 )
             }

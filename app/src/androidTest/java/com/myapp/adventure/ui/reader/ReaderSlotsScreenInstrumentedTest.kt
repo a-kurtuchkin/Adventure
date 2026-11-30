@@ -1,5 +1,6 @@
 package com.myapp.adventure.ui.reader
 
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -7,7 +8,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.myapp.adventure.R
 import com.myapp.adventure.data.ProgressData
 import com.myapp.adventure.data.SaveSlot
 import com.myapp.adventure.ui.AppSection
@@ -60,7 +63,10 @@ class ReaderSlotsScreenInstrumentedTest {
         var created: String? = null
         setScreen(onCreate = { created = it })
 
-        rule.onNodeWithText("Ручных сохранений пока нет.").assertIsDisplayed()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        rule.onNodeWithText(
+            context.getString(R.string.reader_slots_empty),
+        ).assertIsDisplayed()
         rule.onNodeWithTag(ReaderSlotsTestTags.CREATE).assertIsEnabled().performClick()
         rule.onNodeWithTag(ReaderSlotsTestTags.NAME_FIELD)
             .performTextReplacement("Смартфон")

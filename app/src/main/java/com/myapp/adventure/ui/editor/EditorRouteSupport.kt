@@ -23,6 +23,7 @@ import com.myapp.adventure.data.ensureStableChoiceIds
 import com.myapp.adventure.data.migrateSceneIds
 import com.myapp.adventure.localization.LocalizationMetadataResult
 import com.myapp.adventure.localization.LocalizationMetadataStore
+import com.myapp.adventure.localization.LocalizationMetadataWriteResult
 import com.myapp.adventure.projects.EditorProjectSession
 import com.myapp.adventure.projects.ProjectDraftManager
 import com.myapp.adventure.projects.ProjectRef
@@ -97,6 +98,7 @@ internal fun applyDraft(
     viewModel.title = draft.title
     viewModel.author = draft.author
     viewModel.description = draft.description
+    viewModel.setSourceLocale(draft.sourceLocale)
     viewModel.variables.clear()
     viewModel.variables.addAll(draft.variables.map { it.copy() })
     viewModel.templates.clear()
@@ -138,6 +140,7 @@ private fun snapshotDraft(viewModel: AdventureEditorViewModel): EditorDraft = Ed
     title = viewModel.title,
     author = viewModel.author,
     description = viewModel.description,
+    sourceLocale = viewModel.sourceLocale,
     variables = viewModel.variables.map { it.copy() },
     templates = viewModel.templates.map { it.deepCopy() },
     subroutines = viewModel.subroutines.map { it.deepCopy() },
@@ -162,6 +165,7 @@ private fun saveDraftForCurrentProject(
             viewModel.title,
             viewModel.author,
             viewModel.description,
+            viewModel.sourceLocale,
             viewModel.variables,
             viewModel.templates,
             viewModel.subroutines,
@@ -216,10 +220,11 @@ internal fun loadAdventureFromUri(
         val json = reader.readText()
         reader.close()
         val adventure = Gson().fromJson(json, Adventure::class.java)
-        val idsFrozen = (
+        val metadata = (
             LocalizationMetadataStore.load(context, uri) as?
                 LocalizationMetadataResult.Loaded
-            )?.metadata?.idsFrozen == true
+            )?.metadata
+        val idsFrozen = metadata?.idsFrozen == true
 
         if (clearDraft) {
             val project = EditorProjectSession.current(context)
@@ -231,6 +236,7 @@ internal fun loadAdventureFromUri(
         }
         viewModel.setHasUnsavedChanges(false)
         viewModel.setIdsFrozen(idsFrozen)
+        viewModel.setSourceLocale(metadata?.sourceLocale)
         viewModel.setIdsNeedSave(false)
 
         viewModel.title = adventure.title
@@ -530,6 +536,22 @@ internal fun saveAdventureToFile(
         val target = savedUri
         val projectId = savedProjectId
         if (target != null && projectId != null) {
+            val sourceLocale = viewModel.sourceLocale
+            if (sourceLocale != null &&
+                LocalizationMetadataStore.updateSource(
+                    context,
+                    target,
+                    sourceLocale,
+                ) !is LocalizationMetadataWriteResult.Saved
+            ) {
+                Toast.makeText(
+                    context,
+                    R.string.editor_toast_source_save_error,
+                    Toast.LENGTH_LONG,
+                ).show()
+                viewModel.setFileStatus(FileSaveStatus.DIRTY)
+                return false
+            }
             EditorProjectSession.setCurrent(
                 context,
                 ProjectRef(

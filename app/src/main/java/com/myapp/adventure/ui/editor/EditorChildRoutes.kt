@@ -28,10 +28,13 @@ fun EditMetaRoute(
         initialTitle = viewModel.title,
         initialAuthor = viewModel.author,
         initialDescription = viewModel.description,
-        onSave = { title, author, description ->
+        initialSourceLocale = viewModel.sourceLocale,
+        sourceLocked = viewModel.idsFrozen,
+        onSave = { title, author, description, sourceLocale ->
             viewModel.title = title
             viewModel.author = author
             viewModel.description = description
+            viewModel.setSourceLocale(sourceLocale)
             viewModel.commitSnapshot()
             viewModel.commitState()
             EditorDraftManager.saveDraft(
@@ -39,6 +42,7 @@ fun EditMetaRoute(
                 viewModel.title,
                 viewModel.author,
                 viewModel.description,
+                viewModel.sourceLocale,
                 viewModel.variables,
                 viewModel.templates,
                 viewModel.subroutines,

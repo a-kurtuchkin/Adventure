@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,10 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myapp.adventure.R
+import com.myapp.adventure.localization.LocalizationLocale
 import com.myapp.adventure.ui.GlobalMenuButton
 
 /**
@@ -39,12 +43,27 @@ fun EditMetaScreen(
     initialTitle: String,
     initialAuthor: String,
     initialDescription: String,
-    onSave: (title: String, author: String, description: String) -> Unit,
+    initialSourceLocale: String?,
+    sourceLocked: Boolean,
+    onSave: (
+        title: String,
+        author: String,
+        description: String,
+        sourceLocale: String?,
+    ) -> Unit,
     onBack: () -> Unit,
 ) {
     var title by remember { mutableStateOf(initialTitle) }
     var author by remember { mutableStateOf(initialAuthor) }
     var description by remember { mutableStateOf(initialDescription) }
+    var sourceLocale by remember { mutableStateOf(initialSourceLocale) }
+    var showSourceDialog by remember { mutableStateOf(false) }
+    var sourceInput by remember { mutableStateOf(initialSourceLocale.orEmpty()) }
+    var sourceError by remember { mutableStateOf(false) }
+    val displayLocale = LocalLocale.current.platformLocale
+    val sourceLabel = sourceLocale?.let {
+        LocalizationLocale.displayName(it, displayLocale) ?: it
+    } ?: stringResource(R.string.editor_source_language_not_set)
 
     Column(
         modifier = Modifier
@@ -75,6 +94,7 @@ fun EditMetaScreen(
                             title.trim(),
                             author.trim(),
                             description.trim(),
+                            sourceLocale,
                         )
                     },
                 ) {
@@ -111,7 +131,89 @@ fun EditMetaScreen(
                 placeholder = stringResource(R.string.dialog_edit_meta_description_hint),
                 modifier = Modifier.fillMaxWidth(),
             )
+            SectionLabel(stringResource(R.string.editor_source_language))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = sourceLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                if (!sourceLocked) {
+                    TextButton(
+                        onClick = {
+                            sourceInput = sourceLocale.orEmpty()
+                            sourceError = false
+                            showSourceDialog = true
+                        },
+                    ) {
+                        Text(stringResource(R.string.editor_source_language_choose))
+                    }
+                }
+            }
+            if (sourceLocked) {
+                Text(
+                    text = stringResource(R.string.editor_source_language_locked),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+    }
+
+    if (showSourceDialog) {
+        AlertDialog(
+            onDismissRequest = { showSourceDialog = false },
+            title = {
+                Text(stringResource(R.string.editor_source_language_dialog_title))
+            },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = sourceInput,
+                        onValueChange = {
+                            sourceInput = it
+                            sourceError = false
+                        },
+                        label = {
+                            Text(stringResource(R.string.editor_source_language_hint))
+                        },
+                        isError = sourceError,
+                        singleLine = true,
+                    )
+                    if (sourceError) {
+                        Text(
+                            text = stringResource(R.string.editor_source_language_invalid),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val canonical = LocalizationLocale.canonicalize(sourceInput)
+                        if (canonical == null) {
+                            sourceError = true
+                        } else {
+                            sourceLocale = canonical
+                            showSourceDialog = false
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.dialog_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSourceDialog = false }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            },
+        )
     }
 }
 

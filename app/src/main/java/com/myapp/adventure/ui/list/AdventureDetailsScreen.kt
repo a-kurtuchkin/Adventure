@@ -145,6 +145,15 @@ fun AdventureDetailsScreen(
                     modifier = Modifier.padding(top = 16.dp),
                 )
 
+                state.languageOptions?.let { options ->
+                    ContentLanguageSection(
+                        options = options,
+                        isUpdating = state.isLanguageUpdating,
+                        onSelect = viewModel::selectLanguage,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
+
                 Button(
                     onClick = onRead,
                     enabled = !busy,
