@@ -1,4 +1,4 @@
-﻿package com.myapp.adventure.ui.editor
+package com.myapp.adventure.ui.editor
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues

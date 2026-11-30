@@ -1,4 +1,4 @@
-﻿package com.myapp.adventure.ui.editor
+package com.myapp.adventure.ui.editor
 
 import android.content.Context
 import android.net.Uri
@@ -19,6 +19,10 @@ import com.myapp.adventure.data.Scene
 import com.myapp.adventure.data.TagCategory
 import com.myapp.adventure.data.TagDefinition
 import com.myapp.adventure.data.deepCopy
+import com.myapp.adventure.data.ensureStableChoiceIds
+import com.myapp.adventure.data.migrateSceneIds
+import com.myapp.adventure.localization.LocalizationMetadataResult
+import com.myapp.adventure.localization.LocalizationMetadataStore
 import com.myapp.adventure.projects.EditorProjectSession
 import com.myapp.adventure.projects.ProjectDraftManager
 import com.myapp.adventure.projects.ProjectRef
@@ -103,6 +107,16 @@ internal fun applyDraft(
     viewModel.initialStateTags.addAll(draft.initialStateTags.map { it.copy() })
     viewModel.scenes.clear()
     viewModel.scenes.addAll(draft.scenes.map { it.deepCopy() })
+
+    var idsMigrated = false
+    if (!draft.idsFrozen) {
+        viewModel.scenes.forEach { scene ->
+            idsMigrated = ensureStableChoiceIds(scene) || idsMigrated
+        }
+        val sceneIdMigration = migrateSceneIds(viewModel.scenes, viewModel.templates)
+        idsMigrated = sceneIdMigration.isNotEmpty() || idsMigrated
+    }
+
     viewModel.activeSceneUid = draft.activeSceneUid?.takeIf { uid ->
         viewModel.scenes.any { it.uid == uid }
     }
@@ -110,6 +124,8 @@ internal fun applyDraft(
     viewModel.initHistory()
     viewModel.collapseAllScenes()
     viewModel.collapseAllChoices()
+    viewModel.setIdsFrozen(draft.idsFrozen)
+    viewModel.setIdsNeedSave(draft.idsNeedSave || idsMigrated)
     viewModel.commitState()
 
     viewModel.setHasUnsavedChanges(false)
@@ -128,6 +144,8 @@ private fun snapshotDraft(viewModel: AdventureEditorViewModel): EditorDraft = Ed
     initialStateTags = viewModel.initialStateTags.map { it.copy() },
     scenes = viewModel.scenes.map { it.deepCopy() },
     activeSceneUid = viewModel.activeSceneUid,
+    idsFrozen = viewModel.idsFrozen,
+    idsNeedSave = viewModel.idsNeedSave,
     savedAt = System.currentTimeMillis(),
 )
 
@@ -150,6 +168,8 @@ private fun saveDraftForCurrentProject(
             viewModel.initialStateTags,
             viewModel.scenes,
             viewModel.activeSceneUid,
+            viewModel.idsFrozen,
+            viewModel.idsNeedSave,
         )
     }
 }
@@ -196,6 +216,10 @@ internal fun loadAdventureFromUri(
         val json = reader.readText()
         reader.close()
         val adventure = Gson().fromJson(json, Adventure::class.java)
+        val idsFrozen = (
+            LocalizationMetadataStore.load(context, uri) as?
+                LocalizationMetadataResult.Loaded
+            )?.metadata?.idsFrozen == true
 
         if (clearDraft) {
             val project = EditorProjectSession.current(context)
@@ -206,6 +230,8 @@ internal fun loadAdventureFromUri(
             }
         }
         viewModel.setHasUnsavedChanges(false)
+        viewModel.setIdsFrozen(idsFrozen)
+        viewModel.setIdsNeedSave(false)
 
         viewModel.title = adventure.title
         viewModel.author = adventure.author
@@ -262,6 +288,7 @@ internal fun loadAdventureFromUri(
             }
         }
 
+        var idsMigrated = false
         val allChapters = adventure.chapters.orEmpty()
         for ((chapterIndex, chapter) in allChapters.withIndex()) {
             val scenes = chapter.scenes.orEmpty()
@@ -288,6 +315,7 @@ internal fun loadAdventureFromUri(
                     tags = extractTags(scene, tagDefs),
                     choices = scene.choices?.map { choice ->
                         EditorChoice(
+                            id = choice.id.orEmpty(),
                             text = choice.text,
                             nextSceneId = choice.nextScene,
                             conditionTag = choice.condition ?: "",
@@ -305,6 +333,9 @@ internal fun loadAdventureFromUri(
                         )
                     }?.toMutableList() ?: mutableListOf()
                 )
+                if (!idsFrozen) {
+                    idsMigrated = ensureStableChoiceIds(editorScene) || idsMigrated
+                }
                 viewModel.scenes.add(editorScene)
             }
         }
@@ -332,13 +363,24 @@ internal fun loadAdventureFromUri(
             }
         }
 
-        viewModel.activeSceneUid = adventure.startScene
+        val sceneIdMigration = if (idsFrozen) {
+            emptyMap()
+        } else {
+            migrateSceneIds(viewModel.scenes, viewModel.templates)
+        }
+        idsMigrated = sceneIdMigration.isNotEmpty() || idsMigrated
+
+        val migratedStartId = adventure.startScene?.let { startId ->
+            sceneIdMigration[startId] ?: startId
+        }
+        viewModel.activeSceneUid = migratedStartId
             ?.let { id -> viewModel.scenes.firstOrNull { it.id == id }?.uid }
             ?: viewModel.scenes.firstOrNull { !it.isDeathScene }?.uid
             ?: viewModel.scenes.firstOrNull()?.uid
         viewModel.initHistory()
         viewModel.collapseAllScenes()
         viewModel.collapseAllChoices()
+        viewModel.setIdsNeedSave(idsMigrated)
         viewModel.commitState()
 
         viewModel.setSaveStatus(SaveStatus.LOADED)
@@ -502,6 +544,7 @@ internal fun saveAdventureToFile(
             ProjectDraftManager.clear(context, projectId)
             EditorDraftManager.clearDraft(context)
             viewModel.setHasUnsavedChanges(false)
+            viewModel.setIdsNeedSave(false)
             viewModel.setSaveStatus(SaveStatus.SAVED_TO_FILE)
             viewModel.setFileStatus(FileSaveStatus.CLEAN)
             Toast.makeText(

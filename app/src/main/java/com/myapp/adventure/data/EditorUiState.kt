@@ -63,6 +63,8 @@ data class EditorUiState(
     val saveStatus: SaveStatus = SaveStatus.SAVED,
     val fileStatus: FileSaveStatus = FileSaveStatus.CLEAN,
     val hasUnsavedChanges: Boolean = false,
+    val idsFrozen: Boolean = false,
+    val idsNeedSave: Boolean = false,
     val menuExpanded: Boolean = false,
     val undoEnabled: Boolean = false,
     val redoEnabled: Boolean = false,

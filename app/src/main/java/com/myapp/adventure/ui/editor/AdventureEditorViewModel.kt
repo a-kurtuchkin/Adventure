@@ -33,6 +33,12 @@ import com.myapp.adventure.data.EditorTemplate
 import com.myapp.adventure.data.SubroutineCallDto
 import com.myapp.adventure.data.SubroutineDto
 import com.myapp.adventure.data.SubroutineStepDto
+import com.myapp.adventure.data.applySceneIdRenames
+import com.myapp.adventure.data.ensureStableChoiceIds
+import com.myapp.adventure.data.isValidChoiceId
+import com.myapp.adventure.data.safeSceneIdBase
+import com.myapp.adventure.data.uniqueChoiceId
+import com.myapp.adventure.data.uniqueSceneId
 import com.myapp.adventure.data.VarDeclDto
 import com.myapp.adventure.engine.ir.Adventure as IrAdventure
 import com.myapp.adventure.engine.ir.Chapter as IrChapter
@@ -69,6 +75,10 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     var title: String = ""
     var author: String = ""
     var description: String = ""
+    var idsFrozen: Boolean = false
+        private set
+    var idsNeedSave: Boolean = false
+        private set
 
     // ------------------------------------------------------------------
     // Compose state (Phase 3.1a)
@@ -113,6 +123,8 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             saveStatus = prev.saveStatus,
             fileStatus = prev.fileStatus,
             hasUnsavedChanges = prev.hasUnsavedChanges,
+            idsFrozen = idsFrozen,
+            idsNeedSave = idsNeedSave,
             menuExpanded = prev.menuExpanded,
             variablesExpanded = prev.variablesExpanded,
             initialStateExpanded = prev.initialStateExpanded,
@@ -128,6 +140,18 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun setFileStatus(status: FileSaveStatus) {
         _uiState.value = _uiState.value.copy(fileStatus = status)
+    }
+
+    fun setIdsFrozen(value: Boolean) {
+        if (idsFrozen == value) return
+        idsFrozen = value
+        commitState()
+    }
+
+    fun setIdsNeedSave(value: Boolean) {
+        if (idsNeedSave == value) return
+        idsNeedSave = value
+        commitState()
     }
 
     /**
@@ -409,23 +433,27 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     }
 
     fun generateSceneId(title: String, excludeIds: Set<String> = emptySet()): String {
-        val base = transliterate(title).lowercase()
-            .replace(Regex("[^a-z0-9_]"), "_")
-            .trimEnd('_')
-            .ifEmpty { "scene" }
-
-        var id = base
-        var counter = 2
-        while (id in excludeIds || scenes.any { it.id == id }) {
-            id = "${base}_$counter"
-            counter++
+        val source = if (title.isBlank()) "scene" else transliterate(title)
+        val usedIds = buildSet {
+            addAll(excludeIds)
+            scenes.forEach { scene ->
+                if (scene.id.isNotBlank()) add(scene.id)
+            }
         }
-        return id
+        return uniqueSceneId(safeSceneIdBase(source), usedIds)
     }
+
+    private fun newChoiceId(scene: EditorScene): String =
+        uniqueChoiceId(
+            scene.choices
+                .mapNotNull { choice -> choice.id.takeIf { isValidChoiceId(it) } }
+                .toSet(),
+        )
 
     // ---------- ID-заморозка и пересборка ----------
 
     fun freezeSceneId(sceneUid: String): Boolean {
+        if (idsFrozen) return false
         val scene = scenes.find { it.uid == sceneUid } ?: return false
         if (!scene.idIsAuto) return false
         if (scene.title.isBlank()) return false
@@ -440,13 +468,14 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             commitState()
             return false
         }
-        val updatedRefs = updateReferences(oldId, newId)
+        val updatedRefs = renameReferences(oldId, newId)
         Logger.log(context, "Scene ID frozen: '${scene.title}' ('$oldId' → '$newId'), refs updated: $updatedRefs")
         commitState()
         return true
     }
 
     fun rebuildSceneId(sceneUid: String): RebuildResult? {
+        if (idsFrozen) return null
         val scene = scenes.find { it.uid == sceneUid } ?: return null
         if (scene.title.isBlank()) return null
 
@@ -456,13 +485,14 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
         scene.id = newId
         scene.idIsAuto = false
 
-        val updatedRefs = if (newId != oldId) updateReferences(oldId, newId) else 0
+        val updatedRefs = if (newId != oldId) renameReferences(oldId, newId) else 0
         Logger.log(context, "Scene ID rebuilt: '$oldId' → '$newId', refs updated: $updatedRefs")
         commitState()
         return RebuildResult(oldId, newId, updatedRefs)
     }
 
     fun previewRebuiltId(sceneUid: String): String? {
+        if (idsFrozen) return null
         val scene = scenes.find { it.uid == sceneUid } ?: return null
         if (scene.title.isBlank()) return null
         val oldId = scene.id
@@ -474,29 +504,26 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun freezeAllPendingIds() {
         scenes.toList().forEach { scene ->
-            if (scene.idIsAuto) {
+            if (!idsFrozen) {
+                ensureStableChoiceIds(scene)
+            }
+            if (scene.idIsAuto && !idsFrozen) {
                 if (scene.title.isNotBlank()) {
                     freezeSceneId(scene.uid)
                 } else {
+                    val oldId = scene.id
+                    scene.id = generateSceneId("scene")
                     scene.idIsAuto = false
+                    if (oldId != scene.id) renameReferences(oldId, scene.id)
                 }
             }
         }
         commitState()
     }
 
-    private fun updateReferences(oldId: String, newId: String): Int {
+    private fun renameReferences(oldId: String, newId: String): Int {
         if (oldId.isEmpty() || oldId == newId) return 0
-        var count = 0
-        scenes.forEach { other ->
-            other.choices.forEach { c ->
-                if (c.nextSceneId == oldId) {
-                    c.nextSceneId = newId
-                    count++
-                }
-            }
-        }
-        return count
+        return applySceneIdRenames(scenes, templates, mapOf(oldId to newId))
     }
 
     // ---------- Изменения структуры ----------
@@ -546,7 +573,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun addChoice(sceneIndex: Int) {
         val scene = scenes.getOrNull(sceneIndex) ?: return
-        val choice = EditorChoice()
+        val choice = EditorChoice(id = newChoiceId(scene))
         scene.choices.add(choice)
         expandedChoices.add(choice.uid)
         Logger.log(context, "Choice added to scene '${scene.title}' (index $sceneIndex)")
@@ -973,6 +1000,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
                     val (choiceSetFlags, choiceRemoveFlags, choiceModifyStats) =
                         serializeTags(choice.tags)
                     Choice(
+                        id = choice.id.ifBlank { null },
                         text = choice.text,
                         nextScene = choice.nextSceneId,
                         condition = choice.conditionTag.ifEmpty { null },
@@ -1298,7 +1326,9 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             } else null
             val irChoices = scene.choices.mapIndexed { idx, choice ->
                 IrChoice(
-                    id = IrChoiceId("${scene.id}_choice_$idx"),
+                    id = IrChoiceId(
+                        choice.id.ifBlank { "${scene.id}_choice_$idx" },
+                    ),
                     text = choice.text,
                     nextScene = IrSceneId(choice.nextSceneId),
                     condition = conditionOf(choice.conditionTag, scene.id, idx),
@@ -1621,12 +1651,12 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     /**
      * Ф4.3.2b: `:engine/ir/Choice` (already expanded) → `EditorChoice`.
      *
-     * **Discarded fields.** `irChoice.id` and `irChoice.templateRef` are
-     * not used — the editor's `EditorChoice.uid` is the identity
-     * (`buildAdventure` regenerates JSON `choice.id` from scene order),
-     * and `templateUid` / `templateArgs` are passed explicitly by the
-     * caller so that `EditorTemplate.id` (author-editable) is the source
-     * of truth for `template_ref`.
+     * **ID and template fields.** `irChoice.id` is copied to
+     * `EditorChoice.id` (except the temporary `editor_apply`
+     * placeholder). `irChoice.templateRef` is not used; `templateUid` /
+     * `templateArgs` are passed explicitly by the caller so that
+     * `EditorTemplate.id` (author-editable) is the source of truth for
+     * `template_ref`.
      *
      * **Converted fields.** `irChoice.condition` /
      * `visibilityCondition` → strings via `ConditionWriter.write` (the
@@ -1665,6 +1695,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             }
         }
         return EditorChoice(
+            id = irChoice.id.value.takeUnless { it == "editor_apply" }.orEmpty(),
             text = irChoice.text,
             nextSceneId = irChoice.nextScene.value,
             conditionTag = conditionTag,
@@ -1709,8 +1740,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
     ): EditorChoice? {
         val template = templates.firstOrNull { it.id == templateUid } ?: return null
         val irTemplate = editorTemplateToIr(template) ?: return null
-        // Placeholder ChoiceId — discarded by irChoiceToEditorChoice;
-        // `EditorChoice.uid` is the real identity.
+        // Temporary ID only; the caller assigns the persisted choice ID.
         val placeholderId = IrChoiceId("editor_apply")
         return try {
             val irChoice = irApplyTemplate(
@@ -1911,6 +1941,8 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             initialStateTags,
             scenes,
             activeSceneUid,
+            idsFrozen,
+            idsNeedSave,
         )
     }
 
@@ -1975,7 +2007,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     fun addChoiceToScene(sceneUid: String): EditorChoice? {
         val scene = scenes.find { it.uid == sceneUid } ?: return null
-        val choice = EditorChoice()
+        val choice = EditorChoice(id = newChoiceId(scene))
         scene.choices.add(choice)
         expandedChoices.add(choice.uid)
         _uiState.value = _uiState.value.copy(
@@ -2046,6 +2078,9 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             args = args,
             currentSceneId = scene.id,
         ) ?: return false
+        if (!isValidChoiceId(newChoice.id)) {
+            newChoice.id = newChoiceId(scene)
+        }
         scene.choices.add(newChoice)
         expandedChoices.add(newChoice.uid)
         _uiState.value = _uiState.value.copy(

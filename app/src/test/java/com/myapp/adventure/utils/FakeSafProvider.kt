@@ -67,6 +67,21 @@ class FakeSafProvider : ContentProvider() {
         return docUri(id)
     }
 
+    fun createFolder(name: String): Uri {
+        val id = newId()
+        val file = File(baseDir, id).apply { mkdirs() }
+        nodes[id] = Node(id, name, DocumentsContract.Document.MIME_TYPE_DIR, ROOT_ID, file)
+        return docUri(id)
+    }
+
+    fun createFileIn(folderUri: Uri, name: String): Uri {
+        val parentId = docIdOf(folderUri)
+        val id = "$parentId/$name"
+        val file = File(baseDir, "adventure-${System.nanoTime()}").apply { createNewFile() }
+        nodes[id] = Node(id, name, "application/json", parentId, file)
+        return docUri(id)
+    }
+
     override fun query(
         uri: Uri,
         projection: Array<out String>?,

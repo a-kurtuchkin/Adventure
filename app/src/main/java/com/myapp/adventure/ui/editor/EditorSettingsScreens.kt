@@ -1,4 +1,4 @@
-﻿package com.myapp.adventure.ui.editor
+package com.myapp.adventure.ui.editor
 
 import android.os.Handler
 import android.os.Looper

@@ -455,3 +455,234 @@ Entry format is the same as in
   Split `7B.4a–e` into `4a–g`: data/session, persistence/autosave,
   screen/toolbar/languages, list/order/filters, detail editor, Translate/
   help, responsive/a11y/tests. `Ф7B.0e` → `☑`. Next: `0f` XLIFF/acceptance.
+---
+
+- **2026-11-30 · 7B.0f XLIFF/acceptance decisions**
+
+  Recorded XLIFF 2.2 as canonical: core namespace 2.0, one file per quest,
+  `unit id = StringId`, source/target snapshots, notes context, one
+  `translated` state plus stale note, source-derived stale detection,
+  core XSD + semantic validation, import preview, PGS deferred, PO Nice.
+  Acceptance matrix documented.
+
+  All `7B.0a–f` planning steps are `☑`. Next: implementation `7B.1`.
+---
+
+- **2026-11-30 · 7B implementation plan split**
+
+  Split the implementation rows for reviewability:
+  `7B.1a/1b` IDs/extraction; `7B.2a/2b` source metadata/catalogs;
+  `7B.3a/3b` card/reader; `7B.4a–g` editor; `7B.5a/5b` XLIFF
+  export/import; `7B.6a–c` tests/device/test adventure; `7B.7` docs/gate.
+
+  Added missing coverage: source-locale lifecycle, add/remove target
+  languages, card progress, orphan cleanup, target undo, XLIFF import
+  preview, large-catalog performance and expanded test matrix.
+
+  `7B.0f` → `☑`; all 7B.0 planning is complete. No code changes.
+---
+
+- **2026-11-30 · 7B.1a.1 persisted choice-ID model**
+
+  Split `7B.1a` into `1a.1` (model/wire), `1a.2` (generation/migration)
+  and `1a.3` (freeze/global refactor). Implemented `1a.1`:
+
+  - app `Choice` now reads/writes `choices[].id` (nullable for legacy);
+  - `EditorChoice` carries the persisted ID separately from its session
+    `uid`, and `deepCopy` preserves it;
+  - load, save, draft and IR mapping keep the ID, with the old
+    index-based value only as a temporary fallback for blank IDs.
+
+  `:app:compileDebugKotlin` is successful; full app unit suite is
+  **194/194** with no failures; `lintDebug` reports no new issues.
+  `ChoiceIdSerializationTest` covers wire round-trip, legacy absence and
+  editor-draft/deep-copy retention. `EditorChoiceIdSaveTest` exercises
+  the real editor path with a fake SAF provider: `saveAdventureToFile`
+  followed by `loadAdventureFromUri` keeps `choices[].id`, and the IR
+  build uses it.
+
+  `7B.1a.1` → `☑`. Next: `1a.2` ID generation and legacy migration.
+---
+
+- **2026-11-30 · 7B.1a.2 ID generation and legacy migration**
+
+  Added `EditorIdRules` with the canonical scene grammar
+  `[a-z][a-z0-9_-]{0,63}` and local choice IDs `c[a-z0-9]{4}`:
+
+  - scene slugs are prefixed when needed, capped at 64 chars, and
+    collision-suffixed without exceeding the limit;
+  - new hand-written and template choices get unique IDs; editing or
+    reordering choices leaves them unchanged;
+  - loading validates scene/choice IDs, migrates legacy or duplicate IDs,
+    and updates `next_scene`, `merge_sources` and template targets;
+  - save-time freezing now assigns missing/invalid choice IDs and handles
+    untitled auto scenes.
+
+  Added `EditorIdRulesTest` and expanded `EditorChoiceIdSaveTest` with
+  legacy load→save→load, template, reorder, collision, untitled-scene and
+  rename-before-freeze coverage. Full app unit suite is **203/203**;
+  `lintDebug` has no new issues.
+
+  `7B.1a.2` → `☑`. Next: `1a.3` freeze/global refactor.
+---
+
+- **2026-11-30 · 7B.1a.3a freeze policy/refactor core**
+
+  Split `1a.3` into `1a.3a` (core) and `1a.3b` (persistence/consent).
+  Implemented `1a.3a`:
+
+  - added `idsFrozen` and `idsNeedSave` to editor state, preserved in
+    editor drafts; loading migrated IDs sets `idsNeedSave` without
+    marking the file dirty or auto-saving;
+  - `idsFrozen` guards scene freeze/rebuild/preview; ordinary save no
+    longer turns on global freeze;
+  - one simultaneous `applySceneIdRenames` helper updates
+    `next_scene`, `merge_sources` and template targets; the derived start
+    is mapped separately during load. It is shared by freeze, rebuild and
+    load migration;
+  - saving to file clears `idsNeedSave`.
+
+  Added coverage for freeze guards, simultaneous rename collisions,
+  template targets, clean legacy load, draft migration and draft flag
+  round-trip. Full app unit suite is **207/207**; `lintDebug` has no new
+  issues.
+
+  `7B.1a.3a` → `☑`. `1a.3b` waits for `2a`; `1b` remains independent.
+---
+
+- **2026-11-30 · 7B.1b StringId and IR string extraction**
+
+  Added `com.myapp.adventure.engine.i18n.StringId` with the canonical
+  keys for adventure title/description, chapter/scene/choice/death/tag
+  units. Added `extractStrings(ir)` returning `ExtractedString(id, text)`
+  in structural order: metadata, chapters/scenes/choices, death, tags.
+
+  Extraction omits blank source text, does not mutate the IR, and excludes
+  author, IDs, conditions/effects, choice-template text, subroutine data
+  and HUD/app strings. Tests cover complete composition, stable keys after
+  text edits, exact key construction and blank suppression.
+
+  Engine suite: **390/390**; app suite: **207/207**; no new lint issues.
+
+  `7B.1b` → `☑`. Next: `2a` source metadata; `1a.3b` then unblocks.
+---
+
+- **2026-11-30 · 7B.2a.1 localization metadata model/codec**
+
+  Split `2a` into `2a.1` (model/validation/codec) and `2a.2` (SAF
+  lifecycle). Implemented `2a.1`:
+
+  - `LocalizationMetadata` with required canonical source locale and
+    optional `ids_frozen`;
+  - BCP-47 canonicalization and path-safety validation;
+  - source display label and source-change helper;
+  - JSON encode/decode with `Loaded/Missing/Invalid/UnsupportedVersion`
+    results and explicit error reasons.
+
+  Tests cover round-trip, canonicalization, path traversal rejection,
+  source changes, labels, malformed/unsupported metadata and invalid
+  `ids_frozen`. App suite: **214/214**; `lintDebug` no new issues.
+
+  `7B.2a.1` → `☑`. Next: `2a.2` SAF read/create/update lifecycle.
+---
+
+- **2026-11-30 · 7B.2a.2 SAF localization metadata lifecycle**
+
+  Added `QuestStorage` sidecar APIs for `localization.json`:
+  read, create-or-overwrite, locate and delete. Added
+  `LocalizationMetadataStore`:
+
+  - `load` returns `Missing` for an absent file, and
+    `Invalid`/`UnsupportedVersion` for bad metadata;
+  - `create` refuses to overwrite existing metadata and rejects invalid
+    source tags;
+  - `updateSource` preserves `ids_frozen`;
+  - `updateIdsFrozen` changes only editable metadata;
+  - all writes serialize the full metadata JSON in one stream.
+
+  Robolectric SAF tests cover missing metadata, create/load round-trip,
+  source/freeze updates, overwrite protection, invalid source and
+  malformed/unsupported files. App suite: **220/220**; `lintDebug` no new
+  issues.
+
+  `7B.2a.2` → `☑`. `2b` and `1a.3b` are now unblocked.
+---
+
+- **2026-11-30 · 7B.1a.3b.1 persisted freeze session**
+
+  Split `1a.3b` into `1a.3b.1` (session) and `1a.3b.2`
+  (consent/UI gates). Implemented `1a.3b.1`:
+
+  - opening a quest reads `localization.json` and applies `ids_frozen`;
+  - when frozen, scene migration and choice-ID migration are skipped, so
+    IDs are not changed behind the metadata contract;
+  - missing, malformed or unsupported metadata keeps localization
+    read-only fallback and does not block opening the quest;
+  - non-frozen legacy files continue to migrate and set `idsNeedSave`.
+
+  Added `IdFreezePersistenceTest` for frozen/no-migration, non-frozen
+  migration and malformed-metadata fallback. App suite: **223/223**;
+  `lintDebug` no new issues.
+
+  `7B.1a.3b.1` → `☑`. Next: `1a.3b.2` consent banner/save gates.
+---
+
+- **2026-11-30 · 7B.1a.3b.2a/b freeze gate and editor banner**
+
+  No translation screen exists yet, so `1a.3b.2` was split instead of
+  creating a premature screen:
+
+  - `2a`: `localizationIdGate` reports Save/Source/Invalid/Unsupported/
+    NeedsFreeze/Ready; `freezeLocalizationIds` requires explicit consent,
+    saves the quest first, then writes `ids_frozen` and updates editor
+    state;
+  - `2b`: the main editor shows an `idsNeedSave` banner with a Save-file
+    action; EN/RU strings added;
+  - `2c`: freeze-consent dialog/entry moves into the future translation
+    editor (`4c`).
+
+  Tests cover consent refusal, save-before-freeze, source-pending
+  behavior, metadata write and gate transitions. App suite: **224/224**;
+  `lintDebug` no new issues.
+
+  `7B.1a.3b.2a`/`2b` → `☑`. Next: `2b`; `1a.3b.2c` waits for `4c`.
+---
+
+- **2026-11-30 · 7B.2b sidecar catalogs**
+
+  Split `2b` and implemented all three layers:
+
+  - `2b.1`: `LocalizationCatalog`/`CatalogEntry`, SHA-256 source hash with
+    CRLF→LF and outer trim, sorted JSON keys, `StringId` key validation,
+    duplicate-key detection and catalog-level diagnostics;
+  - `2b.2`: `resolveCatalog` for MISSING/CURRENT/STALE/UNVERIFIED/EMPTY/
+    ORPHAN/INVALID, per-key source fallback and current-only progress;
+  - `2b.3`: SAF `locales/<tag>.json` discovery/read/write/delete and
+    source/target/locale validation; missing catalog falls back cleanly.
+
+  Added codec/hash, resolution/fallback and SAF round-trip tests. App
+  suite: **236/236**; engine suite **391/391**; `lintDebug` no new issues.
+
+  `7B.2b.1–2b.3` → `☑`. Next: `3a` card language selector; `4c` later
+  delivers `1a.3b.2c` consent UI.
+---
+
+- **2026-11-30 · 7B.3a.1 content-language preference/resolver**
+
+  Split `3a` into preference/resolver (`3a.1`), options/progress
+  (`3a.2`) and card UI (`3a.3`). Implemented `3a.1`:
+
+  - `SameAsApp` / `Original` / specific locale selection per quest;
+  - SharedPreferences storage keyed by quest folder id, so selection
+    survives process death;
+  - default resolves app locale only when its catalog exists, otherwise
+    source;
+  - deleted, invalid or source-equal catalog selections fall back and
+    request clearing the stale override;
+  - source-tag display labels via BCP-47 display names.
+
+  Unit/Robolectric tests cover defaults, original/catalog choices,
+  deleted-catalog fallback, canonical storage, clearing and labels. App
+  suite: **242/242**; `lintDebug` no new issues.
+
+  `7B.3a.1` → `☑`. Next: `3a.2` language options/progress.

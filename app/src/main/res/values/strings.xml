@@ -380,6 +380,7 @@
     <string name="editor_file_save_action">Save file</string>
     <string name="editor_file_saved">File saved</string>
     <string name="editor_help_button">Help</string>
+    <string name="editor_ids_need_save_message">Localization IDs were generated. Save the quest file to keep them stable.</string>
     <string name="editor_incoming_scenes_empty">No incoming scenes.</string>
     <string name="editor_incoming_scenes_fmt">Incoming scenes (%1$d)</string>
     <string name="editor_incoming_scenes_none">Incoming scenes: none</string>
@@ -709,7 +710,6 @@
     <string name="editor_rebuild_symbol" translatable="false">↻</string>
     <string name="editor_scene_id_label_fmt" translatable="false">ID: %1$s</string>
     <string name="editor_template_args_label_fmt" translatable="false">%1$s (%2$s)</string>
-    <string name="icon_plus" translatable="false">➕</string>
     <string name="reader_hud_health_fmt" translatable="false">❤️ %1$d</string>
     <string name="reader_hud_inventory_fmt" translatable="false">🎒 %1$d</string>
     <string name="reader_hud_journal_fmt" translatable="false">📖 %1$d</string>

@@ -380,6 +380,7 @@
     <string name="editor_file_save_action">Сохранить файл</string>
     <string name="editor_file_saved">Файл сохранён</string>
     <string name="editor_help_button">Справка</string>
+    <string name="editor_ids_need_save_message">ID локализации были созданы. Сохраните файл квеста, чтобы закрепить их.</string>
     <string name="editor_incoming_scenes_empty">Нет входящих сцен.</string>
     <string name="editor_incoming_scenes_fmt">Входящие сцены (%1$d)</string>
     <string name="editor_incoming_scenes_none">Входящие сцены: нет</string>

@@ -1,4 +1,4 @@
-﻿package com.myapp.adventure.utils
+package com.myapp.adventure.utils
 
 import android.content.Context
 import android.net.Uri

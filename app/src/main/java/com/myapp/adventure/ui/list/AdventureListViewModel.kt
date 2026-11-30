@@ -1,4 +1,4 @@
-﻿package com.myapp.adventure.ui.list
+package com.myapp.adventure.ui.list
 
 import android.app.Application
 import android.net.Uri

@@ -34,6 +34,8 @@ object EditorDraftManager {
         initialStateTags: List<EditorTag>,
         scenes: List<EditorScene>,
         activeSceneUid: String?,
+        idsFrozen: Boolean,
+        idsNeedSave: Boolean,
     ) {
         try {
             val draft = EditorDraft(
@@ -46,6 +48,8 @@ object EditorDraftManager {
                 initialStateTags = initialStateTags.map { it.copy() },
                 scenes = scenes.map { it.deepCopy() },
                 activeSceneUid = activeSceneUid,
+                idsFrozen = idsFrozen,
+                idsNeedSave = idsNeedSave,
             )
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit().putString(KEY_DRAFT, gson.toJson(draft)).apply()

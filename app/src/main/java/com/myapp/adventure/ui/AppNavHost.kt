@@ -10,7 +10,10 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,11 +22,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -119,15 +125,18 @@ fun AppNavHost(
 ) {
     val context = LocalContext.current
     val accessibility by AccessibilitySettingsManager.settings.collectAsStateWithLifecycle()
+    // Fade-through: the outgoing screen fades out first, then the incoming
+    // screen fades in over the theme background. This avoids the old parallel
+    // 700 ms cross-fade that left two screens' text overlapping.
     val navEnterTransition = if (accessibility.reduceMotion) {
         EnterTransition.None
     } else {
-        fadeIn(animationSpec = tween(700))
+        fadeIn(animationSpec = tween(durationMillis = 160, delayMillis = 120))
     }
     val navExitTransition = if (accessibility.reduceMotion) {
         ExitTransition.None
     } else {
-        fadeOut(animationSpec = tween(700))
+        fadeOut(animationSpec = tween(durationMillis = 120))
     }
     val editorViewModel = activityEditorViewModel()
     var lastAdventureUri by remember {
@@ -200,7 +209,7 @@ fun AppNavHost(
         popEnterTransition = { navEnterTransition },
         popExitTransition = { navExitTransition },
     ) {
-        composable<AppRoutes.Setup> {
+        screen<AppRoutes.Setup> {
             SetupScreen(
                 onNavigateToList = {
                     navController.navigate(AppRoutes.Menu) {
@@ -210,7 +219,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.Menu> {
+        screen<AppRoutes.Menu> {
             MenuScreen(
                 onNavigate = { destination ->
                     when (destination) {
@@ -227,7 +236,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.Library> {
+        screen<AppRoutes.Library> {
             AdventureListScreen(
                 onNavigateGlobal = ::navigateGlobal,
                 canOpenReader = lastAdventureUri != null,
@@ -239,7 +248,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.Projects> {
+        screen<AppRoutes.Projects> {
             ProjectManagerScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = ::openProject,
@@ -254,7 +263,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.ThemeEditor> {
+        screen<AppRoutes.ThemeEditor> {
             val previewViewModel = activityReaderPreviewViewModel()
             ThemeEditorScreen(
                 onBack = { navController.popBackStack() },
@@ -280,7 +289,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.AdventureDetails> { entry ->
+        screen<AppRoutes.AdventureDetails> { entry ->
             val route: AppRoutes.AdventureDetails = entry.toRoute()
             val uri = route.fileUri.toUri()
             AdventureDetailsScreen(
@@ -304,14 +313,14 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.Statistics> {
+        screen<AppRoutes.Statistics> {
             StatisticsScreen(
                 onNavigateGlobal = ::navigateGlobal,
                 canOpenReader = lastAdventureUri != null,
             )
         }
 
-        composable<AppRoutes.Logs> {
+        screen<AppRoutes.Logs> {
             LogViewerScreen(
                 onBack = { navigateBackOrMenu(navController) },
                 onNavigateGlobal = ::navigateGlobal,
@@ -319,7 +328,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.Settings> {
+        screen<AppRoutes.Settings> {
             SettingsScreen(
                 onBack = { navigateBackOrMenu(navController) },
                 onNavigateGlobal = ::navigateGlobal,
@@ -328,7 +337,7 @@ fun AppNavHost(
             )
         }
 
-        composable<AppRoutes.Editor> {
+        screen<AppRoutes.Editor> {
             FontScopeProvider(FontScope.EDITOR) {
                 val editorViewModel = activityEditorViewModel()
                 val previewViewModel = activityReaderPreviewViewModel()
@@ -359,7 +368,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.EditMeta> {
+        screen<AppRoutes.EditMeta> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     EditMetaRoute(
@@ -370,7 +379,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.Templates> {
+        screen<AppRoutes.Templates> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     TemplateListScreen(
@@ -381,7 +390,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.Variables> {
+        screen<AppRoutes.Variables> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     VariablesRoute(
@@ -392,7 +401,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.InitialState> {
+        screen<AppRoutes.InitialState> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     InitialStateRoute(
@@ -403,7 +412,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.Subroutines> {
+        screen<AppRoutes.Subroutines> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     SubroutinesRoute(
@@ -414,7 +423,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.Help> {
+        screen<AppRoutes.Help> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     HelpRoute(onBack = { navController.popBackStack() })
@@ -422,7 +431,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.Validation> {
+        screen<AppRoutes.Validation> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     ValidationIssuesRoute(
@@ -433,7 +442,7 @@ fun AppNavHost(
             }
         }
 
-        composable<AppRoutes.StoryStats> {
+        screen<AppRoutes.StoryStats> {
             EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
                 FontScopeProvider(FontScope.EDITOR) {
                     StoryStatsRoute(
@@ -444,6 +453,7 @@ fun AppNavHost(
             }
         }
 
+        // Reader paints its own background via ReaderThemeHost.
         composable<AppRoutes.Reader> { entry ->
             val route: AppRoutes.Reader = entry.toRoute()
             val previewViewModel = activityReaderPreviewViewModel()
@@ -498,6 +508,24 @@ fun AppNavHost(
                 }
             },
         )
+    }
+}
+
+/**
+ * Adds a typed destination whose content is drawn on an opaque theme
+ * background. This prevents the previous screen from showing through during
+ * fade-through transitions and Predictive Back.
+ */
+private inline fun <reified T : Any> NavGraphBuilder.screen(
+    noinline content: @Composable (NavBackStackEntry) -> Unit,
+) {
+    composable<T> { entry ->
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            content(entry)
+        }
     }
 }
 

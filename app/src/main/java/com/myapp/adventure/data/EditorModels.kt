@@ -69,6 +69,8 @@ data class EditorScene(
 
 data class EditorChoice(
     val uid: String = UUID.randomUUID().toString(),
+    /** Ф7B: persisted choice identity, not the editor-only [uid]. */
+    var id: String = "",
     var text: String = "",
     var nextSceneId: String = "",
     var conditionTag: String = "",

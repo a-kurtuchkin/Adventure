@@ -1,6 +1,6 @@
 # Quest localization
 
-Status: **draft** (Р В Р’В Р вЂ™Р’В¤7B.0a, 2026-11-29).
+Status: **draft** (Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В¤7B.0a, 2026-11-29).
 
 This document covers adventure-content localization: how translation
 files are stored, how `StringId` values are built, how the reader and
@@ -26,7 +26,7 @@ Out of scope:
 - dynamic language packs;
 - plural/gender/select content (L5).
 
-## 7B.0a decisions Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ storage and source locale
+## 7B.0a decisions Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ storage and source locale
 
 ### Folder layout
 
@@ -64,9 +64,9 @@ Adventures/<quest>/
 - Path-unsafe characters are rejected in locale tags.
 - Available locales are discovered by scanning `locales/`; no duplicated
   locale list is stored in metadata.
-- Unknown `localization.json` version Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ localization features are
+- Unknown `localization.json` version Р В Р’В Р В РІР‚В Р В Р вЂ Р В РІР‚С™Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р Р†РІР‚С›РЎС› localization features are
   disabled for that quest and the source text remains readable.
-- Missing `localization.json` means Р В Р вЂ Р В РІР‚С™Р РЋРЎв„ўsource locale unknownР В Р вЂ Р В РІР‚С™Р РЋРЎС™: reading
+- Missing `localization.json` means Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р Р‹Р РЋРІвЂћСћsource locale unknownР В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р Р‹Р РЋРЎв„ў: reading
   works; the translation editor asks the author to choose a source before
   creating catalogs.
 
@@ -82,7 +82,7 @@ Adventures/<quest>/
 - No in-app legacy migration is required: the only existing adventure is
   the bundled test adventure.
 - The test adventure gets `source_locale: "ru"` and an English catalog
-  during Р В Р’В Р вЂ™Р’В¤7B.6.
+  during Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В¤7B.6.
 - New projects choose source explicitly when localization is first
   opened; the app language may be suggested, but the choice is confirmed
   and stored before catalogs are written.
@@ -104,13 +104,13 @@ No duplicate `quest.<locale>.json` files are exported.
 
 ### Non-goals for 0a
 
-- `StringId` grammar Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ 0b.
-- `source_hash`, fallback, stale/orphan rules Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ 0b/0c.
-- Editor screen layout Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ 0e.
-- XLIFF details Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ 0f/7B.5.
-- Test-adventure content rewrite Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ 7B.6.
+- `StringId` grammar Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ 0b.
+- `source_hash`, fallback, stale/orphan rules Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ 0b/0c.
+- Editor screen layout Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ 0e.
+- XLIFF details Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ 0f/7B.5.
+- Test-adventure content rewrite Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р вЂ Р В РІР‚С™Р РЋРЎС™ 7B.6.
 
-## 7B.0b decisions Р Р†Р вЂљРІР‚Сњ StringId and catalog schema
+## 7B.0b decisions Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ StringId and catalog schema
 
 ### Scene and choice IDs
 
@@ -144,6 +144,10 @@ scene.forest.choice.c7f3k.text
 - not used in graph references or conditions;
 - reordering choices does not change IDs;
 - deleting a choice never reuses its ID.
+- Legacy scene IDs that violate the slug grammar are regenerated on load,
+  and scene references are updated before the editor uses them.
+- Legacy choices without an ID (or with invalid/duplicate IDs) receive one
+  on load; the generated IDs are persisted on the next save.
 
 ### Freeze policy
 
@@ -157,6 +161,12 @@ scene.forest.choice.c7f3k.text
 }
 ```
 
+- Loading a quest whose IDs were generated or migrated sets an
+  `idsNeedSave` flag without marking the file dirty or auto-saving it.
+- Saving the quest normally assigns/persists missing IDs but does **not**
+  set `ids_frozen`.
+- Freeze, creating/editing a catalog, and XLIFF export require the quest
+  file to contain the current IDs; if `idsNeedSave` is set, save first.
 - Starting the first translation requires explicit confirmation that IDs
   will be frozen.
 - After confirmation, `ids_frozen` becomes `true`.
@@ -207,7 +217,7 @@ Not translated:
 - each entry has `text` and `source_hash`;
 - keys are sorted when writing;
 - `source_hash` is SHA-256 over the normalized source text;
-- normalization is CRLF Р Р†РІР‚В РІР‚в„ў LF and outer trim; internal whitespace is
+- normalization is CRLF Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ LF and outer trim; internal whitespace is
   preserved;
 - source hash uses the `sha256:` prefix;
 - empty source text has no translation entry;
@@ -223,7 +233,7 @@ Not translated:
 - No automatic ID remap from title changes.
 
 
-## 7B.0c decisions РІР‚вЂќ fallback, stale and validation
+## 7B.0c decisions Р Р†Р вЂљРІР‚Сњ fallback, stale and validation
 
 ### Translation statuses
 
@@ -241,10 +251,10 @@ Not translated:
 
 Fallback is per key, not per locale:
 
-1. `CURRENT`, `STALE`, `UNVERIFIED` РІвЂ вЂ™ show translation.
-2. `MISSING`, `EMPTY`, `INVALID` РІвЂ вЂ™ show source text.
-3. Empty source РІвЂ вЂ™ use the UI fallback (for example, default death text).
-4. `ORPHAN` РІвЂ вЂ™ never shown.
+1. `CURRENT`, `STALE`, `UNVERIFIED` Р Р†РІР‚В РІР‚в„ў show translation.
+2. `MISSING`, `EMPTY`, `INVALID` Р Р†РІР‚В РІР‚в„ў show source text.
+3. Empty source Р Р†РІР‚В РІР‚в„ў use the UI fallback (for example, default death text).
+4. `ORPHAN` Р Р†РІР‚В РІР‚в„ў never shown.
 
 A structurally invalid catalog or unknown catalog version is ignored as a
 whole; source remains readable. A single broken entry may be treated as
@@ -311,10 +321,10 @@ orphan: N
 ```
 
 Only `CURRENT` counts toward the completion percentage. The quest card
-may show РІР‚СљEN РІР‚вЂќ 84% (12 stale)РІР‚Сњ and keep incomplete languages selectable.
+may show Р Р†Р вЂљРЎС™EN Р Р†Р вЂљРІР‚Сњ 84% (12 stale)Р Р†Р вЂљРЎСљ and keep incomplete languages selectable.
 
 
-## 7B.0d decisions вЂ” quest-card language selection
+## 7B.0d decisions РІР‚вЂќ quest-card language selection
 
 ### Default policy
 
@@ -335,14 +345,14 @@ document ID, in app preferences. It is not written to `quest.json`,
 
 - Language selector lives in `AdventureDetailsScreen` before the read
   action.
-- Use the same dropdown pattern as Settings в†’ Language.
+- Use the same dropdown pattern as Settings РІвЂ вЂ™ Language.
 - Options:
-  - вЂњSame as app (English)вЂќ;
-  - вЂњOriginal (Russian)вЂќ;
-  - available catalogs with progress, e.g. вЂњEnglish вЂ” 84%вЂќ.
-- Do not offer a separate вЂњSystemвЂќ option; content follows the resolved
+  - РІР‚СљSame as app (English)РІР‚Сњ;
+  - РІР‚СљOriginal (Russian)РІР‚Сњ;
+  - available catalogs with progress, e.g. РІР‚СљEnglish РІР‚вЂќ 84%РІР‚Сњ.
+- Do not offer a separate РІР‚СљSystemРІР‚Сњ option; content follows the resolved
   app locale.
-- If source locale is unknown, show вЂњOriginalвЂќ without a language name.
+- If source locale is unknown, show РІР‚СљOriginalРІР‚Сњ without a language name.
 - If only source is available, hide the selector.
 - Incomplete translations remain selectable; missing/empty entries fall
   back to source.
@@ -358,26 +368,26 @@ death text and falls back per key. Content language never changes the app
 UI language. Live switching while the reader is already open is not
 required; returning to the card is the place to change it.
 
-## 7B.0e decisions — translation editor UX
+## 7B.0e decisions вЂ” translation editor UX
 
 ### Screen and toolbar
 
 - Separate translation-editor screen with its own toolbar.
 - Entry from the quest editor, with project context.
-- Target-language selector and “Add language” action.
+- Target-language selector and вЂњAdd languageвЂќ action.
 - Content languages are independent of the app UI: any valid BCP-47
   target is allowed; empty `locales/<tag>.json` is created on demand.
 - Source locale is required; import of an unannotated quest asks for it
   before translation.
 - First catalog creation requires explicit `ids_frozen` consent.
 - Back guard for dirty state.
-- Toolbar overflow holds “Two-pane layout” (wide screens only, default
+- Toolbar overflow holds вЂњTwo-pane layoutвЂќ (wide screens only, default
   off) and the Translate help entry.
 
 ### Layout
 
-- Master-detail: grouped list → selected unit.
-- Phone: list → detail.
+- Master-detail: grouped list в†’ selected unit.
+- Phone: list в†’ detail.
 - Tablet/wide: list/detail by default; optional two-pane source/target,
   default off.
 - Detail: source read-only above, target field below.
@@ -394,9 +404,9 @@ Structural order, independent of the graph:
 5. death text;
 6. tag display names.
 
-- Grouping: chapter → scene → unit.
+- Grouping: chapter в†’ scene в†’ unit.
 - Previous/Next follows the current filtered list.
-- “Next untranslated” skips current/stale/unverified.
+- вЂњNext untranslatedвЂќ skips current/stale/unverified.
 - Search matches source and target.
 - Filters: All, Untranslated, Stale, Unverified, Orphan, Invalid.
 - Source-identical is an informational marker, not a filter.
@@ -419,7 +429,7 @@ Structural order, independent of the graph:
 ### Persistence and robustness
 
 - Atomic catalog write via `QuestStorage`.
-- Autosave debounce 600–800 ms; save on blur/back.
+- Autosave debounce 600вЂ“800 ms; save on blur/back.
 - Dirty/saving/saved/error indicator.
 - External file conflict offers Reload/Overwrite; never overwrite
   silently.
@@ -432,8 +442,53 @@ Structural order, independent of the graph:
 - Responsive phone/tablet verification.
 
 
-## Open sections
+## 7B.0f decisions — XLIFF 2.2 and acceptance
 
-The remaining 7B decisions will be added as they are approved:
-`StringId`/catalog schema (0b), fallback/stale (0c), card language
-selection (0d), editor UX (0e), XLIFF 2.2/acceptance (0f).
+### Exchange format
+
+- Canonical exchange format is XLIFF 2.2.
+- Core namespace remains `urn:oasis:names:tc:xliff:document:2.0`; root
+  uses `version="2.2"` and `srcLang`/`trgLang`.
+- One `<file>` per quest; `original="quest.json"`.
+- One XLIFF document per quest + target locale.
+- `unit id` is the `StringId`; human context is in `unit name` and
+  `<notes>`.
+- `source` is the exported source snapshot; `target` is the translation.
+- Missing/empty target uses `state="initial"`.
+- Current/stale target uses `state="translated"`; stale is described in a
+  note.
+- `reviewed`/`final` are reserved for future review workflow.
+- PGS is not emitted in 7B; PGS input is rejected until L5.
+- PO is not canonical; it remains Nice.
+
+### Import and validation
+
+- Validate XML and the XLIFF 2.2 core namespace.
+- Use core XSD validation plus semantic checks; Schematron/NVDL is future.
+- Reject malformed XML, wrong namespace/version, wrong `srcLang`/
+  `trgLang`, duplicate unit IDs and unsupported PGS.
+- Unknown `StringId` becomes an orphan warning, not silent deletion.
+- Empty target becomes `EMPTY`.
+- Source mismatch between exported source and current quest source marks
+  the entry `STALE`.
+- Import shows a preview/count of additions, changes, stale, empty and
+  orphan units before overwriting the catalog.
+- Import never silently overwrites an existing catalog.
+
+### Acceptance matrix
+
+- XLIFF with current, stale, missing, empty, invalid, orphan units.
+- Unicode, RTL, emoji, multiline and XML-special characters.
+- Correct and incorrect `srcLang`/`trgLang`.
+- Duplicate and unknown unit IDs.
+- Malformed XML/namespace/version.
+- PGS input rejection.
+- Export → import round-trip.
+- Empty quest and no-catalog fallback.
+- Large catalog performance.
+
+
+## Planning status
+
+All seven 7B.0 planning decisions (0a–0f) are recorded. Implementation
+starts at 7B.1.

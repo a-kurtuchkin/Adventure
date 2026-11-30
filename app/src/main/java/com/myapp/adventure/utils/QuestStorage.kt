@@ -25,6 +25,8 @@ object QuestStorage {
     const val ADVENTURES_DIR = "Adventures"
     const val NEW_ADVENTURES_DIR = "NewAdventures"
     const val QUEST_FILE = "quest.json"
+    const val LOCALIZATION_FILE = "localization.json"
+    const val LOCALES_DIR = "locales"
     const val THEME_FILE = "theme.json"
     const val ASSETS_DIR = "assets"
 
@@ -187,12 +189,128 @@ object QuestStorage {
     fun readQuestJson(context: Context, questFileUri: Uri): String? =
         runCatching {
             context.contentResolver.openInputStream(questFileUri)
-                ?.bufferedReader()
+                ?.bufferedReader(Charsets.UTF_8)
                 ?.use { it.readText() }
         }.getOrNull()
 
     fun writeQuestJson(context: Context, questFileUri: Uri, json: String): Boolean =
         writeJson(context, questFileUri, json)
+
+    fun localizationFileForQuest(context: Context, questFileUri: Uri): Uri? {
+        val tree = treeUri(context) ?: return null
+        val parentId = parentDocumentId(questFileUri) ?: return null
+        return findChild(context, tree, parentId, LOCALIZATION_FILE)?.uri
+    }
+
+    fun readLocalizationJson(context: Context, questFileUri: Uri): String? {
+        val uri = localizationFileForQuest(context, questFileUri) ?: return null
+        return runCatching {
+            context.contentResolver.openInputStream(uri)
+                ?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }
+        }.getOrNull()
+    }
+
+    fun writeLocalizationJson(
+        context: Context,
+        questFileUri: Uri,
+        json: String,
+    ): Boolean {
+        val tree = treeUri(context) ?: return false
+        val parentId = parentDocumentId(questFileUri) ?: return false
+        val existing = findChild(context, tree, parentId, LOCALIZATION_FILE)
+        if (existing != null) return writeJson(context, existing.uri, json)
+        return createFile(context, tree, parentId, LOCALIZATION_FILE, json) != null
+    }
+
+    fun deleteLocalizationFile(context: Context, questFileUri: Uri): Boolean {
+        val uri = localizationFileForQuest(context, questFileUri) ?: return false
+        return runCatching {
+            DocumentsContract.deleteDocument(context.contentResolver, uri)
+        }.getOrDefault(false)
+    }
+
+    fun localesDirForQuest(context: Context, questFileUri: Uri): Uri? {
+        val tree = treeUri(context) ?: return null
+        val parentId = parentDocumentId(questFileUri) ?: return null
+        val existing = findChild(context, tree, parentId, LOCALES_DIR)
+        if (existing != null) {
+            return existing.uri.takeIf {
+                existing.mimeType == DocumentsContract.Document.MIME_TYPE_DIR
+            }
+        }
+        return createDirectory(context, tree, parentId, LOCALES_DIR)
+    }
+
+    fun catalogFileForQuest(
+        context: Context,
+        questFileUri: Uri,
+        localeTag: String,
+    ): Uri? {
+        val tree = treeUri(context) ?: return null
+        val parentId = parentDocumentId(questFileUri) ?: return null
+        val locales = findChild(context, tree, parentId, LOCALES_DIR) ?: return null
+        if (locales.mimeType != DocumentsContract.Document.MIME_TYPE_DIR) return null
+        val localesId = DocumentsContract.getDocumentId(locales.uri)
+        return findChild(context, tree, localesId, "$localeTag.json")?.uri
+    }
+
+    fun readCatalogJson(
+        context: Context,
+        questFileUri: Uri,
+        localeTag: String,
+    ): String? {
+        val uri = catalogFileForQuest(context, questFileUri, localeTag) ?: return null
+        return runCatching {
+            context.contentResolver.openInputStream(uri)
+                ?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }
+        }.getOrNull()
+    }
+
+    fun writeCatalogJson(
+        context: Context,
+        questFileUri: Uri,
+        localeTag: String,
+        json: String,
+    ): Boolean {
+        val locales = localesDirForQuest(context, questFileUri) ?: return false
+        val tree = treeUri(context) ?: return false
+        val localesId = DocumentsContract.getDocumentId(locales)
+        val existing = findChild(context, tree, localesId, "$localeTag.json")
+        if (existing != null) return writeJson(context, existing.uri, json)
+        return createFile(context, tree, localesId, "$localeTag.json", json) != null
+    }
+
+    fun deleteCatalog(
+        context: Context,
+        questFileUri: Uri,
+        localeTag: String,
+    ): Boolean {
+        val uri = catalogFileForQuest(context, questFileUri, localeTag) ?: return false
+        return runCatching {
+            DocumentsContract.deleteDocument(context.contentResolver, uri)
+        }.getOrDefault(false)
+    }
+
+    fun listCatalogLocales(context: Context, questFileUri: Uri): List<String> {
+        val tree = treeUri(context) ?: return emptyList()
+        val parentId = parentDocumentId(questFileUri) ?: return emptyList()
+        val locales = findChild(context, tree, parentId, LOCALES_DIR) ?: return emptyList()
+        if (locales.mimeType != DocumentsContract.Document.MIME_TYPE_DIR) return emptyList()
+        val localesId = DocumentsContract.getDocumentId(locales.uri)
+        return children(
+            context,
+            tree,
+            DocumentsContract.buildDocumentUriUsingTree(tree, localesId),
+        )
+            .filter { it.mimeType != DocumentsContract.Document.MIME_TYPE_DIR }
+            .map { it.name }
+            .filter { it.endsWith(".json", ignoreCase = true) }
+            .map { it.dropLast(5) }
+            .distinct()
+            .sorted()
+    }
 
     private fun writeJson(context: Context, uri: Uri, json: String): Boolean =
         runCatching {

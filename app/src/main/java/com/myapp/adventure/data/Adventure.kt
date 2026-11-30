@@ -231,6 +231,13 @@ data class Choice(
      * `:engine/ir/Subroutine`.
      */
     val call: SubroutineCallDto? = null,
+    /**
+     * Ф7B: persisted stable choice identity. Empty/omitted for legacy
+     * choices; the editor builds a fallback only while the choice has no
+     * stable id yet.
+     */
+    @SerializedName("id")
+    val id: String? = null,
 )
 
 /**

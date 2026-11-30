@@ -1,4 +1,4 @@
-﻿package com.myapp.adventure.ui.editor
+package com.myapp.adventure.ui.editor
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

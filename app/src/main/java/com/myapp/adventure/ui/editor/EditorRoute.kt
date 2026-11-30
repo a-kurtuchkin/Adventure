@@ -203,6 +203,15 @@ fun EditorRoute(
             onHelp = { onNavigate(EditorDestination.Help) },
         )
 
+        if (state.idsNeedSave) {
+            EditorIdSaveBanner(
+                onSave = {
+                    debounceHandler.removeCallbacks(saveRunnable)
+                    saveAdventureToFile(context, viewModel)
+                },
+            )
+        }
+
         EditorScenesList(
             viewModel = viewModel,
             onDirty = onDirty,

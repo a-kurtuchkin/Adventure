@@ -45,6 +45,8 @@ fun EditMetaRoute(
                 viewModel.initialStateTags,
                 viewModel.scenes,
                 viewModel.activeSceneUid,
+                viewModel.idsFrozen,
+                viewModel.idsNeedSave,
             )
             viewModel.setHasUnsavedChanges(false)
             viewModel.setSaveStatus(SaveStatus.SAVED)

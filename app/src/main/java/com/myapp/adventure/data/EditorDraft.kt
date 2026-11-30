@@ -11,5 +11,7 @@ data class EditorDraft(
     val scenes: List<EditorScene> = emptyList(),
     /** Ф4.13: the one-scene editor restores the last worked-on scene. */
     val activeSceneUid: String? = null,
+    val idsFrozen: Boolean = false,
+    val idsNeedSave: Boolean = false,
     val savedAt: Long = System.currentTimeMillis(),
 )

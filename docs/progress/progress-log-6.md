@@ -1,4 +1,4 @@
-﻿# Progress log — Ф6 onward
+# Progress log — Ф6 onward
 
 Chronological, append-only. Each entry: date + task ID + short result +
 verification. This is the **single source of truth** for "what is done".
