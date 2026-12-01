@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +65,9 @@ import com.myapp.adventure.R
 import com.myapp.adventure.data.theme.AppThemeConfig
 import com.myapp.adventure.data.theme.ReaderThemeMode
 import com.myapp.adventure.data.theme.toContrastSummary
+import com.myapp.adventure.localization.ContentLanguageOptionsLoader
+import com.myapp.adventure.localization.ContentLanguageSelection
+import com.myapp.adventure.localization.LocalizationLocale
 import com.myapp.adventure.ui.theme.FontScopeProvider
 import com.myapp.adventure.ui.theme.ThemeContrastBadge
 import com.myapp.adventure.ui.theme.ThemeContrastDialog
@@ -213,6 +217,20 @@ fun SettingsScreen(
         // ----- Language -----
         SectionHeader(stringResource(R.string.settings_language_title))
         LanguagePicker(modifier = Modifier.fillMaxWidth())
+
+        SectionHeader(stringResource(R.string.settings_content_language_title))
+        Text(
+            text = stringResource(R.string.settings_content_language_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ContentLanguagePicker(
+            selection = state.contentLanguageSelection,
+            appLocale = ContentLanguageOptionsLoader.currentAppLocale(context),
+            catalogLocales = state.availableContentLocales,
+            onSelect = viewModel::setContentLanguage,
+            modifier = Modifier.fillMaxWidth(),
+        )
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
         // ----- Theme -----
@@ -589,6 +607,98 @@ private fun LanguagePicker(modifier: Modifier = Modifier) {
                     onClick = {
                         expanded = false
                         LocaleController.setLanguage(language.tag)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContentLanguagePicker(
+    selection: ContentLanguageSelection,
+    appLocale: String,
+    catalogLocales: List<String>,
+    onSelect: (ContentLanguageSelection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val displayLocale = LocalLocale.current.platformLocale
+    val appLabel = SupportedLanguage.find(appLocale)?.let { stringResource(it.labelRes) }
+        ?: appLocale
+    val selectedLocaleTag = (selection as? ContentLanguageSelection.Locale)?.tag
+    val locales = (SupportedLanguage.tags + catalogLocales + listOfNotNull(selectedLocaleTag))
+        .mapNotNull(LocalizationLocale::canonicalize)
+        .distinct()
+        .sortedBy { LocalizationLocale.displayName(it, displayLocale)?.lowercase() ?: it }
+    val selectedLabel = when (selection) {
+        ContentLanguageSelection.Default,
+        ContentLanguageSelection.SameAsApp ->
+            stringResource(R.string.settings_content_language_same_as_app_fmt, appLabel)
+        ContentLanguageSelection.Original ->
+            stringResource(R.string.settings_content_language_original)
+        is ContentLanguageSelection.Locale ->
+            LocalizationLocale.displayName(selection.tag, displayLocale) ?: selection.tag
+    }
+
+    Box(modifier = modifier) {
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = selectedLabel,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Start,
+            )
+            Text(stringResource(R.string.settings_dropdown_symbol))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.settings_content_language_same_as_app_fmt,
+                            appLabel,
+                        )
+                    )
+                },
+                leadingIcon = {
+                    RadioButton(
+                        selected = selection == ContentLanguageSelection.SameAsApp,
+                        onClick = null,
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onSelect(ContentLanguageSelection.SameAsApp)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_content_language_original)) },
+                leadingIcon = {
+                    RadioButton(
+                        selected = selection == ContentLanguageSelection.Original,
+                        onClick = null,
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onSelect(ContentLanguageSelection.Original)
+                },
+            )
+            locales.forEach { tag ->
+                val option = ContentLanguageSelection.Locale(tag)
+                DropdownMenuItem(
+                    text = {
+                        Text(LocalizationLocale.displayName(tag, displayLocale) ?: tag)
+                    },
+                    leadingIcon = {
+                        RadioButton(selected = selection == option, onClick = null)
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(option)
                     },
                 )
             }

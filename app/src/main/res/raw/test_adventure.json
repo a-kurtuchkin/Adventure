@@ -6,7 +6,9 @@
   "author": "Безумный монах",
   "description": "Приключение создано исключительно для тестирования функций приложения Adventure. Не является связной историей. Сцены, метки и переходы предназначены для проверки редактора, читалки, отладочной панели и шаговых шлюзов.",
   "initial_state": {
-    "flags": ["initial_flag"],
+    "flags": [
+      "initial_flag"
+    ],
     "stats": {
       "health": 100,
       "stamina": 50,
@@ -16,50 +18,109 @@
     }
   },
   "variables": {
-    "health": { "type": "int_min", "min": 0 },
-    "stamina": { "type": "int_min", "min": 0 },
-    "mana": { "type": "int_min", "min": 0 },
-    "sword": { "type": "item_count" },
-    "potion": { "type": "item_count" },
-    "initial_flag": { "type": "bool" },
-    "visited_forest": { "type": "bool" },
-    "knows_secret": { "type": "bool" },
-    "hidden_secret": { "type": "bool" },
-    "quest_started": { "type": "bool" },
-    "quest_completed": { "type": "bool" }
+    "health": {
+      "type": "int_min",
+      "min": 0
+    },
+    "stamina": {
+      "type": "int_min",
+      "min": 0
+    },
+    "mana": {
+      "type": "int_min",
+      "min": 0
+    },
+    "sword": {
+      "type": "item_count"
+    },
+    "potion": {
+      "type": "item_count"
+    },
+    "initial_flag": {
+      "type": "bool"
+    },
+    "visited_forest": {
+      "type": "bool"
+    },
+    "knows_secret": {
+      "type": "bool"
+    },
+    "hidden_secret": {
+      "type": "bool"
+    },
+    "quest_started": {
+      "type": "bool"
+    },
+    "quest_completed": {
+      "type": "bool"
+    }
   },
   "subroutines": [
     {
       "id": "drink_potion",
       "inputs": [
-        { "name": "item", "type": "item_count" },
-        { "name": "health", "type": "int_min", "min": 0 }
+        {
+          "name": "item",
+          "type": "item_count"
+        },
+        {
+          "name": "health",
+          "type": "int_min",
+          "min": 0
+        }
       ],
       "outputs": [
-        { "name": "item", "type": "item_count" },
-        { "name": "health", "type": "int_min", "min": 0 }
+        {
+          "name": "item",
+          "type": "item_count"
+        },
+        {
+          "name": "health",
+          "type": "int_min",
+          "min": 0
+        }
       ],
       "body": [
         {
           "condition": "item > 0",
-          "modify_stats": { "item": -1, "health": 25 }
+          "modify_stats": {
+            "item": -1,
+            "health": 25
+          }
         }
       ]
     },
     {
       "id": "drink_potion_strong",
       "inputs": [
-        { "name": "item", "type": "item_count" },
-        { "name": "health", "type": "int_min", "min": 0 }
+        {
+          "name": "item",
+          "type": "item_count"
+        },
+        {
+          "name": "health",
+          "type": "int_min",
+          "min": 0
+        }
       ],
       "outputs": [
-        { "name": "item", "type": "item_count" },
-        { "name": "health", "type": "int_min", "min": 0 }
+        {
+          "name": "item",
+          "type": "item_count"
+        },
+        {
+          "name": "health",
+          "type": "int_min",
+          "min": 0
+        }
       ],
       "body": [
         {
           "condition": "item >= 2",
-          "modify_stats": { "item": -2, "health": 50 }
+          "modify_stats": {
+            "item": -2,
+            "health": 50
+          }
         }
       ]
     }
@@ -72,32 +133,96 @@
     "allow_adventure_restart": true
   },
   "invariants": [
-    { "condition": "health <= 0", "outcome": "death" }
+    {
+      "condition": "health <= 0",
+      "outcome": "death"
+    }
   ],
   "choice_templates": [
     {
       "id": "rest",
       "parameters": [
-        { "name": "stat", "type": "int_min", "min": 0 }
+        {
+          "name": "stat",
+          "type": "int_min",
+          "min": 0
+        }
       ],
       "text": "Отдохнуть через шаблон rest (+5 к {stat})",
       "visibility_condition": "stat < 100",
-      "modify_stats": { "stat": 5 },
+      "modify_stats": {
+        "stat": 5
+      },
       "next_scene": "@self"
     }
   ],
   "tags": [
-    { "name": "health", "display_name": "Здоровье", "category": "HEALTH", "visible": true },
-    { "name": "stamina", "display_name": "Выносливость", "category": "HEALTH", "visible": true },
-    { "name": "mana", "display_name": "Мана", "category": "HEALTH", "visible": true },
-    { "name": "sword", "display_name": "Ржавый меч", "category": "ITEM", "visible": true },
-    { "name": "potion", "display_name": "Зелье", "category": "ITEM", "visible": true },
-    { "name": "initial_flag", "display_name": "Всё началось", "category": "JOURNAL", "visible": true },
-    { "name": "visited_forest", "display_name": "Посетил лес", "category": "JOURNAL", "visible": true },
-    { "name": "knows_secret", "display_name": "Знает секрет", "category": "JOURNAL", "visible": true },
-    { "name": "hidden_secret", "display_name": "Скрытый секрет", "category": "JOURNAL", "visible": false },
-    { "name": "quest_started", "display_name": "Квест начат", "category": "JOURNAL", "visible": true },
-    { "name": "quest_completed", "display_name": "Квест завершён", "category": "JOURNAL", "visible": false }
+    {
+      "name": "health",
+      "display_name": "Здоровье",
+      "category": "HEALTH",
+      "visible": true
+    },
+    {
+      "name": "stamina",
+      "display_name": "Выносливость",
+      "category": "HEALTH",
+      "visible": true
+    },
+    {
+      "name": "mana",
+      "display_name": "Мана",
+      "category": "HEALTH",
+      "visible": true
+    },
+    {
+      "name": "sword",
+      "display_name": "Ржавый меч",
+      "category": "ITEM",
+      "visible": true
+    },
+    {
+      "name": "potion",
+      "display_name": "Зелье",
+      "category": "ITEM",
+      "visible": true
+    },
+    {
+      "name": "initial_flag",
+      "display_name": "Всё началось",
+      "category": "JOURNAL",
+      "visible": true
+    },
+    {
+      "name": "visited_forest",
+      "display_name": "Посетил лес",
+      "category": "JOURNAL",
+      "visible": true
+    },
+    {
+      "name": "knows_secret",
+      "display_name": "Знает секрет",
+      "category": "JOURNAL",
+      "visible": true
+    },
+    {
+      "name": "hidden_secret",
+      "display_name": "Скрытый секрет",
+      "category": "JOURNAL",
+      "visible": false
+    },
+    {
+      "name": "quest_started",
+      "display_name": "Квест начат",
+      "category": "JOURNAL",
+      "visible": true
+    },
+    {
+      "name": "quest_completed",
+      "display_name": "Квест завершён",
+      "category": "JOURNAL",
+      "visible": false
+    }
   ],
   "chapters": [
     {
@@ -108,37 +233,105 @@
           "id": "start",
           "text": "Добро пожаловать в тестовое приключение. В нём показаны: шаблон rest («Отдохнуть»), подпрограммы drink_potion и drink_potion_strong («Выпить зелье»), точка слияния merge_test и обычные выборы с условиями.",
           "choices": [
-            { "text": "Проверить здоровье", "next_scene": "health_test", "modify_stats": {"health": 10} },
+            {
+              "text": "Проверить здоровье",
+              "next_scene": "health_test",
+              "modify_stats": {
+                "health": 10
+              },
+              "id": "c0001"
+            },
             {
               "text": "Отдохнуть через шаблон rest (+5 к health)",
               "next_scene": "start",
               "visibility_condition": "health < 100",
-              "modify_stats": { "health": 5 },
-              "template_ref": { "template_id": "rest", "args": { "stat": "health" } }
+              "modify_stats": {
+                "health": 5
+              },
+              "template_ref": {
+                "template_id": "rest",
+                "args": {
+                  "stat": "health"
+                }
+              },
+              "id": "c0002"
             },
-            { "text": "Проверить предметы", "next_scene": "items_test", "modify_stats": {"potion": 2} },
-            { "text": "Проверить журнал", "next_scene": "journal_test", "set_flags": ["visited_forest", "knows_secret"] },
-            { "text": "Проверить условие (нужен меч)", "next_scene": "has_item_test", "condition": "sword > 0" },
-            { "text": "Перейти к концу главы", "next_scene": "chapter_end_1" },
-            { "text": "Составные условия", "next_scene": "conditions_advanced_test" },
-            { "text": "Тест шагового гейта", "next_scene": "gate_test" }
+            {
+              "text": "Проверить предметы",
+              "next_scene": "items_test",
+              "modify_stats": {
+                "potion": 2
+              },
+              "id": "c0003"
+            },
+            {
+              "text": "Проверить журнал",
+              "next_scene": "journal_test",
+              "set_flags": [
+                "visited_forest",
+                "knows_secret"
+              ],
+              "id": "c0004"
+            },
+            {
+              "text": "Проверить условие (нужен меч)",
+              "next_scene": "has_item_test",
+              "condition": "sword > 0",
+              "id": "c0005"
+            },
+            {
+              "text": "Перейти к концу главы",
+              "next_scene": "chapter_end_1",
+              "id": "c0006"
+            },
+            {
+              "text": "Составные условия",
+              "next_scene": "conditions_advanced_test",
+              "id": "c0007"
+            },
+            {
+              "text": "Тест шагового гейта",
+              "next_scene": "gate_test",
+              "id": "c0008"
+            }
           ]
         },
         {
           "id": "health_test",
           "text": "Здесь можно наблюдать за HUD здоровья или проверить смерть.",
           "choices": [
-            { "text": "Съесть мухомор (-30 здоровья)", "next_scene": "health_test", "modify_stats": {"health": -30} },
-            { "text": "Выпить лекарство (+50 здоровья)", "next_scene": "health_test", "modify_stats": {"health": 50} },
+            {
+              "text": "Съесть мухомор (-30 здоровья)",
+              "next_scene": "health_test",
+              "modify_stats": {
+                "health": -30
+              },
+              "id": "c0001"
+            },
+            {
+              "text": "Выпить лекарство (+50 здоровья)",
+              "next_scene": "health_test",
+              "modify_stats": {
+                "health": 50
+              },
+              "id": "c0002"
+            },
             {
               "text": "Выпить зелье через подпрограмму drink_potion (+25 здоровья, -1 зелье)",
               "next_scene": "health_test",
               "condition": "potion > 0",
               "call": {
                 "subroutine_id": "drink_potion",
-                "args": { "item": "potion", "health": "health" },
-                "outputs": { "item": "potion", "health": "health" }
-              }
+                "args": {
+                  "item": "potion",
+                  "health": "health"
+                },
+                "outputs": {
+                  "item": "potion",
+                  "health": "health"
+                }
+              },
+              "id": "c0003"
             },
             {
               "text": "Выпить двойное зелье через подпрограмму drink_potion_strong (+50 здоровья, -2 зелья)",
@@ -146,20 +339,50 @@
               "condition": "potion >= 2",
               "call": {
                 "subroutine_id": "drink_potion_strong",
-                "args": { "item": "potion", "health": "health" },
-                "outputs": { "item": "potion", "health": "health" }
-              }
+                "args": {
+                  "item": "potion",
+                  "health": "health"
+                },
+                "outputs": {
+                  "item": "potion",
+                  "health": "health"
+                }
+              },
+              "id": "c0004"
             },
-            { "text": "Получить удар тапком (урон -999)", "next_scene": "health_test", "modify_stats": {"health": -999} },
+            {
+              "text": "Получить удар тапком (урон -999)",
+              "next_scene": "health_test",
+              "modify_stats": {
+                "health": -999
+              },
+              "id": "c0005"
+            },
             {
               "text": "Отдохнуть через шаблон rest (+5 к stamina)",
               "next_scene": "health_test",
               "visibility_condition": "stamina < 100",
-              "modify_stats": { "stamina": 5 },
-              "template_ref": { "template_id": "rest", "args": { "stat": "stamina" } }
+              "modify_stats": {
+                "stamina": 5
+              },
+              "template_ref": {
+                "template_id": "rest",
+                "args": {
+                  "stat": "stamina"
+                }
+              },
+              "id": "c0006"
             },
-            { "text": "Перейти в точку слияния merge_test", "next_scene": "merge_test" },
-            { "text": "Назад", "next_scene": "start" }
+            {
+              "text": "Перейти в точку слияния merge_test",
+              "next_scene": "merge_test",
+              "id": "c0007"
+            },
+            {
+              "text": "Назад",
+              "next_scene": "start",
+              "id": "c0008"
+            }
           ]
         },
         {
@@ -168,65 +391,142 @@
           "gate": 1,
           "gate_repeatable": true,
           "choices": [
-            { "text": "Назад", "next_scene": "start" }
+            {
+              "text": "Назад",
+              "next_scene": "start",
+              "id": "c0001"
+            }
           ]
         },
         {
           "id": "items_test",
           "text": "Здесь можно проверить рюкзак.",
           "choices": [
-            { "text": "Выбросить зелье (-1)", "next_scene": "items_test", "modify_stats": {"potion": -1} },
-            { "text": "Добавить зелье (+1)", "next_scene": "items_test", "modify_stats": {"potion": 1} },
+            {
+              "text": "Выбросить зелье (-1)",
+              "next_scene": "items_test",
+              "modify_stats": {
+                "potion": -1
+              },
+              "id": "c0001"
+            },
+            {
+              "text": "Добавить зелье (+1)",
+              "next_scene": "items_test",
+              "modify_stats": {
+                "potion": 1
+              },
+              "id": "c0002"
+            },
             {
               "text": "Выпить зелье через подпрограмму drink_potion (+25 здоровья, -1 зелье)",
               "next_scene": "items_test",
               "condition": "potion > 0",
               "call": {
                 "subroutine_id": "drink_potion",
-                "args": { "item": "potion", "health": "health" },
-                "outputs": { "item": "potion", "health": "health" }
-              }
+                "args": {
+                  "item": "potion",
+                  "health": "health"
+                },
+                "outputs": {
+                  "item": "potion",
+                  "health": "health"
+                }
+              },
+              "id": "c0003"
             },
             {
               "text": "Обычный выбор: открыть набор зелий (условие potion >= 2)",
               "next_scene": "items_test",
               "condition": "potion >= 2",
-              "modify_stats": { "potion": -2, "health": 10 }
+              "modify_stats": {
+                "potion": -2,
+                "health": 10
+              },
+              "id": "c0004"
             },
-            { "text": "Перейти в точку слияния merge_test", "next_scene": "merge_test" },
+            {
+              "text": "Перейти в точку слияния merge_test",
+              "next_scene": "merge_test",
+              "id": "c0005"
+            },
             {
               "text": "Отдохнуть через шаблон rest (+5 к health)",
               "next_scene": "items_test",
               "visibility_condition": "health < 100",
-              "modify_stats": { "health": 5 },
-              "template_ref": { "template_id": "rest", "args": { "stat": "health" } }
+              "modify_stats": {
+                "health": 5
+              },
+              "template_ref": {
+                "template_id": "rest",
+                "args": {
+                  "stat": "health"
+                }
+              },
+              "id": "c0006"
             },
-            { "text": "Назад", "next_scene": "start" }
+            {
+              "text": "Назад",
+              "next_scene": "start",
+              "id": "c0007"
+            }
           ]
         },
         {
           "id": "merge_test",
           "text": "Вы пришли сюда из теста здоровья или теста предметов. Это явная точка слияния: обе ветки сходятся в этой сцене.",
           "merge": true,
-          "merge_sources": ["health_test", "items_test"],
+          "merge_sources": [
+            "health_test",
+            "items_test"
+          ],
           "choices": [
-            { "text": "Назад в старт", "next_scene": "start" }
+            {
+              "text": "Назад в старт",
+              "next_scene": "start",
+              "id": "c0001"
+            }
           ]
         },
         {
           "id": "journal_test",
           "text": "Здесь можно проверить журнал.",
           "choices": [
-            { "text": "Начать квест", "next_scene": "journal_test", "set_flags": ["quest_started"] },
-            { "text": "Завершить квест", "next_scene": "journal_test", "set_flags": ["quest_completed"], "remove_flags": ["quest_started"] },
-            { "text": "Назад", "next_scene": "start" }
+            {
+              "text": "Начать квест",
+              "next_scene": "journal_test",
+              "set_flags": [
+                "quest_started"
+              ],
+              "id": "c0001"
+            },
+            {
+              "text": "Завершить квест",
+              "next_scene": "journal_test",
+              "set_flags": [
+                "quest_completed"
+              ],
+              "remove_flags": [
+                "quest_started"
+              ],
+              "id": "c0002"
+            },
+            {
+              "text": "Назад",
+              "next_scene": "start",
+              "id": "c0003"
+            }
           ]
         },
         {
           "id": "has_item_test",
           "text": "Вы попали сюда, потому что у вас есть меч.",
           "choices": [
-            { "text": "Назад", "next_scene": "start" }
+            {
+              "text": "Назад",
+              "next_scene": "start",
+              "id": "c0001"
+            }
           ]
         },
         {
@@ -234,7 +534,11 @@
           "text": "Конец первой главы. Выход из этой сцены требует 1 шаг — обычный одноразовый шлюз (gate без gate_repeatable: пройден один раз и больше не мешает в этом прохождении).",
           "gate": 1,
           "choices": [
-            { "text": "Продолжить", "next_scene": "conditions_test" }
+            {
+              "text": "Продолжить",
+              "next_scene": "conditions_test",
+              "id": "c0001"
+            }
           ]
         }
       ]
@@ -247,39 +551,113 @@
           "id": "conditions_test",
           "text": "Здесь тестируются условия. Один из вариантов демонстрирует межглавный переход: можно прыгнуть сразу в финальную главу, минуя гейт на конце главы 2 (1 шаг).",
           "choices": [
-            { "text": "Только если здоровье >= 50", "next_scene": "healthy", "condition": "health >= 50" },
-            { "text": "Только если здоровье < 50", "next_scene": "unhealthy", "condition": "health < 50" },
-            { "text": "Только если есть меч", "next_scene": "has_sword_node", "condition": "sword > 0" },
-            { "text": "Продолжить", "next_scene": "chapter_end_2" },
-            { "text": "В финал (демо межглавного перехода)", "next_scene": "final" },
-            { "text": "Составные условия (демо)", "next_scene": "conditions_advanced_test" }
+            {
+              "text": "Только если здоровье >= 50",
+              "next_scene": "healthy",
+              "condition": "health >= 50",
+              "id": "c0001"
+            },
+            {
+              "text": "Только если здоровье < 50",
+              "next_scene": "unhealthy",
+              "condition": "health < 50",
+              "id": "c0002"
+            },
+            {
+              "text": "Только если есть меч",
+              "next_scene": "has_sword_node",
+              "condition": "sword > 0",
+              "id": "c0003"
+            },
+            {
+              "text": "Продолжить",
+              "next_scene": "chapter_end_2",
+              "id": "c0004"
+            },
+            {
+              "text": "В финал (демо межглавного перехода)",
+              "next_scene": "final",
+              "id": "c0005"
+            },
+            {
+              "text": "Составные условия (демо)",
+              "next_scene": "conditions_advanced_test",
+              "id": "c0006"
+            }
           ]
         },
         {
           "id": "healthy",
           "text": "У вас health >= 50.",
-          "choices": [{ "text": "Назад", "next_scene": "conditions_test" }]
+          "choices": [
+            {
+              "text": "Назад",
+              "next_scene": "conditions_test",
+              "id": "c0001"
+            }
+          ]
         },
         {
           "id": "unhealthy",
           "text": "У вас health < 50.",
-          "choices": [{ "text": "Назад", "next_scene": "conditions_test" }]
+          "choices": [
+            {
+              "text": "Назад",
+              "next_scene": "conditions_test",
+              "id": "c0001"
+            }
+          ]
         },
         {
           "id": "has_sword_node",
           "text": "У вас есть меч.",
-          "choices": [{ "text": "Назад", "next_scene": "conditions_test" }]
+          "choices": [
+            {
+              "text": "Назад",
+              "next_scene": "conditions_test",
+              "id": "c0001"
+            }
+          ]
         },
         {
           "id": "conditions_advanced_test",
           "text": "Демо составных условий: &&, ||, !, in. Каждая кнопка ниже — валидное условие в новом синтаксисе. Если условие не выполнено, кнопка недоступна (в текущей читалке — скрыта, станет видимой disabled в N4).",
           "choices": [
-            { "text": "&& : флаг + сравнение", "next_scene": "healthy", "condition": "has_initial_flag && health >= 50" },
-            { "text": "|| : два флага", "next_scene": "healthy", "condition": "has_initial_flag || has_quest_started" },
-            { "text": "! : отрицание флага", "next_scene": "healthy", "condition": "!has_quest_completed" },
-            { "text": "in : диапазон", "next_scene": "healthy", "condition": "health in 50..100" },
-            { "text": "!(...) : отрицание группы", "next_scene": "healthy", "condition": "!(has_quest_started && has_quest_completed)" },
-            { "text": "Назад", "next_scene": "conditions_test" }
+            {
+              "text": "&& : флаг + сравнение",
+              "next_scene": "healthy",
+              "condition": "has_initial_flag && health >= 50",
+              "id": "c0001"
+            },
+            {
+              "text": "|| : два флага",
+              "next_scene": "healthy",
+              "condition": "has_initial_flag || has_quest_started",
+              "id": "c0002"
+            },
+            {
+              "text": "! : отрицание флага",
+              "next_scene": "healthy",
+              "condition": "!has_quest_completed",
+              "id": "c0003"
+            },
+            {
+              "text": "in : диапазон",
+              "next_scene": "healthy",
+              "condition": "health in 50..100",
+              "id": "c0004"
+            },
+            {
+              "text": "!(...) : отрицание группы",
+              "next_scene": "healthy",
+              "condition": "!(has_quest_started && has_quest_completed)",
+              "id": "c0005"
+            },
+            {
+              "text": "Назад",
+              "next_scene": "conditions_test",
+              "id": "c0006"
+            }
           ]
         },
         {
@@ -287,7 +665,11 @@
           "text": "Конец второй главы. Выход из этой сцены требует 1 шаг — тот же одноразовый шлюз, что и в конце главы 1.",
           "gate": 1,
           "choices": [
-            { "text": "Продолжить", "next_scene": "final" }
+            {
+              "text": "Продолжить",
+              "next_scene": "final",
+              "id": "c0001"
+            }
           ]
         }
       ]

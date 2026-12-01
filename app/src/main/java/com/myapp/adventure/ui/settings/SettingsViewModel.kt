@@ -16,6 +16,9 @@ import androidx.lifecycle.viewModelScope
 import com.myapp.adventure.R
 import com.myapp.adventure.data.theme.AppThemeConfig
 import com.myapp.adventure.data.theme.ReaderThemeMode
+import com.myapp.adventure.localization.ContentLanguageCatalogDiscovery
+import com.myapp.adventure.localization.ContentLanguageSelection
+import com.myapp.adventure.localization.GlobalContentLanguagePreferenceStore
 import com.myapp.adventure.service.StepCounterConstants
 import com.myapp.adventure.service.StepCounterService
 import com.myapp.adventure.step.HealthConnectStepSource
@@ -27,6 +30,8 @@ import com.myapp.adventure.utils.FontScope
 import com.myapp.adventure.utils.FontSettings
 import com.myapp.adventure.utils.Logger
 import com.myapp.adventure.utils.ThemeManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Snapshot of the Settings screen. Font changes are applied immediately
@@ -55,6 +61,9 @@ data class SettingsUiState(
     val healthConnectActive: Boolean = false,
     val notificationGranted: Boolean = false,
     val activityGranted: Boolean = false,
+    val contentLanguageSelection: ContentLanguageSelection =
+        ContentLanguageSelection.SameAsApp,
+    val availableContentLocales: List<String> = emptyList(),
 )
 
 sealed interface SettingsEvent {
@@ -72,6 +81,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _events = Channel<SettingsEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
+    private var contentLocalesJob: Job? = null
 
     init { refreshAll() }
 
@@ -101,8 +111,25 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 healthConnectActive = StepSourceManager.isHealthConnectActive(ctx),
                 notificationGranted = isNotificationGranted(app),
                 activityGranted = isActivityGranted(app),
+                contentLanguageSelection = GlobalContentLanguagePreferenceStore.get(ctx),
             )
         }
+
+        contentLocalesJob?.cancel()
+        contentLocalesJob = viewModelScope.launch {
+            val locales = withContext(Dispatchers.IO) {
+                runCatching {
+                    ContentLanguageCatalogDiscovery.discoverLocales(ctx)
+                }.getOrDefault(emptyList())
+            }
+            _uiState.update { it.copy(availableContentLocales = locales) }
+        }
+    }
+
+    fun setContentLanguage(selection: ContentLanguageSelection) {
+        val app = getApplication<Application>()
+        GlobalContentLanguagePreferenceStore.set(app, selection)
+        _uiState.update { it.copy(contentLanguageSelection = selection) }
     }
 
     // ----- Theme -----

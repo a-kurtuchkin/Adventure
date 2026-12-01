@@ -1,9 +1,12 @@
-Расположение jbr - A:\Android Studio\jbr
+### Core AI Rules
 
-Если на каком то шаге есть выбор между несколькими вариантами реализации, ты пишешь варианты. При выборе варианта помним, что конечная цель - создание лучшего приложения для редактирования и чтения книг-игр. 
+* **Implementation Choices:** When multiple implementation options exist, present them briefly before proceeding. Always evaluate choices against our ultimate goal: building the best gamebook editing and reading app.
+* **Tech Stack & Versions:** Before introducing any new technology or library, verify its latest stable version to avoid redundant updates later.
+* **Task Breakdown:** Break large tasks down into sequential steps, and large steps into smaller sub-steps.
+* **Information Gathering:**
+    * If user input or clarification is needed, ask directly.
+    * If web research is required, explicitly ask the user to look up the specific information and wait for their response.
+* **Project root** A:\Projects\Adventure; JDK $env:JAVA_HOME='A:\Android Studio\jbr'.
+* **Workflow:** inspect → plan → user approval → code → tests/lint/docs. No screenshots during device checks; use ADB/UI dumps.
 
-Если нужно внедрить какую-то новую технологию, сначала узнаем ее актуальную версию, чтобы после не пришлось делать дополнительную работу по обновлению.
 
-Если задача большая - разбивай на шаги. Если шаг большой - разбивай на подшаги.
-
-Если нужна информация от меня (пользователя) - спрашивай. Если нужна информация из интернета - напиши мне (пользователю), я выполню поиск и напишу в ответном сообщении требуемую информацию.

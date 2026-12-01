@@ -222,7 +222,7 @@ object XliffImporter {
     private fun parse(xml: String): Document? = runCatching {
         val factory = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
-            isXIncludeAware = false
+            runCatching { isXIncludeAware = false }
             isExpandEntityReferences = false
             runCatching {
                 setFeature(

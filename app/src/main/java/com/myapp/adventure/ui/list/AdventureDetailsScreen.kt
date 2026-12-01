@@ -28,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.myapp.adventure.R
@@ -64,6 +66,15 @@ fun AdventureDetailsScreen(
     val uri = remember(fileUri) { fileUri.toUri() }
     var confirm by remember { mutableStateOf<DetailsConfirm?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var enteredScreen by remember { mutableStateOf(false) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (enteredScreen) {
+            viewModel.load()
+        } else {
+            enteredScreen = true
+        }
+    }
 
     Column(
         modifier = modifier
@@ -115,7 +126,7 @@ fun AdventureDetailsScreen(
             else -> {
                 val adventure = requireNotNull(state.adventure)
                 Text(
-                    text = adventure.title,
+                    text = state.displayTitle.ifBlank { adventure.title },
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -127,9 +138,11 @@ fun AdventureDetailsScreen(
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                if (adventure.description.isNotBlank()) {
+                val displayDescription = state.displayDescription
+                    .ifBlank { adventure.description }
+                if (displayDescription.isNotBlank()) {
                     Text(
-                        text = adventure.description,
+                        text = displayDescription,
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(top = 16.dp),
                     )

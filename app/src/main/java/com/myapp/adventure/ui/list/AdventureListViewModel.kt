@@ -1,6 +1,8 @@
 package com.myapp.adventure.ui.list
 
 import android.app.Application
+import android.content.Context
+import android.content.SharedPreferences
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.lifecycle.AndroidViewModel
@@ -9,6 +11,9 @@ import com.myapp.adventure.R
 import com.myapp.adventure.engine.format.JsonToIr
 import com.myapp.adventure.engine.ir.Adventure
 import com.myapp.adventure.engine.parse.ParseResult
+import com.myapp.adventure.localization.ContentLanguageOptionStatus
+import com.myapp.adventure.localization.GlobalContentLanguagePreferenceStore
+import com.myapp.adventure.localization.localizeAdventureHeader
 import com.myapp.adventure.utils.AdventureImportHelper
 import com.myapp.adventure.utils.Logger
 import com.myapp.adventure.utils.QuestStorage
@@ -28,6 +33,13 @@ data class AdventureListItem(
     val uri: Uri,
     val questId: String,
     val folderUri: Uri,
+    val displayTitle: String,
+    val displayDescription: String,
+    val sourceLocale: String?,
+    val contentLanguageTag: String?,
+    val catalogStatus: ContentLanguageOptionStatus,
+    val translatedCount: Int,
+    val totalCount: Int,
 )
 
 data class AdventureListUiState(
@@ -46,9 +58,22 @@ class AdventureListViewModel(application: Application) : AndroidViewModel(applic
 
     private val _events = Channel<AdventureListEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
+    private val languagePrefs = application.getSharedPreferences(
+        GlobalContentLanguagePreferenceStore.PREFS_NAME,
+        Context.MODE_PRIVATE,
+    )
+    private val languageListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            viewModelScope.launch { loadAdventures() }
+        }
 
     init {
+        languagePrefs.registerOnSharedPreferenceChangeListener(languageListener)
         viewModelScope.launch { loadAdventures() }
+    }
+
+    override fun onCleared() {
+        languagePrefs.unregisterOnSharedPreferenceChangeListener(languageListener)
     }
 
     /** Reload the library from the SAF folder. */
@@ -59,6 +84,11 @@ class AdventureListViewModel(application: Application) : AndroidViewModel(applic
         result.errorMessage?.let { message ->
             _events.send(AdventureListEvent.ShowToast(message, longDuration = result.isError))
         }
+    }
+
+    /** Reload when returning to the library after a language change. */
+    fun refresh() {
+        viewModelScope.launch { loadAdventures() }
     }
 
     /** Import an adventure from a SAF URI, then reload the library. */
@@ -106,12 +136,23 @@ class AdventureListViewModel(application: Application) : AndroidViewModel(applic
             val items = mutableListOf<AdventureListItem>()
             for (folder in QuestStorage.listQuestFolders(app, QuestStorage.ADVENTURES_DIR)) {
                 val adventure = parseAdventureFromUri(app, folder.questFileUri) ?: continue
+                val header = runCatching {
+                    localizeAdventureHeader(app, folder.questFileUri, adventure)
+                }.getOrNull()
                 items.add(
                     AdventureListItem(
                         adventure = adventure,
                         uri = folder.questFileUri,
                         questId = folder.id,
                         folderUri = folder.folderUri,
+                        displayTitle = header?.title ?: adventure.title,
+                        displayDescription = header?.description ?: adventure.description,
+                        sourceLocale = header?.sourceLocale,
+                        contentLanguageTag = header?.languageTag,
+                        catalogStatus = header?.catalogStatus
+                            ?: ContentLanguageOptionStatus.SOURCE,
+                        translatedCount = header?.translatedCount ?: 0,
+                        totalCount = header?.totalCount ?: 0,
                     )
                 )
             }

@@ -207,6 +207,7 @@ these block acceptance.
 | U10 | Lint-choice | After A5 (Р¤9) |
 | L5 | Plurals | After L1вЂ“L4; StringId already designed for plural forms |
 | L7 | Incremental localization | After L4, when the catalog exceeds ~500 strings |
+| L8.sort | Library language sorting/filtering (sort by source/catalog language, Unknown last) | After L8.base language badge/status; when the library has enough multilingual quests to need it |
 | E2 | PWA | If E1.base returns to scope, or as a standalone export once Р¤7 stable |
 | E3 | Mobile distribution (Play Store / F-Droid) | After Р¤10, once the app is stable |
 | E4 | Steam | Only if E1.base returns to scope (needs JS runtime) |

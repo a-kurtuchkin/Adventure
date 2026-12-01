@@ -86,6 +86,66 @@ class ContentLanguageSectionTest {
     }
 
     @Test
+    fun defaultOptionFollowsGlobalAndIsDistinctFromSameAsApp() {
+        var selected: ContentLanguageSelection? = null
+        val options = ContentLanguageOptions(
+            questId = "quest",
+            sourceLocale = "ru",
+            appLocale = "en",
+            total = 4,
+            selection = ContentLanguageSelection.Default,
+            resolvedTag = "en",
+            globalSelection = ContentLanguageSelection.Locale("en"),
+            globalResolvedTag = "en",
+            options = listOf(
+                ContentLanguageOption(
+                    kind = ContentLanguageOptionKind.DEFAULT,
+                    selection = ContentLanguageSelection.Default,
+                    localeTag = "en",
+                    current = 2,
+                    total = 4,
+                    status = ContentLanguageOptionStatus.INCOMPLETE,
+                ),
+                ContentLanguageOption(
+                    kind = ContentLanguageOptionKind.SAME_AS_APP,
+                    selection = ContentLanguageSelection.SameAsApp,
+                    localeTag = "en",
+                    current = 2,
+                    total = 4,
+                    status = ContentLanguageOptionStatus.INCOMPLETE,
+                ),
+                ContentLanguageOption(
+                    kind = ContentLanguageOptionKind.ORIGINAL,
+                    selection = ContentLanguageSelection.Original,
+                    localeTag = "ru",
+                    current = 0,
+                    total = 4,
+                    status = ContentLanguageOptionStatus.SOURCE,
+                ),
+            ),
+        )
+
+        rule.setContent {
+            MaterialTheme {
+                ContentLanguageSection(
+                    options = options,
+                    isUpdating = false,
+                    onSelect = { selected = it },
+                )
+            }
+        }
+
+        rule.onNodeWithText("Default (English)").assertIsDisplayed()
+        rule.onNodeWithText("Translated: 2/4").assertIsDisplayed()
+        rule.onNodeWithTag(ContentLanguageTestTags.PICKER).performClick()
+        rule.onNodeWithText("Same as app (English)").performClick()
+
+        rule.runOnIdle {
+            assertEquals(ContentLanguageSelection.SameAsApp, selected)
+        }
+    }
+
+    @Test
     fun sameAsAppIsDisabledWithoutAppCatalog() {
         val options = ContentLanguageOptions(
             questId = "quest",

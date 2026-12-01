@@ -74,11 +74,26 @@ class FakeSafProvider : ContentProvider() {
         return docUri(id)
     }
 
+    fun createFolderAtRootPath(name: String): Uri {
+        val id = "$ROOT_ID/$name"
+        val file = File(baseDir, id).apply { mkdirs() }
+        nodes[id] = Node(id, name, DocumentsContract.Document.MIME_TYPE_DIR, ROOT_ID, file)
+        return docUri(id)
+    }
+
     fun createFileIn(folderUri: Uri, name: String): Uri {
         val parentId = docIdOf(folderUri)
         val id = "$parentId/$name"
         val file = File(baseDir, "adventure-${System.nanoTime()}").apply { createNewFile() }
         nodes[id] = Node(id, name, "application/json", parentId, file)
+        return docUri(id)
+    }
+
+    fun createFolderIn(folderUri: Uri, name: String): Uri {
+        val parentId = docIdOf(folderUri)
+        val id = "$parentId/$name"
+        val file = File(baseDir, id).apply { mkdirs() }
+        nodes[id] = Node(id, name, DocumentsContract.Document.MIME_TYPE_DIR, parentId, file)
         return docUri(id)
     }
 
@@ -196,7 +211,11 @@ class FakeSafProvider : ContentProvider() {
     private fun parentIdFromChildrenUri(uri: Uri): String? {
         val segments = uri.pathSegments
         if (segments.size < 2 || segments.last() != "children") return null
-        return segments[segments.size - 2]
+        val documentIndex = segments.indexOf("document")
+        if (documentIndex < 0 || documentIndex + 1 >= segments.size - 1) return null
+        return segments
+            .subList(documentIndex + 1, segments.size - 1)
+            .joinToString("/")
     }
 
     private fun docIdOf(uri: Uri): String = DocumentsContract.getDocumentId(uri)

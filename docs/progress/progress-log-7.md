@@ -1174,3 +1174,246 @@ Entry format is the same as in
 
   `7B.6c.1` done. Next: `6c.2` stable IDs + English catalog for full
   editor/reader/XLIFF smoke.
+
+---
+
+- **2026-12-01 - 7B.6c.2 test adventure stable IDs + EN catalog**
+
+  Reworked the reference test adventure:
+
+  - all 46 choices now have stable local IDs (`c0001`... per scene);
+  - added `test_adventure_en.json` with 78 English catalog entries and
+    matching source hashes;
+  - fresh setup seeds `locales/en.json` for `test_adventure`; the
+    installed device copy matches the repo by SHA-256.
+
+  Device smoke on RMX3830/API35:
+
+  - card language menu shows `Same as app (English)` and `English`, both
+    `Translated: 78/78`;
+  - selecting English persisted as `locale:en`;
+  - reader initially still rendered source text: the VM localized
+    `state.adventure`, but `state.compiled` kept the original scenes and
+    choices used by the reader UI. Fixed by recompiling the localized
+    adventure for reader state; added a red-first regression test;
+  - after reinstall, reader shows English title/scene/choices, and the
+    first transition loads the next English scene.
+
+  Final app suite: **297/297**; lintDebug no new issues. Verified through
+  UI hierarchy dumps, no screenshots.
+
+  `7B.6c.2` done. Next: `3a.6` library language badge/sort, then `6b.2`
+  full editor/XLIFF/freeze smoke and `7B.7`.
+
+---
+
+- **2026-12-01 - 7B.3a.7 global quest language + localized headers**
+
+  Added the app-wide content-language fallback and localized card data:
+
+  - new `ContentLanguageSelection.Default` means "no per-quest override";
+    explicit `Same as app` is now stored separately;
+  - resolution priority is card -> Settings -> app UI language -> source;
+  - Settings > Quest text language offers Same as app, Original, app
+    languages and catalog locales discovered in the library;
+  - library rows and the details header now localize title/description;
+  - preference listeners refresh both screens when Settings or a card
+    changes the language, without requiring a restart;
+  - library sorting/filtering moved to `docs/roadmap.md` as `L8.sort`.
+
+  Unit coverage: global fallback, card override, missing-catalog fallback,
+  header localization, list VM and details VM. App suite: **305/305**;
+  lintDebug no new issues.
+
+  Device smoke on RMX3830/API35 (no screenshots):
+
+  - library changed from Russian to `Test Adventure` / English
+    description when global changed from Original to English;
+  - details header and `Default (English)` updated immediately after
+    returning from Settings;
+  - explicit `Same as app (English)` stayed English after global was set
+    back to Original.
+
+  `7B.3a.7` done. `7B.3a.6` now covers badge/status only; sorting remains
+  roadmap. Next: `3a.6` badge/status, then `6b.2` full editor/XLIFF/freeze
+  smoke and `7B.7`.
+
+---
+
+- **2026-12-01 - 7B.3a.6 library language badge/status**
+
+  Added compact language badges to library rows:
+
+  - source locale badge (`RU`) with the full language name as its
+    accessibility description; missing source metadata shows
+    `Language unknown` instead of hiding the quest;
+  - selected target badge with completeness (`EN · 78/78`) or
+    missing/invalid/unsupported catalog status;
+  - status colors: success for complete, warning for incomplete, error
+    for broken/missing; badges follow card and Settings changes through
+    the existing preference listeners.
+
+  Detail/header localization now also returns source locale, selected
+  catalog status and counts. Untranslated quests skip full string
+  extraction; translated quests extract once for the status.
+
+  Unit coverage: header status/counts, list VM badge data, badge rendering
+  for source+target, unknown source, invalid catalog. App suite:
+  **308/308**; lintDebug no new issues.
+
+  Device smoke on RMX3830/API35 (UI hierarchy dumps, no screenshots):
+
+  - test adventure showed `RU` + `EN · 78/78` when card language was
+    English;
+  - switching the card to Original removed the target badge and left only
+    `RU`;
+  - language selector and localized header still behaved correctly.
+
+  `7B.3a.6` done. Next: `6b.2` full editor/XLIFF/freeze smoke, then
+  `7B.7`.
+
+---
+
+- **2026-12-01 - 7B.6b.2 full device smoke**
+
+  Library/editor polish and UI smoke:
+
+  - library author line now uses a localized byline (`by ...` /
+    `Автор: ...`) instead of a bare name;
+  - library badges show source language and selected catalog status;
+  - card/reader English catalog and localized headers rechecked on
+    RMX3830/API35.
+
+  Full editor/freeze/XLIFF smoke on a temporary copy of `test_adventure`:
+
+  - editor loaded the quest, translation screen showed source Russian,
+    target English and freeze consent; freeze completed and source/target
+    remained correct;
+  - smoke found that editor save inferred tags from compound conditions
+    (`has_x && ...`), producing invalid localization IDs. Fixed to infer
+    tags only from a single `has_<identifier>` / `!has_<identifier>`
+    condition; added a regression test;
+  - XLIFF export produced 78 valid units; import preview initially failed
+    with `MALFORMED_XML`. Device logcat showed Android's parser rejects
+    `isXIncludeAware = false` with `UnsupportedOperationException`; fixed
+    by guarding the setting and added an Android instrumentation test;
+  - after the fix, import preview showed 0 additions, 0 changes, 78
+    unchanged, and apply completed; translation screen reached 77/77;
+  - temporary editor copy and exported file were removed after the smoke.
+
+  Verification: app unit tests **309/309**, instrumentation **11/11**,
+  lintDebug no new issues. UI checks used hierarchy dumps, no screenshots.
+
+  `7B.6b.2` done. Next: `7B.7` final documentation/gate.
+
+---
+
+- **2026-12-01 - 7B.3a.8 translation editor layout**
+
+  Reworked the translation editor chrome and working area:
+
+  - replaced the crowded title row with a compact `TopAppBar`: back,
+    single-line `Translations` title with ellipsis, localized `Actions`,
+    and the shared global `⋮` menu on the right;
+  - moved Export XLIFF, Import XLIFF, Help and Languages into Actions;
+    source/target/add/remove/freeze now live in a Languages modal bottom
+    sheet;
+  - removed source/target metadata from the editing body; selected unit
+    detail with Previous/Next/Undo comes first, then the search field,
+    filter/progress and result rows;
+  - all body content now lives in one `LazyColumn`, so detail,
+    navigation, search, progress and results scroll as one screen while
+    the top bar stays fixed;
+  - added keyboard `imePadding`, global-menu route scope, and
+    Actions/language-sheet/search-order Compose tests.
+
+  Device smoke on RMX3830/API35: title renders on one line at 320dp-class
+  width; both `Actions` and the shared global `⋮` are visible; Languages
+  sheet shows Russian source, English target and add/remove; and
+  Previous/Next/Undo sit above the search/results. A swipe moved detail,
+  navigation, search, progress and results together while the top bar
+  stayed fixed.
+
+  Verification: app unit tests **311/311**, instrumentation **11/11**,
+  lintDebug no new issues. Temporary smoke project removed.
+
+  `7B.3a.8` done. Next: `7B.7` final documentation/gate.
+
+---
+
+- **2026-12-01 - 7B.1a.3b.2c freeze consent gate**
+
+  Closed the remaining freeze-consent checklist item:
+
+  - translation editor freeze now calls the shared
+    `freezeLocalizationIds` gate instead of writing `ids_frozen` directly;
+    the gate saves the quest first, validates source/metadata and only then
+    freezes IDs;
+  - after successful consent the translation VM reloads and switches to
+    the editor;
+  - added a Compose test for the Freeze IDs entry point in the Languages
+    sheet; existing `IdFreezePersistenceTest` covers consent, save and
+    metadata validation.
+
+  Device smoke on a temporary unfrozen copy (not an app reinstall):
+
+  - freeze setup showed the consent dialog;
+  - confirm produced `ids_frozen: true` in `localization.json` and the
+    translation browser opened at 74/77;
+  - only the temporary copy was removed; app data and chosen SAF folder
+    were preserved.
+
+  Verification: app unit tests **312/312**, instrumentation **11/11**,
+  lintDebug no new issues.
+
+  `7B.1a.3b.2c` done. Next: `7B.7` final documentation/gate.
+
+---
+
+- **2026-12-01 - 7B.3a.9 Projects translation shortcut**
+
+  Added a Translate action to every project row on the Projects screen:
+
+  - the action opens the translation editor for that project directly,
+    without opening the editor first;
+  - the selected project is loaded into the activity editor VM; if a
+    pending draft exists it is applied and saved before navigation so the
+    translation view and freeze gate use the same quest content;
+  - row clicks still open the editor; Translate/Duplicate/Delete stay as
+    separate actions;
+  - added project-row Compose coverage and EN/RU strings.
+
+  Device smoke on RMX3830/API35: Projects shows Translate on each row;
+  tapping it opened TranslationEditor for that project (source-required
+  state for the test copy), with Back returning to Projects.
+
+  Verification: app unit tests **313/313**, lintDebug no new issues.
+
+  `7B.3a.9` done. Next: `7B.7` final documentation/gate.
+
+---
+
+- **2026-12-01 - 7B.7 documentation + gate**
+
+  Finalized the localization documentation and closed the 7B gate:
+
+  - `docs/quest-localization.md` is now **stable**;
+  - added implementation status, 7B scope summary, test-adventure
+    description and the deferred `L8.sort` boundary;
+  - linked the quest-localization guide from `docs/index.md`;
+  - marked `7B.7` and the 7B gate closed in the checklist.
+
+  Final gate checks:
+
+  - refreshed `engine/src/test/resources/golden_ir.json` for the stable
+    test-adventure choice IDs (`c0001`...); the diff contains only ID
+    changes;
+  - engine tests **391/391**;
+  - app unit tests **313/313**;
+  - lintDebug no new issues;
+  - last instrumentation run on RMX3830/API35 was **11/11** before the
+    Projects shortcut; it was not rerun afterward to avoid the known
+    connectedAndroidTest uninstall behavior without the leave-installed
+    flag.
+
+  **Гейт 7B закрыт.** Next phase: **Фаза 8 — экспорт**.

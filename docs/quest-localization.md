@@ -1,6 +1,6 @@
 # Quest localization
 
-Status: **draft** (Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В¤7B.0a, 2026-11-29).
+Status: **stable** (7B.7, 2026-12-01).
 
 This document covers adventure-content localization: how translation
 files are stored, how `StringId` values are built, how the reader and
@@ -328,37 +328,57 @@ may show Р Р†Р вЂљРЎС™EN Р Р†Р вЂљРІР‚Сњ 84% (12
 
 ### Default policy
 
-- If the resolved app UI language has a valid catalog for this quest, use
-  it by default.
-- Otherwise use the quest source locale.
-- A per-quest user override wins over the default.
+Content language resolution uses this priority:
+
+1. explicit per-quest selection in the quest card;
+2. app-wide quest-content language from Settings;
+3. app UI language;
+4. quest source locale.
+
+- The app-wide setting has three forms: Same as app, Original, or a
+  specific locale. A specific locale falls through to the app UI language
+  and then the source when that quest has no matching catalog.
+- A card selection overrides the app-wide setting. "Default" in the card
+  means "no per-quest override" and follows the app-wide setting.
+- "Same as app" in the card is an explicit override that always uses the
+  app UI language.
 - Changing the app UI language does not overwrite an explicit per-quest
-  override; with no override, content follows the app language.
+  override.
+- Changing the app-wide quest-content setting does not overwrite an
+  explicit per-quest override.
 
 ### Persistence
 
 Selected content language is stored per quest, keyed by the quest folder
 document ID, in app preferences. It is not written to `quest.json`,
-`localization.json`, catalogs or export files.
+`localization.json`, catalogs or export files. The app-wide quest-content
+language is stored separately in the same preference store.
 
 ### Card UI
 
 - Language selector lives in `AdventureDetailsScreen` before the read
   action.
-- Use the same dropdown pattern as Settings РІвЂ вЂ™ Language.
+- Use the same dropdown pattern as Settings → Language.
 - Options:
-  - РІР‚СљSame as app (English)РІР‚Сњ;
-  - РІР‚СљOriginal (Russian)РІР‚Сњ;
-  - available catalogs with progress, e.g. РІР‚СљEnglish РІР‚вЂќ 84%РІР‚Сњ.
-- Do not offer a separate РІР‚СљSystemРІР‚Сњ option; content follows the resolved
-  app locale.
-- If source locale is unknown, show РІР‚СљOriginalРІР‚Сњ without a language name.
-- If only source is available, hide the selector.
+  - "Default (resolved language)";
+  - "Same as app (English)";
+  - "Original (Russian)";
+  - available catalogs with progress, e.g. "English — 84%".
+- Do not offer a separate "System" option; "Same as app" uses the
+  resolved app locale.
+- If source locale is unknown, show "Original" without a language name.
 - Incomplete translations remain selectable; missing/empty entries fall
   back to source.
 - Invalid catalogs are marked and not offered as a working choice.
-- If the selected catalog disappears, clear the override and fall back to
-  the default policy with a notice.
+- If the selected catalog disappears, clear the per-quest override and
+  fall back to the app-wide setting, then app language, then source.
+
+### Settings UI
+
+`Settings → Quest text language` controls the app-wide fallback. Its
+locale list is the union of app UI languages and catalog locales found in
+the library; "Original" is a separate item. Changing this setting affects
+quests that use "Default" in their card.
 
 ### Runtime
 
@@ -367,6 +387,31 @@ URI. It applies translated title/description/chapter/scene/choice/tag/
 death text and falls back per key. Content language never changes the app
 UI language. Live switching while the reader is already open is not
 required; returning to the card is the place to change it.
+
+The library rows and the details header show the localized title and
+description for the resolved content language. Library rows also show a
+source-language badge and, when a target is selected, its catalog status
+and completeness (`EN · 78/78`); missing source metadata is shown as
+`Language unknown`, never hidden. They reload when returning from the
+card, so a card or Settings change is visible without reopening the app.
+
+### Translation editor layout
+
+The translation editor uses a compact top app bar: back, the title on one
+line with ellipsis, and an `Actions` menu. The menu uses its own label so
+it is not confused with the global three-dot menu. Export, import, help
+and language management live there, not in the editing body. The Languages
+bottom sheet holds source language, target selection and
+add/remove/freeze actions. Once configured, the selected unit and its
+Previous/Next/Undo row come first; the search field, filter/progress and
+result rows sit below that navigation row. Everything below the top bar is
+one scroll container: detail, navigation, search and results move together,
+while the top bar stays fixed.
+
+The translation editor is reachable from the editor toolbar and directly
+from each row on the Projects screen via the Translate action. The
+Projects action loads the selected project, saves any pending draft, and
+opens the translation editor for that file.
 
 ## 7B.0e decisions вЂ” translation editor UX
 
@@ -488,7 +533,31 @@ Structural order, independent of the graph:
 - Large catalog performance.
 
 
-## Planning status
+## Implementation status
 
-All seven 7B.0 planning decisions (0a–0f) are recorded. Implementation
-starts at 7B.1.
+All seven 7B.0 planning decisions (0a–0f) are recorded and implemented.
+`test_adventure` is the reference localized quest:
+
+- source locale `ru` with stable scene and choice IDs;
+- `locales/en.json` with 78 English catalog entries and source hashes;
+- the English catalog is seeded for fresh test adventures;
+- card selection, English reader text, language badges, Projects
+  Translate shortcut and XLIFF export/import are exercised against it.
+
+Implemented end to end:
+
+- `localization.json`, sidecar `locales/<tag>.json`, source hashes and
+  stable `StringId` keys;
+- freeze consent with save gate, source/target language management and
+  add/remove confirmation;
+- card language selection with Default / Same as app / Original /
+  catalog options and source → app → original fallback;
+- settings-wide quest text language, localized library/details headers,
+  language badges and reader localization;
+- translation editor with search/filter/progress, freeze and XLIFF 2.2
+  export/import preview;
+- Android-safe XLIFF parsing and compound-condition tag inference fixes
+  found during the full 6b.2 smoke.
+
+The 7B gate is closed. Library language sorting/filtering is deliberately
+deferred to roadmap item `L8.sort`.

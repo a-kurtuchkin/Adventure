@@ -34,6 +34,9 @@ You extend the app, add features, or integrate new step sources.
   audit results and known limitations.
 - [Application localization](./localization.md) — EN/RU resources,
   language selection, fallback, tests and the add-language runbook.
+- [Quest localization](./quest-localization.md) — 7B: stable IDs,
+  sidecar catalogs, card/reader language, translation editor, XLIFF 2.2
+  and the test adventure.
 - [Engine architecture](./engine-architecture.md) — deep dive into the
   `:engine` module: IR, parser, runtime, analyzer.
 - [Engine types](./engine-types.md) — the variable type system (Ф2):

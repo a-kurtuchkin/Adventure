@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "locale": "en",
+  "entries": {
+    "adventure.description": {
+      "text": "This adventure exists only to test Adventure app features. It is not a coherent story. Scenes, tags, and transitions are intended for testing the editor, reader, debug panel, and step gates.",
+      "source_hash": "sha256:a4d9ddbb80a85834480fed87e174ff44aed19e65a4d8fd0733656cac2d7592d9"
+    },
+    "adventure.title": {
+      "text": "Test Adventure",
+      "source_hash": "sha256:345d0a9f82877e7968f2f7a64fd3fe9b9fe8e987d5d29d3cf220e81c3425e0c9"
+    },
+    "chapter.chapter_1.title": {
+      "text": "Beginning",
+      "source_hash": "sha256:4af5d2efadd768d1ee927a2d28f645c15c19729615daffb0d354853fb3d8f966"
+    },
+    "chapter.chapter_2.title": {
+      "text": "Condition checks",
+      "source_hash": "sha256:627c3c0b0dd87bcd44008b6f2567c094595fdf38b2ea501957d3bfeb864eaddf"
+    },
+    "chapter.chapter_3.title": {
+      "text": "Finale",
+      "source_hash": "sha256:8db00b37129f447952e937d8dc10702e7b933b8d649f35120b354a461504c6fd"
+    },
+    "death.death_scene.text": {
+      "text": "💀 You died.",
+      "source_hash": "sha256:73df89f79ba84e7963210b64e3b2a140b80df0da8f98d4d3233d310747c19dbd"
+    },
+    "scene.chapter_end_1.choice.c0001.text": {
+      "text": "Continue",
+      "source_hash": "sha256:a42aee58d60a7d2a2fa9c112cea5dd62ba3b4c6ea05610a8a671ccb0c4da558d"
+    },
+    "scene.chapter_end_1.text": {
+      "text": "End of chapter one. Leaving this scene requires 1 step — a regular one-shot gate: passed once and no longer blocks this playthrough.",
+      "source_hash": "sha256:7929bc288dff24aab642d23d2dde3f31740b778942255faa4d08b968cb09ddc8"
+    },
+    "scene.chapter_end_2.choice.c0001.text": {
+      "text": "Continue",
+      "source_hash": "sha256:a42aee58d60a7d2a2fa9c112cea5dd62ba3b4c6ea05610a8a671ccb0c4da558d"
+    },
+    "scene.chapter_end_2.text": {
+      "text": "End of chapter two. Leaving this scene requires 1 step — the same one-shot gate as at the end of chapter 1.",
+      "source_hash": "sha256:3ef41c69dd289bae6fc039ba47588c5a8dbe696430226f9a73e52f84c21b9bba"
+    },
+    "scene.conditions_advanced_test.choice.c0001.text": {
+      "text": "&& : flag + comparison",
+      "source_hash": "sha256:8ac6b5da53c31ae31f963cdbe7cddd9a09af75f81d7081ba9c5c3cf20270729f"
+    },
+    "scene.conditions_advanced_test.choice.c0002.text": {
+      "text": "|| : two flags",
+      "source_hash": "sha256:d546f5bfa531b9ee00496801d34c2fff927871acd2e8c42a59ab111f35957783"
+    },
+    "scene.conditions_advanced_test.choice.c0003.text": {
+      "text": "! : flag negation",
+      "source_hash": "sha256:9c7c0bb723ed630b84f8edc24fc37ba75df9c9d0b74b70917421b78609a90a95"
+    },
+    "scene.conditions_advanced_test.choice.c0004.text": {
+      "text": "in : range",
+      "source_hash": "sha256:9db593592a967a9257c57bec4432a0ee93687f534c883c4f3183c427fc1f3ccf"
+    },
+    "scene.conditions_advanced_test.choice.c0005.text": {
+      "text": "!(...) : group negation",
+      "source_hash": "sha256:fd5db55654137dc8dd97b7db8083550010f686cbc8b23a32fa28a43f8501bee0"
+    },
+    "scene.conditions_advanced_test.choice.c0006.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.conditions_advanced_test.text": {
+      "text": "Compound conditions demo: &&, ||, !, in. Each button below is a valid condition in the new syntax. If the condition is not met, the button is unavailable; in the current reader it is hidden and will become visible but disabled in N4.",
+      "source_hash": "sha256:ae8a05a46edffc06b069e7d4bde738732bcf2927f1ee2bba81f334a2320d5dff"
+    },
+    "scene.conditions_test.choice.c0001.text": {
+      "text": "Only if health >= 50",
+      "source_hash": "sha256:c620ecd021c06cf2a803a950f0d85292800a28f4c1271627133165aac8f46025"
+    },
+    "scene.conditions_test.choice.c0002.text": {
+      "text": "Only if health < 50",
+      "source_hash": "sha256:54d03ecc4e5afa9a5ff485d36241b9e1377379b08e6f3e6d025941e14fb69464"
+    },
+    "scene.conditions_test.choice.c0003.text": {
+      "text": "Only if you have a sword",
+      "source_hash": "sha256:e0ebbb6a35a100126700855ccf9492cf9c8cb419ce3a3670975c54adc12ddb92"
+    },
+    "scene.conditions_test.choice.c0004.text": {
+      "text": "Continue",
+      "source_hash": "sha256:a42aee58d60a7d2a2fa9c112cea5dd62ba3b4c6ea05610a8a671ccb0c4da558d"
+    },
+    "scene.conditions_test.choice.c0005.text": {
+      "text": "To the finale (cross-chapter demo)",
+      "source_hash": "sha256:738a7a5654ea806fa251411a740c95e39ba09b3b00e67b42c0530fc28d260a75"
+    },
+    "scene.conditions_test.choice.c0006.text": {
+      "text": "Compound conditions (demo)",
+      "source_hash": "sha256:cfd8de288ba57b19608e5c8deba5bb36b6d88291979aac95f94074d49f1a1d60"
+    },
+    "scene.conditions_test.text": {
+      "text": "This scene tests conditions. One option demonstrates a cross-chapter transition: you can jump straight to the final chapter, bypassing the gate at the end of chapter 2 (1 step).",
+      "source_hash": "sha256:bfc390078f7892123840327c9afdd25645a3e7fdadcdc1755799724a62d7de39"
+    },
+    "scene.final.text": {
+      "text": "Congratulations! You passed all tests.",
+      "source_hash": "sha256:c235a50b86b17747f9364afe2e9f6f03b741e5b269d44885c5aa37eb1770a268"
+    },
+    "scene.gate_test.choice.c0001.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.gate_test.text": {
+      "text": "Per-visit step gate demo (gate_repeatable: true): leaving this scene requires 1 step, and each entry requires 1 step again. It models a path between locations — going there and back requires traversing it twice. Take 1 step (walk with your phone) and the Back button becomes available. For comparison, the gates at chapter_end_1 and chapter_end_2 are one-shot: once passed, they no longer block.",
+      "source_hash": "sha256:004cc5a86ec36cad0a1253bc3777299f5f5b8b9f36bbbc5e3b5d9262f5c04928"
+    },
+    "scene.has_item_test.choice.c0001.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.has_item_test.text": {
+      "text": "You got here because you have a sword.",
+      "source_hash": "sha256:4d0024585d3524aa676088765e05886855c3f0da09e5f17768d80004c88f4f2b"
+    },
+    "scene.has_sword_node.choice.c0001.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.has_sword_node.text": {
+      "text": "You have a sword.",
+      "source_hash": "sha256:9246ba18b337eca91657697a0d10f6a55619cfa3ce0e77cbbc71d789835bea95"
+    },
+    "scene.health_test.choice.c0001.text": {
+      "text": "Eat a fly agaric (-30 health)",
+      "source_hash": "sha256:b175378022c8791631c67e87bd96554f5b24d2f68a5a8ab7e47cf073d48f1b15"
+    },
+    "scene.health_test.choice.c0002.text": {
+      "text": "Drink medicine (+50 health)",
+      "source_hash": "sha256:858df3c85357ecd638b102912548543eba1a32d9e34f53a529883f54a1edb6df"
+    },
+    "scene.health_test.choice.c0003.text": {
+      "text": "Drink a potion via the drink_potion subroutine (+25 health, -1 potion)",
+      "source_hash": "sha256:48c18b1897805ec8c8c08c2ebaaab3f62083bca85be6df2afd2cc2373bb69c09"
+    },
+    "scene.health_test.choice.c0004.text": {
+      "text": "Drink a double potion via the drink_potion_strong subroutine (+50 health, -2 potions)",
+      "source_hash": "sha256:98eaaa9b650546fc9068102d7017333c3312acf5ac6f5c652fd172e7f06aaa4d"
+    },
+    "scene.health_test.choice.c0005.text": {
+      "text": "Take a slipper hit (-999 damage)",
+      "source_hash": "sha256:304c94b96b9ad6967f423fe615be48eb5a7638f4ae60fa16c909f2f4a3ece6f4"
+    },
+    "scene.health_test.choice.c0006.text": {
+      "text": "Rest via the rest template (+5 stamina)",
+      "source_hash": "sha256:207767ae29e9d4bcb5514f906d6dabbad8d886ebb20fcdff27c33b5532f95330"
+    },
+    "scene.health_test.choice.c0007.text": {
+      "text": "Go to the merge point merge_test",
+      "source_hash": "sha256:2b7b22fb0165028e2aa3fd752f7cf6f80897ecc263a907d56161f31f1c310606"
+    },
+    "scene.health_test.choice.c0008.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.health_test.text": {
+      "text": "Here you can watch the health HUD or test death.",
+      "source_hash": "sha256:b43770b3b3b1a8b49e88e37713bf29b4a86ac5fa9034efaf253961dc596a7ac3"
+    },
+    "scene.healthy.choice.c0001.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.healthy.text": {
+      "text": "Your health >= 50.",
+      "source_hash": "sha256:8dcaa6780dd79ea20e98567e5c75df55f6e182df01ca8563ed8e8d4c9a6356de"
+    },
+    "scene.items_test.choice.c0001.text": {
+      "text": "Drop a potion (-1)",
+      "source_hash": "sha256:403cdc9a8f7909806e9f3a2b426f0575ad0a911d9e319ce31ebfa35a87d20f78"
+    },
+    "scene.items_test.choice.c0002.text": {
+      "text": "Add a potion (+1)",
+      "source_hash": "sha256:0b23502799a1dacb9cf24a5c792e92a5e7fa43b9be7cac514c6f6dc4d2a7c897"
+    },
+    "scene.items_test.choice.c0003.text": {
+      "text": "Drink a potion via the drink_potion subroutine (+25 health, -1 potion)",
+      "source_hash": "sha256:48c18b1897805ec8c8c08c2ebaaab3f62083bca85be6df2afd2cc2373bb69c09"
+    },
+    "scene.items_test.choice.c0004.text": {
+      "text": "Regular choice: open the potion set (condition potion >= 2)",
+      "source_hash": "sha256:c84c3cd78b0ad554ab3c5cc8e6dfc718e3f000c892b6336cf655c160a4a2d93b"
+    },
+    "scene.items_test.choice.c0005.text": {
+      "text": "Go to the merge point merge_test",
+      "source_hash": "sha256:2b7b22fb0165028e2aa3fd752f7cf6f80897ecc263a907d56161f31f1c310606"
+    },
+    "scene.items_test.choice.c0006.text": {
+      "text": "Rest via the rest template (+5 health)",
+      "source_hash": "sha256:5e67a8dc4d1e730936c546899b46e4ee2b583ec19d7ad6b9834ceedee098bc00"
+    },
+    "scene.items_test.choice.c0007.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.items_test.text": {
+      "text": "Here you can check the backpack.",
+      "source_hash": "sha256:44d6ee29f574d6ed8083dfd07ecd39c1ae427bafa616ef7b93ebbaa28e1fd358"
+    },
+    "scene.journal_test.choice.c0001.text": {
+      "text": "Start the quest",
+      "source_hash": "sha256:991b2287e009582577f79b9fdc956dd9f8f5fb9073129ee022eef413e70973f6"
+    },
+    "scene.journal_test.choice.c0002.text": {
+      "text": "Complete the quest",
+      "source_hash": "sha256:73d0b127379ad31a3e5af7a608afd9cde03f6948fc791c443ccc85b1c9e90837"
+    },
+    "scene.journal_test.choice.c0003.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.journal_test.text": {
+      "text": "Here you can check the journal.",
+      "source_hash": "sha256:ba79dd7582eb059a92484953427b4a480b7ffdcd21d5100ba1cf9ed887c8e535"
+    },
+    "scene.merge_test.choice.c0001.text": {
+      "text": "Back to start",
+      "source_hash": "sha256:5af1a144318007e84f5926b69dfcaebf020cfcf92d00714897e3c3908190d82f"
+    },
+    "scene.merge_test.text": {
+      "text": "You came here from the health test or the items test. This is an explicit merge point: both branches converge in this scene.",
+      "source_hash": "sha256:3c442778ff0de41dbc6c869bfd5d9764ad65934285547a5a75477df77721b717"
+    },
+    "scene.start.choice.c0001.text": {
+      "text": "Check health",
+      "source_hash": "sha256:7809b3a13b78f54c19281056a595b07ae929cd8a2badc997a6616c48b6567490"
+    },
+    "scene.start.choice.c0002.text": {
+      "text": "Rest via the rest template (+5 health)",
+      "source_hash": "sha256:5e67a8dc4d1e730936c546899b46e4ee2b583ec19d7ad6b9834ceedee098bc00"
+    },
+    "scene.start.choice.c0003.text": {
+      "text": "Check inventory",
+      "source_hash": "sha256:cc233fc0958957590ad1881bf1d83a01b6f6cce32258a18abaf29b7046e26fe6"
+    },
+    "scene.start.choice.c0004.text": {
+      "text": "Check journal",
+      "source_hash": "sha256:ae3ca0505ecbf3fc434020156cdb4238d3d0c7b3a4515f2754d56fc8d8c03762"
+    },
+    "scene.start.choice.c0005.text": {
+      "text": "Check condition (sword required)",
+      "source_hash": "sha256:c06b9f17873887733acccd130b53f3509ba8399a370735fd36d56b1cd8ad3a83"
+    },
+    "scene.start.choice.c0006.text": {
+      "text": "Go to the end of the chapter",
+      "source_hash": "sha256:49181b735c3fd622d81e0e2ae764d49284aa00c999af7328a401d302dd7127a1"
+    },
+    "scene.start.choice.c0007.text": {
+      "text": "Compound conditions",
+      "source_hash": "sha256:35166c4d39fbf47791dc0f465e327e39f3e283222a56581500a030a9a0e0b244"
+    },
+    "scene.start.choice.c0008.text": {
+      "text": "Step gate test",
+      "source_hash": "sha256:2cd38277be86f4880cdcb41608b57d8744185c5c4be1ed643370183af7f7a630"
+    },
+    "scene.start.text": {
+      "text": "Welcome to the test adventure. It demonstrates the rest template, the drink_potion and drink_potion_strong subroutines, the merge_test merge point, and regular choices with conditions.",
+      "source_hash": "sha256:fd38c444dba6651d9b520dd24f78d0d943ece0d90caa34f78ebd35e38d21d7ab"
+    },
+    "scene.unhealthy.choice.c0001.text": {
+      "text": "Back",
+      "source_hash": "sha256:1a9fb1f3cf8e189a74acd6849678ed4bdf80fde41ed2f9c35a85550b0e3586fa"
+    },
+    "scene.unhealthy.text": {
+      "text": "Your health < 50.",
+      "source_hash": "sha256:1ddaf3c4e6165d0cdc5272e75bba13fe250b7f8d8b4c24cee20d7c997930af6e"
+    },
+    "tag.health.display_name": {
+      "text": "Health",
+      "source_hash": "sha256:0cc21de8b815b7c6e4ccd7c1eed0fbd5d685e0e7d58ab8bc81be6f5f05ba92a6"
+    },
+    "tag.hidden_secret.display_name": {
+      "text": "Hidden secret",
+      "source_hash": "sha256:292da881f75ffbf1e7e82263aeb2418fbf62944e41a14a24b515d8f2eac1c46a"
+    },
+    "tag.initial_flag.display_name": {
+      "text": "It all began",
+      "source_hash": "sha256:1c5a406144152ae1b93631b282cf36dbdca9eb17e5bcb97e9169ca4684f64c31"
+    },
+    "tag.knows_secret.display_name": {
+      "text": "Knows the secret",
+      "source_hash": "sha256:614a7c45f61f57da626e73d12eb011c7c59a28450205ce1dc01f03c95685bfce"
+    },
+    "tag.mana.display_name": {
+      "text": "Mana",
+      "source_hash": "sha256:c73618fdf471767dcd252e01fef9045811e48b5a0d83601d721eb56bb73a3ddb"
+    },
+    "tag.potion.display_name": {
+      "text": "Potion",
+      "source_hash": "sha256:02af6a7bc599b84ba907778b0e0aff6def7e3702858759e724ca20f65f45de2b"
+    },
+    "tag.quest_completed.display_name": {
+      "text": "Quest completed",
+      "source_hash": "sha256:6e836e35fce0f0c492d3deb60631804abc4e4fd954073753e91865ed06de6bf4"
+    },
+    "tag.quest_started.display_name": {
+      "text": "Quest started",
+      "source_hash": "sha256:9113cd3171d9e9f9ad18f34ac1fa0eb01569ed9b0fda6f976fe0ead48a8da5e1"
+    },
+    "tag.stamina.display_name": {
+      "text": "Stamina",
+      "source_hash": "sha256:ae6095289e2772ef9eaa939698c068d1b5fa53de8ff461c409bfa09ef5c5414f"
+    },
+    "tag.sword.display_name": {
+      "text": "Rusty sword",
+      "source_hash": "sha256:bd17cf0419d37482f7149b85b687b05a1a919903c68191f6a768d296e9859284"
+    },
+    "tag.visited_forest.display_name": {
+      "text": "Visited the forest",
+      "source_hash": "sha256:2b83814a4fbdcb74117f5c7d14cc8fbda9b4debccc8c936b60c585ef27ea6f01"
+    }
+  }
+}

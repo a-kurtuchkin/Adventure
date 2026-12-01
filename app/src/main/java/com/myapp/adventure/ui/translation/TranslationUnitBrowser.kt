@@ -78,128 +78,57 @@ internal fun TranslationUnitBrowser(
     twoPane: Boolean = false,
     onTwoPaneChange: (Boolean) -> Unit = {},
 ) {
-    var filterExpanded by remember { mutableStateOf(false) }
     var pendingRemoveOrphan by remember { mutableStateOf<String?>(null) }
     val session = state.session ?: return
     val selected = state.selectedUnit
-    val searchDescription = stringResource(R.string.translation_search_content_desc)
-    val filterDescription = stringResource(
-        R.string.translation_filter_content_desc_fmt,
-        filterLabel(state.filter),
-    )
     val twoPaneDescription = stringResource(R.string.translation_two_pane_content_desc)
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChange,
-                placeholder = { Text(stringResource(R.string.translation_search_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { contentDescription = searchDescription },
-            )
-            OutlinedButton(
-                onClick = { filterExpanded = true },
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .semantics { contentDescription = filterDescription },
-            ) {
-                Text(filterLabel(state.filter))
-            }
-            DropdownMenu(
-                expanded = filterExpanded,
-                onDismissRequest = { filterExpanded = false },
-            ) {
-                TranslationUnitFilter.entries.forEach { filter ->
-                    DropdownMenuItem(
-                        text = { Text(filterLabel(filter)) },
-                        onClick = {
-                            filterExpanded = false
-                            onFilterChange(filter)
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val wide = maxWidth >= 720.dp
+        if (wide && twoPane) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.translation_two_pane),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = twoPane,
+                        onCheckedChange = onTwoPaneChange,
+                        modifier = Modifier.semantics {
+                            contentDescription = twoPaneDescription
                         },
                     )
                 }
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(
-                    R.string.translation_editor_progress_fmt,
-                    session.progress.current,
-                    session.progress.total,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(
-                onClick = onNextUntranslated,
-                enabled = !isUpdating &&
-                    session.units.any {
-                        it.status == CatalogEntryStatus.MISSING ||
-                            it.status == CatalogEntryStatus.EMPTY
-                    },
-            ) {
-                Text(stringResource(R.string.translation_next_untranslated))
-            }
-        }
-
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        ) {
-            val wide = maxWidth >= 720.dp
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (wide) {
-                    Row(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                ) {
+                    TranslationSearchResults(
+                        state = state,
+                        isUpdating = isUpdating,
+                        onQueryChange = onQueryChange,
+                        onFilterChange = onFilterChange,
+                        onNextUntranslated = onNextUntranslated,
+                        onSelectUnit = onSelectUnit,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.translation_two_pane),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(
-                            checked = twoPane,
-                            onCheckedChange = onTwoPaneChange,
-                            modifier = Modifier.semantics {
-                                contentDescription = twoPaneDescription
-                            },
-                        )
-                    }
-                }
-
-                if (wide && twoPane) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    ) {
-                        TranslationUnitList(
-                            units = state.visibleUnits,
-                            selectedId = selected?.id,
-                            onSelect = onSelectUnit,
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(end = 8.dp),
+                    )
+                    selected?.let { unit ->
+                        Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
-                                .padding(end = 8.dp),
-                        )
-                        selected?.let { unit ->
+                                .fillMaxHeight(),
+                        ) {
                             TranslationUnitDetail(
                                 unit = unit,
                                 isUpdating = isUpdating,
@@ -207,28 +136,59 @@ internal fun TranslationUnitBrowser(
                                 canRemoveOrphan = !isUpdating &&
                                     unit.status == CatalogEntryStatus.ORPHAN,
                                 onTargetChange = onTargetChange,
-                                onPrevious = onPrevious,
-                                onNext = onNext,
-                                onUndo = onUndo,
-                                onJumpToScene = onJumpToScene,
                                 onTranslate = onTranslate,
                                 onHelp = onHelp,
                                 translateAvailable = translateAvailable,
                                 onRemoveOrphan = { pendingRemoveOrphan = unit.id },
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                            )
+                            TranslationUnitNavigation(
+                                unit = unit,
+                                isUpdating = isUpdating,
+                                canUndo = state.canUndo,
+                                onPrevious = onPrevious,
+                                onNext = onNext,
+                                onUndo = onUndo,
+                                onJumpToScene = onJumpToScene,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
-                } else {
-                    TranslationUnitList(
-                        units = state.visibleUnits,
-                        selectedId = selected?.id,
-                        onSelect = onSelectUnit,
-                        modifier = Modifier.weight(1f),
-                    )
-                    selected?.let { unit ->
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (wide) {
+                    item(key = "two-pane") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.translation_two_pane),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = twoPane,
+                                onCheckedChange = onTwoPaneChange,
+                                modifier = Modifier.semantics {
+                                    contentDescription = twoPaneDescription
+                                },
+                            )
+                        }
+                    }
+                }
+
+                selected?.let { unit ->
+                    item(key = "detail") {
                         TranslationUnitDetail(
                             unit = unit,
                             isUpdating = isUpdating,
@@ -236,21 +196,66 @@ internal fun TranslationUnitBrowser(
                             canRemoveOrphan = !isUpdating &&
                                 unit.status == CatalogEntryStatus.ORPHAN,
                             onTargetChange = onTargetChange,
-                            onPrevious = onPrevious,
-                            onNext = onNext,
-                            onUndo = onUndo,
-                            onJumpToScene = onJumpToScene,
                             onTranslate = onTranslate,
                             onHelp = onHelp,
                             translateAvailable = translateAvailable,
                             onRemoveOrphan = { pendingRemoveOrphan = unit.id },
-                            modifier = Modifier.heightIn(max = 360.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            enableInternalScroll = false,
+                        )
+                    }
+                    item(key = "navigation") {
+                        TranslationUnitNavigation(
+                            unit = unit,
+                            isUpdating = isUpdating,
+                            canUndo = state.canUndo,
+                            onPrevious = onPrevious,
+                            onNext = onNext,
+                            onUndo = onUndo,
+                            onJumpToScene = onJumpToScene,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
+                item(key = "search") {
+                    TranslationSearchControls(
+                        state = state,
+                        onQueryChange = onQueryChange,
+                        onFilterChange = onFilterChange,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                item(key = "progress") {
+                    TranslationSearchProgress(
+                        state = state,
+                        isUpdating = isUpdating,
+                        onNextUntranslated = onNextUntranslated,
+                    )
+                }
+
+                if (state.visibleUnits.isEmpty()) {
+                    item(key = "empty") {
+                        Text(
+                            text = stringResource(R.string.translation_units_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 24.dp),
+                        )
+                    }
+                } else {
+                    items(state.visibleUnits, key = { it.id }) { unit ->
+                        TranslationUnitRow(
+                            unit = unit,
+                            selected = unit.id == selected?.id,
+                            onClick = { onSelectUnit(unit.id) },
                         )
                     }
                 }
             }
         }
     }
+
 
     pendingRemoveOrphan?.let { unitId ->
         AlertDialog(
@@ -274,6 +279,123 @@ internal fun TranslationUnitBrowser(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun TranslationSearchResults(
+    state: TranslationEditorUiState,
+    isUpdating: Boolean,
+    onQueryChange: (String) -> Unit,
+    onFilterChange: (TranslationUnitFilter) -> Unit,
+    onNextUntranslated: () -> Unit,
+    onSelectUnit: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        TranslationSearchControls(
+            state = state,
+            onQueryChange = onQueryChange,
+            onFilterChange = onFilterChange,
+        )
+        TranslationSearchProgress(
+            state = state,
+            isUpdating = isUpdating,
+            onNextUntranslated = onNextUntranslated,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        TranslationUnitList(
+            units = state.visibleUnits,
+            selectedId = state.selectedUnit?.id,
+            onSelect = onSelectUnit,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun TranslationSearchControls(
+    state: TranslationEditorUiState,
+    onQueryChange: (String) -> Unit,
+    onFilterChange: (TranslationUnitFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var filterExpanded by remember { mutableStateOf(false) }
+    val searchDescription = stringResource(R.string.translation_search_content_desc)
+    val filterDescription = stringResource(
+        R.string.translation_filter_content_desc_fmt,
+        filterLabel(state.filter),
+    )
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedTextField(
+            value = state.query,
+            onValueChange = onQueryChange,
+            placeholder = { Text(stringResource(R.string.translation_search_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            modifier = Modifier
+                .weight(1f)
+                .semantics { contentDescription = searchDescription },
+        )
+        OutlinedButton(
+            onClick = { filterExpanded = true },
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .semantics { contentDescription = filterDescription },
+        ) {
+            Text(filterLabel(state.filter))
+        }
+        DropdownMenu(
+            expanded = filterExpanded,
+            onDismissRequest = { filterExpanded = false },
+        ) {
+            TranslationUnitFilter.entries.forEach { filter ->
+                DropdownMenuItem(
+                    text = { Text(filterLabel(filter)) },
+                    onClick = {
+                        filterExpanded = false
+                        onFilterChange(filter)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranslationSearchProgress(
+    state: TranslationEditorUiState,
+    isUpdating: Boolean,
+    onNextUntranslated: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val session = state.session ?: return
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(
+                R.string.translation_editor_progress_fmt,
+                session.progress.current,
+                session.progress.total,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            onClick = onNextUntranslated,
+            enabled = !isUpdating &&
+                session.units.any {
+                    it.status == CatalogEntryStatus.MISSING ||
+                        it.status == CatalogEntryStatus.EMPTY
+                },
+        ) {
+            Text(stringResource(R.string.translation_next_untranslated))
+        }
     }
 }
 
@@ -364,15 +486,12 @@ private fun TranslationUnitDetail(
     canUndo: Boolean,
     canRemoveOrphan: Boolean,
     onTargetChange: (String) -> Unit,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onUndo: () -> Unit,
-    onJumpToScene: (String) -> Unit,
     onTranslate: (TranslationUnit) -> Unit,
     onHelp: () -> Unit,
     translateAvailable: Boolean,
     onRemoveOrphan: () -> Unit,
     modifier: Modifier = Modifier,
+    enableInternalScroll: Boolean = true,
 ) {
     val context = LocalContext.current
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -381,7 +500,6 @@ private fun TranslationUnitDetail(
     }
     val targetText = unit.translationText.orEmpty()
     val editable = unit.status != CatalogEntryStatus.ORPHAN
-    val targetSceneId = unit.context.sceneId ?: unit.context.deathSceneId
     val placeholders = PlaceholderValidator.validate(
         unit.sourceText.orEmpty(),
         targetText,
@@ -395,15 +513,18 @@ private fun TranslationUnitDetail(
     val copyTranslationDescription = stringResource(R.string.translation_copy_translation)
     val targetDescription = stringResource(R.string.translation_detail_translation)
     val helpDescription = stringResource(R.string.translation_help_title)
+    val baseModifier = modifier
+        .fillMaxWidth()
+        .background(
+            MaterialTheme.colorScheme.surfaceVariant,
+            RoundedCornerShape(8.dp),
+        )
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant,
-                RoundedCornerShape(8.dp),
-            )
-            .verticalScroll(rememberScrollState())
-            .padding(12.dp),
+        modifier = if (enableInternalScroll) {
+            baseModifier.verticalScroll(rememberScrollState()).padding(12.dp)
+        } else {
+            baseModifier.padding(12.dp)
+        },
     ) {
         contextLabel(unit.context)?.let { context ->
             Text(
@@ -544,26 +665,40 @@ private fun TranslationUnitDetail(
                 }
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onPrevious, enabled = !isUpdating) {
-                Text(stringResource(R.string.translation_previous))
-            }
-            TextButton(onClick = onNext, enabled = !isUpdating) {
-                Text(stringResource(R.string.translation_next))
-            }
-            TextButton(onClick = onUndo, enabled = !isUpdating && canUndo) {
-                Text(stringResource(R.string.translation_undo))
-            }
-            if (targetSceneId != null) {
-                TextButton(
-                    onClick = { onJumpToScene(targetSceneId) },
-                    enabled = !isUpdating,
-                ) {
-                    Text(stringResource(R.string.translation_jump_to_scene))
-                }
+    }
+}
+
+@Composable
+private fun TranslationUnitNavigation(
+    unit: TranslationUnit,
+    isUpdating: Boolean,
+    canUndo: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onUndo: () -> Unit,
+    onJumpToScene: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val targetSceneId = unit.context.sceneId ?: unit.context.deathSceneId
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = onPrevious, enabled = !isUpdating) {
+            Text(stringResource(R.string.translation_previous))
+        }
+        TextButton(onClick = onNext, enabled = !isUpdating) {
+            Text(stringResource(R.string.translation_next))
+        }
+        TextButton(onClick = onUndo, enabled = !isUpdating && canUndo) {
+            Text(stringResource(R.string.translation_undo))
+        }
+        if (targetSceneId != null) {
+            TextButton(
+                onClick = { onJumpToScene(targetSceneId) },
+                enabled = !isUpdating,
+            ) {
+                Text(stringResource(R.string.translation_jump_to_scene))
             }
         }
     }

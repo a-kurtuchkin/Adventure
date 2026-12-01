@@ -69,8 +69,12 @@ class AdventureDetailsViewModelTest {
                 locale = "en",
                 entries = mapOf(
                     "adventure.title" to CatalogEntry(
-                        "Title",
+                        "Titre",
                         LocalizationHash.sourceHash("Title"),
+                    ),
+                    "adventure.description" to CatalogEntry(
+                        "Description traduite",
+                        LocalizationHash.sourceHash("Description"),
                     ),
                 ),
             ),
@@ -101,7 +105,9 @@ class AdventureDetailsViewModelTest {
         }
         requireNotNull(loaded.adventure)
         val options = requireNotNull(loaded.languageOptions)
-        assertEquals(3, options.options.size)
+        assertEquals(4, options.options.size)
+        assertEquals("Titre", loaded.displayTitle)
+        assertEquals("Description traduite", loaded.displayDescription)
 
         viewModel.selectLanguage(ContentLanguageSelection.Locale("en"))
 
@@ -123,6 +129,7 @@ class AdventureDetailsViewModelTest {
 
     private fun quest(): Adventure = Adventure(
         title = "Title",
+        description = "Description",
         startScene = "start",
         chapters = listOf(
             Chapter(

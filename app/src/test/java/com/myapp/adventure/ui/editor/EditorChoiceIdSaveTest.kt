@@ -294,6 +294,57 @@ class EditorChoiceIdSaveTest {
     }
 
     @Test
+    fun compoundConditionsDoNotCreateTags() {
+        val editor = AdventureEditorViewModel(application)
+        editor.title = "Tags"
+        editor.scenes.add(
+            EditorScene(
+                uid = "scene-uid",
+                id = "start",
+                idIsAuto = false,
+                title = "Start",
+                choices = mutableListOf(
+                    EditorChoice(
+                        uid = "simple",
+                        id = "c0001",
+                        text = "A",
+                        nextSceneId = "start",
+                        conditionTag = "has_quest_started",
+                    ),
+                    EditorChoice(
+                        uid = "negated",
+                        id = "c0002",
+                        text = "B",
+                        nextSceneId = "start",
+                        conditionTag = "!has_quest_completed",
+                    ),
+                    EditorChoice(
+                        uid = "compound",
+                        id = "c0003",
+                        text = "C",
+                        nextSceneId = "start",
+                        conditionTag = "has_compound_flag && has_other_flag",
+                    ),
+                    EditorChoice(
+                        uid = "alternative",
+                        id = "c0004",
+                        text = "D",
+                        nextSceneId = "start",
+                        conditionTag = "has_other_flag || has_quest_started",
+                    ),
+                ),
+            ),
+        )
+
+        val adventure = editor.buildAdventure()
+
+        assertEquals(
+            listOf("quest_started", "quest_completed"),
+            adventure.tags.orEmpty().map { it.name },
+        )
+    }
+
+    @Test
     fun frozenIdsRejectRenameUntilExplicitlySet() {
         val editor = AdventureEditorViewModel(application)
         val scene = EditorScene(id = "", idIsAuto = true, title = "Start")

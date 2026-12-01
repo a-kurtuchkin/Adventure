@@ -1,6 +1,10 @@
 package com.myapp.adventure.data
 
 import com.google.gson.Gson
+import com.myapp.adventure.engine.i18n.StringId
+import com.myapp.adventure.localization.CatalogLoadResult
+import com.myapp.adventure.localization.LocalizationCatalogJson
+import com.myapp.adventure.localization.LocalizationHash
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -84,6 +88,56 @@ class TestAdventureEditorDataTest {
         val ids = choices.mapNotNull { it.call?.subroutineId }.toSet()
         assertTrue(ids.contains("drink_potion"))
         assertTrue(ids.contains("drink_potion_strong"))
+    }
+
+    @Test
+    fun englishCatalogMatchesStableChoiceIdsAndSourceHashes() {
+        val adventure = sample()
+        val catalogFile = listOf(
+            File("src/main/res/raw/test_adventure_en.json"),
+            File("app/src/main/res/raw/test_adventure_en.json"),
+        ).firstOrNull { it.exists() }
+            ?: error("test_adventure_en.json not found")
+        val catalog = (LocalizationCatalogJson.decode(
+            catalogFile.readText(),
+            "en",
+            "ru",
+        ) as CatalogLoadResult.Loaded).catalog
+
+        val expected = linkedMapOf<String, String>()
+        expected[StringId.adventureTitle().value] = adventure.title
+        expected[StringId.adventureDescription().value] = adventure.description
+        for (chapter in adventure.chapters.orEmpty()) {
+            expected[StringId.chapterTitle(chapter.id).value] = chapter.title
+            for (scene in chapter.scenes.orEmpty()) {
+                expected[StringId.sceneText(scene.id).value] = scene.text
+                val choiceIds = mutableSetOf<String>()
+                for (choice in scene.choices.orEmpty()) {
+                    val choiceId = choice.id
+                        ?: error("choice without stable id in ${scene.id}")
+                    assertTrue(isValidChoiceId(choiceId))
+                    assertTrue(choiceIds.add(choiceId))
+                    expected[
+                        StringId.choiceText(scene.id, choiceId).value
+                    ] = choice.text
+                }
+            }
+        }
+        adventure.deathScene?.let { death ->
+            expected[StringId.deathText(death.id).value] = death.text
+        }
+        for (tag in adventure.tags.orEmpty()) {
+            expected[StringId.tagDisplayName(tag.name).value] = tag.displayName
+        }
+
+        assertEquals(expected.keys, catalog.entries.keys)
+        for ((key, sourceText) in expected) {
+            assertEquals(
+                key,
+                LocalizationHash.sourceHash(sourceText),
+                catalog.entries.getValue(key).sourceHash,
+            )
+        }
     }
 
     @Test

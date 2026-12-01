@@ -6,21 +6,28 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +41,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,12 +53,15 @@ import com.myapp.adventure.localization.LocalizationLocale
 import com.myapp.adventure.localization.ProcessTextHelper
 import com.myapp.adventure.localization.TranslationUnit
 import com.myapp.adventure.localization.XliffExporter
+import com.myapp.adventure.ui.GlobalMenuButton
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TranslationEditorScreen(
     onBack: () -> Unit,
     onJumpToScene: (String) -> Unit = {},
+    onFreezeConfirmed: () -> Boolean,
     viewModel: TranslationEditorViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -63,6 +76,7 @@ fun TranslationEditorScreen(
     var showRemoveDialog by rememberSaveable { mutableStateOf(false) }
     var showLeaveDialog by rememberSaveable { mutableStateOf(false) }
     var showHelpDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguagesSheet by rememberSaveable { mutableStateOf(false) }
     var showReplaceDialog by rememberSaveable { mutableStateOf(false) }
     var pendingJumpSceneId by rememberSaveable { mutableStateOf<String?>(null) }
     var translateUnitId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -146,42 +160,24 @@ fun TranslationEditorScreen(
         requestLeave()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(16.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = { requestLeave() }) {
-                Text(stringResource(R.string.action_back))
-            }
-            Text(
-                text = stringResource(R.string.translation_editor_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp),
-            )
-            TextButton(
-                onClick = {
-                    val session = state.session ?: return@TextButton
-                    scope.launch {
-                        if (viewModel.flushEdits()) {
-                            exportLauncher.launch(XliffExporter.fileName(session))
+    Scaffold(
+        topBar = {
+            TranslationEditorTopBar(
+                onBack = { requestLeave() },
+                exportEnabled = state.session != null && !state.isUpdating,
+                importEnabled = state.session != null && !state.isUpdating,
+                onLanguages = { showLanguagesSheet = true },
+                onExport = {
+                    val session = state.session
+                    if (session != null) {
+                        scope.launch {
+                            if (viewModel.flushEdits()) {
+                                exportLauncher.launch(XliffExporter.fileName(session))
+                            }
                         }
                     }
                 },
-                enabled = state.session != null && !state.isUpdating,
-            ) {
-                Text(stringResource(R.string.translation_export))
-            }
-            TextButton(
-                onClick = {
+                onImport = {
                     importLauncher.launch(
                         arrayOf(
                             "application/xliff+xml",
@@ -190,154 +186,135 @@ fun TranslationEditorScreen(
                         ),
                     )
                 },
-                enabled = state.session != null && !state.isUpdating,
-            ) {
-                Text(stringResource(R.string.translation_import))
-            }
-        }
-
-        when {
-            state.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
+                onHelp = { showHelpDialog = true },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .imePadding(),
+        ) {
+            when {
+                state.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            }
-            state.error != null -> {
-                Text(
-                    text = stringResource(R.string.translation_editor_error),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 24.dp),
-                )
-                TextButton(onClick = viewModel::load) {
-                    Text(stringResource(R.string.translation_editor_retry))
-                }
-            }
-            state.sourceRequired -> {
-                Text(
-                    text = stringResource(R.string.translation_editor_source_required),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 24.dp),
-                )
-                Button(
-                    onClick = ::openSourceDialog,
-                    modifier = Modifier.padding(top = 12.dp),
-                ) {
-                    Text(stringResource(R.string.translation_editor_choose_source))
-                }
-            }
-            else -> {
-                state.sourceLocale?.let { source ->
+                state.error != null -> TranslationEditorSetup {
                     Text(
-                        text = stringResource(
-                            R.string.translation_editor_source_fmt,
-                            displayLanguage(source),
-                        ),
+                        text = stringResource(R.string.translation_editor_error),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 16.dp),
                     )
+                    TextButton(
+                        onClick = viewModel::load,
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.translation_editor_retry))
+                    }
                 }
-
-                if (state.idsFrozen) {
+                state.sourceRequired -> TranslationEditorSetup {
                     Text(
-                        text = stringResource(R.string.translation_editor_frozen),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
+                        text = stringResource(R.string.translation_editor_source_required),
+                        style = MaterialTheme.typography.bodyMedium,
                     )
-                } else {
+                    Button(
+                        onClick = ::openSourceDialog,
+                        modifier = Modifier.padding(top = 12.dp),
+                    ) {
+                        Text(stringResource(R.string.translation_editor_choose_source))
+                    }
+                }
+                !state.idsFrozen -> TranslationEditorSetup {
                     Text(
                         text = stringResource(R.string.translation_editor_freeze_required),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 16.dp),
                     )
                     Button(
                         onClick = { showFreezeDialog = true },
                         enabled = !state.isUpdating,
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = 12.dp),
                     ) {
                         Text(stringResource(R.string.translation_editor_freeze_action))
                     }
                 }
-
-                if (state.targets.isEmpty()) {
+                state.targets.isEmpty() || state.selectedTarget == null ->
+                    TranslationEditorSetup {
+                        Text(
+                            text = stringResource(R.string.translation_editor_no_targets),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Button(
+                            onClick = { showLanguagesSheet = true },
+                            modifier = Modifier.padding(top = 12.dp),
+                        ) {
+                            Text(stringResource(R.string.translation_languages))
+                        }
+                    }
+                state.session != null -> {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        state.message?.let { message ->
+                            Text(
+                                text = messageText(message),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 8.dp,
+                                ),
+                            )
+                        }
+                        TranslationUnitBrowser(
+                            state = state,
+                            isUpdating = state.isUpdating,
+                            onQueryChange = viewModel::setQuery,
+                            onFilterChange = viewModel::setFilter,
+                            onNextUntranslated = viewModel::nextUntranslated,
+                            onSelectUnit = viewModel::selectUnit,
+                            onRemoveOrphan = viewModel::removeOrphan,
+                            onTargetChange = viewModel::updateUnitText,
+                            onPrevious = viewModel::previousUnit,
+                            onNext = viewModel::nextUnit,
+                            onUndo = viewModel::undoUnitText,
+                            onJumpToScene = { sceneId -> requestLeave(sceneId) },
+                            onTranslate = ::requestTranslation,
+                            onHelp = { showHelpDialog = true },
+                            translateAvailable = translateAvailable,
+                            twoPane = twoPane,
+                            onTwoPaneChange = { twoPane = it },
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+                else -> TranslationEditorSetup {
                     Text(
                         text = stringResource(R.string.translation_editor_no_targets),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.translation_editor_target_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 20.dp),
-                    )
-                    TargetSelector(
-                        targets = state.targets,
-                        selected = state.selectedTarget,
-                        enabled = !state.isUpdating,
-                        onSelect = viewModel::selectTarget,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.padding(top = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(
-                        onClick = ::openAddDialog,
-                        enabled = state.idsFrozen && !state.isUpdating,
-                    ) {
-                        Text(stringResource(R.string.translation_editor_add_language))
-                    }
-                    if (state.selectedTarget != null) {
-                        TextButton(
-                            onClick = { showRemoveDialog = true },
-                            enabled = !state.isUpdating,
-                        ) {
-                            Text(stringResource(R.string.translation_editor_remove_language))
-                        }
-                    }
-                }
-
-                state.message?.let { message ->
-                    Text(
-                        text = messageText(message),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                }
-
-                if (state.session != null) {
-                    TranslationUnitBrowser(
-                        state = state,
-                        isUpdating = state.isUpdating,
-                        onQueryChange = viewModel::setQuery,
-                        onFilterChange = viewModel::setFilter,
-                        onNextUntranslated = viewModel::nextUntranslated,
-                        onSelectUnit = viewModel::selectUnit,
-                        onRemoveOrphan = viewModel::removeOrphan,
-                        onTargetChange = viewModel::updateUnitText,
-                        onPrevious = viewModel::previousUnit,
-                        onNext = viewModel::nextUnit,
-                        onUndo = viewModel::undoUnitText,
-                        onJumpToScene = { sceneId -> requestLeave(sceneId) },
-                        onTranslate = ::requestTranslation,
-                        onHelp = { showHelpDialog = true },
-                        translateAvailable = translateAvailable,
-                        twoPane = twoPane,
-                        onTwoPaneChange = { twoPane = it },
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(top = 8.dp),
                     )
                 }
             }
+        }
+    }
+
+    if (showLanguagesSheet) {
+        ModalBottomSheet(onDismissRequest = { showLanguagesSheet = false }) {
+            TranslationLanguagesSheet(
+                state = state,
+                isUpdating = state.isUpdating,
+                onSelectTarget = viewModel::selectTarget,
+                onAddLanguage = ::openAddDialog,
+                onRemoveLanguage = { showRemoveDialog = true },
+                onFreeze = { showFreezeDialog = true },
+                onChooseSource = ::openSourceDialog,
+                onDismiss = { showLanguagesSheet = false },
+            )
         }
     }
 
@@ -372,7 +349,9 @@ fun TranslationEditorScreen(
                 TextButton(
                     onClick = {
                         showFreezeDialog = false
-                        viewModel.freezeIds()
+                        if (onFreezeConfirmed()) {
+                            viewModel.load()
+                        }
                     },
                 ) {
                     Text(stringResource(R.string.translation_editor_freeze_action))
@@ -581,6 +560,225 @@ fun TranslationEditorScreen(
                 }
             },
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TranslationEditorTopBar(
+    onBack: () -> Unit,
+    exportEnabled: Boolean,
+    importEnabled: Boolean,
+    onLanguages: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+    onHelp: () -> Unit,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    val backDescription = stringResource(R.string.action_back)
+    TopAppBar(
+        navigationIcon = {
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.semantics {
+                    contentDescription = backDescription
+                },
+            ) {
+                Text("←")
+            }
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.translation_editor_title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        actions = {
+            Box {
+                TextButton(onClick = { menuExpanded = true }) {
+                    Text(stringResource(R.string.editor_actions))
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.translation_languages)) },
+                        onClick = {
+                            menuExpanded = false
+                            onLanguages()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.translation_export)) },
+                        enabled = exportEnabled,
+                        onClick = {
+                            menuExpanded = false
+                            onExport()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.translation_import)) },
+                        enabled = importEnabled,
+                        onClick = {
+                            menuExpanded = false
+                            onImport()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.translation_help_title)) },
+                        onClick = {
+                            menuExpanded = false
+                            onHelp()
+                        },
+                    )
+                }
+            }
+            GlobalMenuButton()
+        },
+    )
+}
+
+@Composable
+private fun TranslationEditorSetup(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        content = content,
+    )
+}
+
+@Composable
+internal fun TranslationLanguagesSheet(
+    state: TranslationEditorUiState,
+    isUpdating: Boolean,
+    onSelectTarget: (String) -> Unit,
+    onAddLanguage: () -> Unit,
+    onRemoveLanguage: () -> Unit,
+    onFreeze: () -> Unit,
+    onChooseSource: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.translation_languages),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+
+        val source = state.sourceLocale
+        if (source == null) {
+            Text(
+                text = stringResource(R.string.translation_editor_source_required),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Button(
+                onClick = onChooseSource,
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
+                Text(stringResource(R.string.translation_editor_choose_source))
+            }
+        } else {
+            Text(
+                text = stringResource(
+                    R.string.translation_editor_source_fmt,
+                    displayLanguage(source),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            if (state.idsFrozen) {
+                Text(
+                    text = stringResource(R.string.translation_editor_frozen),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.translation_editor_freeze_required),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Button(
+                    onClick = onFreeze,
+                    enabled = !isUpdating,
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    Text(stringResource(R.string.translation_editor_freeze_action))
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.translation_editor_target_label),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 20.dp),
+            )
+            if (state.targets.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.translation_editor_no_targets),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            } else {
+                TargetSelector(
+                    targets = state.targets,
+                    selected = state.selectedTarget,
+                    enabled = !isUpdating,
+                    onSelect = onSelectTarget,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+
+            Row(
+                modifier = Modifier.padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(
+                    onClick = onAddLanguage,
+                    enabled = state.idsFrozen && !isUpdating,
+                ) {
+                    Text(stringResource(R.string.translation_editor_add_language))
+                }
+                if (state.selectedTarget != null) {
+                    TextButton(
+                        onClick = onRemoveLanguage,
+                        enabled = !isUpdating,
+                    ) {
+                        Text(stringResource(R.string.translation_editor_remove_language))
+                    }
+                }
+            }
+        }
+
+        state.message?.let { message ->
+            Text(
+                text = messageText(message),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+
+        TextButton(
+            onClick = onDismiss,
+            modifier = Modifier.padding(top = 8.dp),
+        ) {
+            Text(stringResource(R.string.dialog_done))
+        }
     }
 }
 

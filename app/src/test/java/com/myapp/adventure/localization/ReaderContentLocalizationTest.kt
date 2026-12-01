@@ -128,6 +128,68 @@ class ReaderContentLocalizationTest {
     }
 
     @Test
+    fun headerUsesSelectedCatalogAndFallsBackPerField() {
+        LocalizationCatalogStore.save(
+            context,
+            questFile,
+            LocalizationCatalog(
+                locale = "en",
+                entries = mapOf(
+                    "adventure.title" to CatalogEntry(
+                        "Titre",
+                        LocalizationHash.sourceHash("Title"),
+                    ),
+                ),
+            ),
+        )
+
+        val header = localizeAdventureHeader(context, questFile, adventure)
+
+        assertEquals("Titre", header.title)
+        assertEquals("Description", header.description)
+        assertEquals("en", header.languageTag)
+        assertEquals("ru", header.sourceLocale)
+        assertEquals(ContentLanguageOptionStatus.INCOMPLETE, header.catalogStatus)
+        assertEquals(1, header.translatedCount)
+        assertEquals(7, header.totalCount)
+    }
+
+    @Test
+    fun headerFollowsGlobalDefaultWhenCardIsNotOverridden() {
+        ContentLanguagePreferenceStore.clear(
+            context,
+            requireNotNull(QuestStorage.questIdForFile(context, questFile)),
+        )
+        GlobalContentLanguagePreferenceStore.set(
+            context,
+            ContentLanguageSelection.Locale("en"),
+        )
+        LocalizationCatalogStore.save(
+            context,
+            questFile,
+            LocalizationCatalog(
+                locale = "en",
+                entries = mapOf(
+                    "adventure.title" to CatalogEntry(
+                        "Titre",
+                        LocalizationHash.sourceHash("Title"),
+                    ),
+                    "adventure.description" to CatalogEntry(
+                        "Description traduite",
+                        LocalizationHash.sourceHash("Description"),
+                    ),
+                ),
+            ),
+        )
+
+        val header = localizeAdventureHeader(context, questFile, adventure)
+
+        assertEquals("Titre", header.title)
+        assertEquals("Description traduite", header.description)
+        assertEquals("en", header.languageTag)
+    }
+
+    @Test
     fun missingAndInvalidCatalogsKeepSourceText() {
         ContentLanguagePreferenceStore.set(
             context,

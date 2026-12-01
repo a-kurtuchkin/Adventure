@@ -46,6 +46,7 @@ import com.myapp.adventure.ui.editor.loadAdventureFromUri
 import com.myapp.adventure.ui.editor.EditorDestination
 import com.myapp.adventure.ui.editor.EditorPreviewRequest
 import com.myapp.adventure.ui.editor.EditorRoute
+import com.myapp.adventure.ui.editor.FreezeIdsResult
 import com.myapp.adventure.ui.editor.HelpRoute
 import com.myapp.adventure.ui.editor.saveAdventureToFile
 import com.myapp.adventure.ui.editor.InitialStateRoute
@@ -53,6 +54,7 @@ import com.myapp.adventure.ui.editor.VariablesRoute
 import com.myapp.adventure.ui.editor.StoryStatsRoute
 import com.myapp.adventure.ui.editor.ThemeEditorScreen
 import com.myapp.adventure.ui.editor.buildPreviewRequest
+import com.myapp.adventure.ui.editor.freezeLocalizationIds
 import com.myapp.adventure.ui.editor.SubroutinesRoute
 import com.myapp.adventure.ui.editor.TemplateListScreen
 import com.myapp.adventure.ui.editor.ValidationIssuesRoute
@@ -194,6 +196,24 @@ fun AppNavHost(
         }
     }
 
+    fun openTranslation(project: ProjectRef) {
+        val draft = ProjectDraftManager.load(context, project.id)
+        if (draft != null) {
+            applyDraft(context, editorViewModel, draft)
+            EditorProjectSession.setCurrent(context, project)
+            if (!saveAdventureToFile(context, editorViewModel)) return
+        } else {
+            loadAdventureFromUri(
+                context,
+                editorViewModel,
+                project.fileUri.toUri(),
+                clearDraft = false,
+            )
+            EditorProjectSession.setCurrent(context, project)
+        }
+        navController.navigate(AppRoutes.TranslationEditor(project.fileUri))
+    }
+
     fun navigateGlobal(section: AppSection) {
         val route = navController.currentBackStackEntry?.destination?.route
         val inEditor = route?.startsWith("editor") == true
@@ -256,6 +276,7 @@ fun AppNavHost(
             ProjectManagerScreen(
                 onBack = { navController.popBackStack() },
                 onOpen = ::openProject,
+                onTranslate = ::openTranslation,
                 onDeleted = { project ->
                     ProjectDraftManager.clear(context, project.id)
                     if (EditorProjectSession.current(context)?.id == project.id) {
@@ -380,19 +401,34 @@ fun AppNavHost(
         }
 
         screen<AppRoutes.TranslationEditor> {
-            FontScopeProvider(FontScope.EDITOR) {
-                TranslationEditorScreen(
-                    onBack = { navController.popBackStack() },
-                    onJumpToScene = { sceneId ->
-                        val uid = editorViewModel.scenes
-                            .firstOrNull { it.id == sceneId }
-                            ?.uid
-                        if (uid != null) {
-                            editorViewModel.requestJumpToScene(uid)
-                            navController.popBackStack()
-                        }
-                    },
-                )
+            EditorChildScope(lastAdventureUri != null, ::navigateGlobal) {
+                FontScopeProvider(FontScope.EDITOR) {
+                    TranslationEditorScreen(
+                        onBack = { navController.popBackStack() },
+                        onJumpToScene = { sceneId ->
+                            val uid = editorViewModel.scenes
+                                .firstOrNull { it.id == sceneId }
+                                ?.uid
+                            if (uid != null) {
+                                editorViewModel.requestJumpToScene(uid)
+                                navController.popBackStack()
+                            }
+                        },
+                        onFreezeConfirmed = {
+                            when (
+                                freezeLocalizationIds(
+                                    context,
+                                    editorViewModel,
+                                    consent = true,
+                                )
+                            ) {
+                                FreezeIdsResult.Frozen,
+                                FreezeIdsResult.AlreadyFrozen -> true
+                                else -> false
+                            }
+                        },
+                    )
+                }
             }
         }
 

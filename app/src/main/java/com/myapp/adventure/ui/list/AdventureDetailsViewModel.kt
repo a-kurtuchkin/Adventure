@@ -1,6 +1,8 @@
 package com.myapp.adventure.ui.list
 
 import android.app.Application
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -12,6 +14,8 @@ import com.myapp.adventure.localization.ContentLanguageOptions
 import com.myapp.adventure.localization.ContentLanguageOptionsLoader
 import com.myapp.adventure.localization.ContentLanguagePreferenceStore
 import com.myapp.adventure.localization.ContentLanguageSelection
+import com.myapp.adventure.localization.GlobalContentLanguagePreferenceStore
+import com.myapp.adventure.localization.localizeAdventureHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +27,8 @@ import kotlinx.coroutines.withContext
 data class AdventureDetailsUiState(
     val isLoading: Boolean = true,
     val adventure: Adventure? = null,
+    val displayTitle: String = "",
+    val displayDescription: String = "",
     val languageOptions: ContentLanguageOptions? = null,
     val isLanguageUpdating: Boolean = false,
     val error: Boolean = false,
@@ -37,9 +43,24 @@ class AdventureDetailsViewModel(
     private val questUri = fileUri.toUri()
     private val _state = MutableStateFlow(AdventureDetailsUiState())
     val state: StateFlow<AdventureDetailsUiState> = _state.asStateFlow()
+    private val languagePrefs = application.getSharedPreferences(
+        GlobalContentLanguagePreferenceStore.PREFS_NAME,
+        Context.MODE_PRIVATE,
+    )
+    private val languageListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == GlobalContentLanguagePreferenceStore.SELECTION_KEY) {
+                load()
+            }
+        }
 
     init {
+        languagePrefs.registerOnSharedPreferenceChangeListener(languageListener)
         load()
+    }
+
+    override fun onCleared() {
+        languagePrefs.unregisterOnSharedPreferenceChangeListener(languageListener)
     }
 
     fun load() {
@@ -73,9 +94,16 @@ class AdventureDetailsViewModel(
                     ContentLanguageOptionsLoader.load(app, questUri, adventure)
                 }.getOrNull()
             }
+            val header = withContext(Dispatchers.IO) {
+                runCatching {
+                    localizeAdventureHeader(app, questUri, adventure)
+                }.getOrNull()
+            }
             _state.value = AdventureDetailsUiState(
                 isLoading = false,
                 adventure = adventure,
+                displayTitle = header?.title ?: adventure.title,
+                displayDescription = header?.description ?: adventure.description,
                 languageOptions = languageOptions,
             )
         }
@@ -94,10 +122,17 @@ class AdventureDetailsViewModel(
                     ContentLanguageOptionsLoader.load(app, questUri, adventure)
                 }.getOrNull()
             }
+            val header = withContext(Dispatchers.IO) {
+                runCatching {
+                    localizeAdventureHeader(app, questUri, adventure)
+                }.getOrNull()
+            }
             _state.update {
                 it.copy(
                     isLanguageUpdating = false,
                     languageOptions = updatedOptions ?: it.languageOptions,
+                    displayTitle = header?.title ?: it.displayTitle,
+                    displayDescription = header?.description ?: it.displayDescription,
                 )
             }
         }

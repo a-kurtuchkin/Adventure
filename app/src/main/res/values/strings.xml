@@ -94,6 +94,7 @@
     <string name="details_dropdown_symbol">▾</string>
     <string name="details_error">Could not load adventure</string>
     <string name="details_header">Adventure</string>
+    <string name="details_language_default_fmt">Default (%1$s)</string>
     <string name="details_language_invalid">Invalid catalog; source text is used.</string>
     <string name="details_language_missing">Catalog file is missing; source text is used.</string>
     <string name="details_language_original_fmt">Original (%1$s)</string>
@@ -110,6 +111,14 @@
     <string name="details_restart_message">The autosave will be reset. Manual saves will remain.</string>
     <string name="details_restart_title">Start over?</string>
     <string name="details_retry">Retry</string>
+    <string name="library_author_by_fmt">by %1$s</string>
+    <string name="library_language_catalog_invalid">invalid catalog</string>
+    <string name="library_language_catalog_missing">no catalog</string>
+    <string name="library_language_catalog_unsupported">unsupported catalog</string>
+    <string name="library_language_source_fmt">Source language: %1$s</string>
+    <string name="library_language_status_fmt">%1$s · %2$s</string>
+    <string name="library_language_translation_fmt">%1$s · %2$d/%3$d</string>
+    <string name="library_language_unknown">Language unknown</string>
     <string name="library_loading">Loading…</string>
     <string name="library_title">My adventures</string>
     <string name="library_toast_folder_access_error_fmt">Folder access error: %1$s</string>
@@ -128,6 +137,7 @@
     <string name="projects_empty">No projects yet. Create the first one.</string>
     <string name="projects_loading">Loading projects…</string>
     <string name="projects_title">Projects</string>
+    <string name="projects_translate">Translate</string>
 
     <!-- ============================================================ -->
     <!-- 05. READER / DEBUG PANEL -->
@@ -257,6 +267,10 @@
     <string name="settings_accessibility_title">Accessibility</string>
     <string name="settings_add_font">Add font</string>
     <string name="settings_app_theme_title">App theme</string>
+    <string name="settings_content_language_hint">Used when a quest does not have its own language choice.</string>
+    <string name="settings_content_language_original">Original</string>
+    <string name="settings_content_language_same_as_app_fmt">Same as app (%1$s)</string>
+    <string name="settings_content_language_title">Quest text language</string>
     <string name="settings_enable_activity">Enable activity access</string>
     <string name="settings_enable_notifications">Enable notifications</string>
     <string name="settings_font_added_fmt">Font added: %1$s</string>
@@ -684,6 +698,7 @@
     <string name="translation_import_message">Review the preview before replacing the target catalog. Existing entries not present in the file are kept.</string>
     <string name="translation_import_title">Import XLIFF?</string>
     <string name="translation_jump_to_scene">Jump to scene</string>
+    <string name="translation_languages">Languages</string>
     <string name="translation_next">Next</string>
     <string name="translation_next_untranslated">Next untranslated</string>
     <string name="translation_orphan_remove_action">Remove orphan</string>

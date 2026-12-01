@@ -203,6 +203,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             val themeJson = app.resources.openRawResource(R.raw.test_theme)
                 .bufferedReader()
                 .use { it.readText() }
+            val enCatalogJson = app.resources.openRawResource(R.raw.test_adventure_en)
+                .bufferedReader()
+                .use { it.readText() }
             val folder = QuestStorage.createQuestFolder(
                 context = app,
                 baseName = QuestStorage.ADVENTURES_DIR,
@@ -212,9 +215,17 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             )
             if (folder == null) return
             ensureTestSourceLanguage(app, folder.questFileUri)
+            if (QuestStorage.catalogFileForQuest(app, folder.questFileUri, "en") == null) {
+                QuestStorage.writeCatalogJson(
+                    app,
+                    folder.questFileUri,
+                    "en",
+                    enCatalogJson,
+                )
+            }
             Logger.log(
                 app,
-                "Test adventure created in test_adventure/quest.json + theme.json + localization.json",
+                "Test adventure created with quest/theme/localization/en catalog",
             )
         } catch (e: Exception) {
             Logger.log(app, "Test adventure creation failed: ${e.message}")

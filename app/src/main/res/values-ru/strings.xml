@@ -94,6 +94,7 @@
     <string name="details_dropdown_symbol">▾</string>
     <string name="details_error">Не удалось загрузить приключение</string>
     <string name="details_header">Приключение</string>
+    <string name="details_language_default_fmt">По умолчанию (%1$s)</string>
     <string name="details_language_invalid">Некорректный каталог; используется исходный текст.</string>
     <string name="details_language_missing">Файл каталога отсутствует; используется исходный текст.</string>
     <string name="details_language_original_fmt">Оригинал (%1$s)</string>
@@ -110,6 +111,14 @@
     <string name="details_restart_message">Автосохранение будет сброшено. Ручные сохранения останутся.</string>
     <string name="details_restart_title">Начать заново?</string>
     <string name="details_retry">Повторить</string>
+    <string name="library_author_by_fmt">Автор: %1$s</string>
+    <string name="library_language_catalog_invalid">некорректный каталог</string>
+    <string name="library_language_catalog_missing">нет каталога</string>
+    <string name="library_language_catalog_unsupported">неподдерживаемый каталог</string>
+    <string name="library_language_source_fmt">Язык оригинала: %1$s</string>
+    <string name="library_language_status_fmt">%1$s · %2$s</string>
+    <string name="library_language_translation_fmt">%1$s · %2$d/%3$d</string>
+    <string name="library_language_unknown">Язык неизвестен</string>
     <string name="library_loading">Загрузка…</string>
     <string name="library_title">Мои приключения</string>
     <string name="library_toast_folder_access_error_fmt">Ошибка доступа к папке: %1$s</string>
@@ -128,6 +137,7 @@
     <string name="projects_empty">Проектов пока нет. Создайте первый.</string>
     <string name="projects_loading">Загрузка проектов…</string>
     <string name="projects_title">Проекты</string>
+    <string name="projects_translate">Перевод</string>
 
     <!-- ============================================================ -->
     <!-- 05. READER / DEBUG PANEL -->
@@ -257,6 +267,10 @@
     <string name="settings_accessibility_title">Доступность</string>
     <string name="settings_add_font">Добавить шрифт</string>
     <string name="settings_app_theme_title">Тема приложения</string>
+    <string name="settings_content_language_hint">Используется, если в карточке квеста не выбран язык.</string>
+    <string name="settings_content_language_original">Оригинал</string>
+    <string name="settings_content_language_same_as_app_fmt">Как в приложении (%1$s)</string>
+    <string name="settings_content_language_title">Язык текста квестов</string>
     <string name="settings_enable_activity">Включить доступ к активности</string>
     <string name="settings_enable_notifications">Включить уведомления</string>
     <string name="settings_font_added_fmt">Шрифт добавлен: %1$s</string>
@@ -684,6 +698,7 @@
     <string name="translation_import_message">Проверьте preview перед заменой целевого каталога. Записи, отсутствующие в файле, сохраняются.</string>
     <string name="translation_import_title">Импортировать XLIFF?</string>
     <string name="translation_jump_to_scene">Перейти к сцене</string>
+    <string name="translation_languages">Языки</string>
     <string name="translation_next">Следующий</string>
     <string name="translation_next_untranslated">Следующий непереведённый</string>
     <string name="translation_orphan_remove_action">Удалить осиротевший</string>

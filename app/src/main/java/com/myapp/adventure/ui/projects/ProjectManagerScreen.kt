@@ -42,6 +42,7 @@ import java.util.Date
 fun ProjectManagerScreen(
     onBack: () -> Unit,
     onOpen: (ProjectRef) -> Unit,
+    onTranslate: (ProjectRef) -> Unit,
     onDeleted: (ProjectRef) -> Unit,
     onNavigateGlobal: (AppSection) -> Unit,
     canOpenReader: Boolean,
@@ -122,6 +123,7 @@ fun ProjectManagerScreen(
                     ProjectRow(
                         project = project,
                         onOpen = { onOpen(project) },
+                        onTranslate = { onTranslate(project) },
                         onDuplicate = { viewModel.duplicate(project) },
                         onDelete = { deleteTarget = project },
                     )
@@ -165,9 +167,10 @@ fun ProjectManagerScreen(
 }
 
 @Composable
-private fun ProjectRow(
+internal fun ProjectRow(
     project: ProjectRef,
     onOpen: () -> Unit,
+    onTranslate: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -208,6 +211,9 @@ private fun ProjectRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
+            TextButton(onClick = onTranslate) {
+                Text(stringResource(R.string.projects_translate))
+            }
             TextButton(onClick = onDuplicate) {
                 Text(stringResource(R.string.projects_duplicate))
             }

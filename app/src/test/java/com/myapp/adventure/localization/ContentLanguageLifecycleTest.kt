@@ -62,7 +62,7 @@ class ContentLanguageLifecycleTest {
         val before = resolveStoredContentLanguage(context, questFile, "en")
         assertEquals("ru", before.resolvedTag)
         assertEquals(
-            ContentLanguageSelection.SameAsApp,
+            ContentLanguageSelection.Default,
             ContentLanguagePreferenceStore.get(context, questId),
         )
 
@@ -83,7 +83,7 @@ class ContentLanguageLifecycleTest {
         val afterDelete = resolveStoredContentLanguage(context, questFile, "en")
         assertEquals("ru", afterDelete.resolvedTag)
         assertEquals(
-            ContentLanguageSelection.SameAsApp,
+            ContentLanguageSelection.Default,
             ContentLanguagePreferenceStore.get(context, questId),
         )
     }

@@ -101,9 +101,15 @@ class ContentLanguageOptionsTest {
         )
 
         assertEquals(4, options.total)
-        assertEquals(ContentLanguageSelection.SameAsApp, options.selection)
+        assertEquals(ContentLanguageSelection.Default, options.selection)
         assertEquals("en", options.resolvedTag)
-        assertEquals(4, options.options.size)
+        assertEquals(5, options.options.size)
+
+        val default = options.options.first { it.kind == ContentLanguageOptionKind.DEFAULT }
+        assertEquals("en", default.localeTag)
+        assertEquals(2, default.current)
+        assertEquals(4, default.total)
+        assertEquals(ContentLanguageOptionStatus.INCOMPLETE, default.status)
 
         val same = options.options.first { it.kind == ContentLanguageOptionKind.SAME_AS_APP }
         assertEquals("en", same.localeTag)
@@ -157,9 +163,9 @@ class ContentLanguageOptionsTest {
             appLocale = "en",
         )
 
-        assertEquals(ContentLanguageSelection.SameAsApp, options.selection)
+        assertEquals(ContentLanguageSelection.Default, options.selection)
         assertEquals(
-            ContentLanguageSelection.SameAsApp,
+            ContentLanguageSelection.Default,
             ContentLanguagePreferenceStore.get(context, requireNotNull(questId)),
         )
         assertEquals("en", options.resolvedTag)
@@ -177,7 +183,7 @@ class ContentLanguageOptionsTest {
         )
 
         assertFalse(options.sameAsAppAvailable)
-        assertEquals(ContentLanguageSelection.Original, options.selection)
+        assertEquals(ContentLanguageSelection.Default, options.selection)
         assertEquals("ru", options.resolvedTag)
         val same = options.options.first { it.kind == ContentLanguageOptionKind.SAME_AS_APP }
         assertEquals(ContentLanguageOptionStatus.SOURCE, same.status)
@@ -196,7 +202,7 @@ class ContentLanguageOptionsTest {
 
         assertNull(options.sourceLocale)
         assertFalse(options.sameAsAppAvailable)
-        assertEquals(ContentLanguageSelection.Original, options.selection)
+        assertEquals(ContentLanguageSelection.Default, options.selection)
     }
 
     private fun prefs() =

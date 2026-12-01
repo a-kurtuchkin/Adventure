@@ -18,6 +18,7 @@ import com.myapp.adventure.data.SaveSlotException
 import com.myapp.adventure.data.SaveSlotPaths
 import com.myapp.adventure.data.SavedProgressApplier
 import com.myapp.adventure.engine.ChoiceState
+import com.myapp.adventure.engine.CompileResult
 import com.myapp.adventure.engine.EffectsApplier
 import com.myapp.adventure.engine.Engine
 import com.myapp.adventure.engine.Evaluator
@@ -139,10 +140,25 @@ class AdventureReaderViewModel(application: Application) : AndroidViewModel(appl
                 catalogState = null,
             )
         }
+        val readerCompiled = if (readerAdventure.adventure === adventure) {
+            compiled
+        } else {
+            when (val result = Engine.compile(readerAdventure.adventure)) {
+                is CompileResult.Success -> result.compiled
+                is CompileResult.Failure -> {
+                    Logger.log(
+                        app,
+                        "Localized reader compile failed: " +
+                                result.errors.joinToString("; ") { it.toString() },
+                    )
+                    compiled
+                }
+            }
+        }
 
         val baseState = ReaderUiState(
             adventure = readerAdventure.adventure,
-            compiled = compiled,
+            compiled = readerCompiled,
             previewMode = previewMode,
             adventureFileUri = adventureFileUri,
             previewStartSceneId = previewStartSceneId,

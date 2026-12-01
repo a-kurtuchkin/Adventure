@@ -1122,10 +1122,10 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
             for (choice in scene.choices) {
                 val cond = choice.conditionTag.trim()
                 if (cond.isEmpty()) continue
-                val flagName = when {
-                    cond.startsWith("!has_") -> cond.removePrefix("!has_").trim()
-                    cond.startsWith("has_") -> cond.removePrefix("has_").trim()
-                    else -> null
+                val flagName = if (cond.matches(SIMPLE_HAS_CONDITION)) {
+                    cond.removePrefix("!").removePrefix("has_")
+                } else {
+                    null
                 }
                 if (flagName != null && flagName !in tagRegistry) {
                     tagRegistry[flagName] = TagDefinition(
@@ -2109,5 +2109,7 @@ class AdventureEditorViewModel(application: Application) : AndroidViewModel(appl
 
     companion object {
         private const val MAX_HISTORY = 20
+        private val SIMPLE_HAS_CONDITION =
+            Regex("^!?has_[A-Za-z_][A-Za-z0-9_]*$")
     }
 }

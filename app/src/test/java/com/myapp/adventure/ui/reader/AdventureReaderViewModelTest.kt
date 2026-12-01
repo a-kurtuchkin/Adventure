@@ -11,7 +11,15 @@ import com.myapp.adventure.data.ProgressSnapshot
 import com.myapp.adventure.data.toDto
 import com.myapp.adventure.engine.StateDelta
 import com.myapp.adventure.engine.ir.SceneId
+import com.myapp.adventure.localization.CatalogEntry
+import com.myapp.adventure.localization.ContentLanguagePreferenceStore
+import com.myapp.adventure.localization.ContentLanguageSelection
+import com.myapp.adventure.localization.LocalizationCatalog
+import com.myapp.adventure.localization.LocalizationCatalogStore
+import com.myapp.adventure.localization.LocalizationHash
+import com.myapp.adventure.localization.LocalizationMetadataStore
 import com.myapp.adventure.utils.FakeSafProvider
+import com.myapp.adventure.utils.QuestStorage
 import com.myapp.adventure.utils.ProgressManager
 import com.myapp.adventure.utils.ProgressMigration
 import com.myapp.adventure.utils.ProgressStore
@@ -54,6 +62,7 @@ class AdventureReaderViewModelTest {
                   "text": "Start",
                   "choices": [
                     {
+                      "id": "c7f3k",
                       "text": "Go",
                       "next_scene": "s2",
                       "modify_stats": {"gold": 1},
@@ -149,6 +158,53 @@ class AdventureReaderViewModelTest {
         assertEquals(0, vm.state.value.stats["gold"] ?: 0)
         assertTrue(!vm.state.value.flags.contains("moved"))
         assertEquals("s1", readSavedProgress().currentSceneId)
+    }
+
+    @Test
+    fun localizedCatalogAppliesToCompiledSceneAndChoiceText() = runBlocking {
+        val localizedFolder = provider.createFolder("quest")
+        val localizedUri = provider.createFileIn(localizedFolder, "quest.json")
+        context.contentResolver.openOutputStream(localizedUri)?.use { stream ->
+            stream.write(adventureJson.toByteArray(Charsets.UTF_8))
+        }
+        LocalizationMetadataStore.create(context, localizedUri, "ru")
+        val questId = requireNotNull(QuestStorage.questIdForFile(context, localizedUri))
+        ContentLanguagePreferenceStore.set(
+            context,
+            questId,
+            ContentLanguageSelection.Locale("en"),
+        )
+        LocalizationCatalogStore.save(
+            context,
+            localizedUri,
+            LocalizationCatalog(
+                locale = "en",
+                entries = mapOf(
+                    "adventure.title" to CatalogEntry(
+                        "VM test (en)",
+                        LocalizationHash.sourceHash("VM test"),
+                    ),
+                    "scene.s1.text" to CatalogEntry(
+                        "Start (en)",
+                        LocalizationHash.sourceHash("Start"),
+                    ),
+                    "scene.s1.choice.c7f3k.text" to CatalogEntry(
+                        "Go (en)",
+                        LocalizationHash.sourceHash("Go"),
+                    ),
+                ),
+            ),
+        )
+
+        val vm = newViewModel()
+        val arguments = Bundle().apply {
+            putString("adventure_json", adventureJson)
+            putString("adventure_file_uri", localizedUri.toString())
+        }
+        assertEquals(ReaderInitResult.Success, vm.init(arguments))
+        assertEquals("VM test (en)", vm.state.value.adventure?.title)
+        assertEquals("Start (en)", vm.currentScene()?.text)
+        assertEquals("Go (en)", vm.currentScene()?.choices?.single()?.text)
     }
 
     @Test

@@ -129,6 +129,7 @@ private fun optionTitle(
     val displayLocale = LocalLocale.current.platformLocale
     val appLabel = languageLabel(options.appLocale, displayLocale)
     return when (option.kind) {
+        ContentLanguageOptionKind.DEFAULT -> defaultOptionTitle(option, options, displayLocale)
         ContentLanguageOptionKind.SAME_AS_APP ->
             stringResource(R.string.details_language_same_as_app_fmt, appLabel)
         ContentLanguageOptionKind.ORIGINAL -> {
@@ -144,6 +145,32 @@ private fun optionTitle(
         ContentLanguageOptionKind.CATALOG ->
             languageLabel(option.localeTag, displayLocale)
     }
+}
+
+@Composable
+private fun defaultOptionTitle(
+    option: ContentLanguageOption,
+    options: ContentLanguageOptions,
+    displayLocale: Locale,
+): String {
+    val appLabel = languageLabel(options.appLocale, displayLocale)
+    val sourceLabel = options.sourceLocale?.let { languageLabel(it, displayLocale) }
+    val requestedLabel = when (val global = options.globalSelection) {
+        ContentLanguageSelection.SameAsApp, ContentLanguageSelection.Default ->
+            stringResource(R.string.details_language_same_as_app_fmt, appLabel)
+        ContentLanguageSelection.Original ->
+            if (sourceLabel == null) {
+                stringResource(R.string.details_language_original_unknown)
+            } else {
+                stringResource(R.string.details_language_original_fmt, sourceLabel)
+            }
+        is ContentLanguageSelection.Locale -> languageLabel(global.tag, displayLocale)
+    }
+    val resolvedLabel = option.localeTag?.let { languageLabel(it, displayLocale) }
+    return stringResource(
+        R.string.details_language_default_fmt,
+        resolvedLabel ?: requestedLabel,
+    )
 }
 
 @Composable

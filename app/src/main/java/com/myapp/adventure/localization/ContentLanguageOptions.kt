@@ -8,6 +8,7 @@ import com.myapp.adventure.engine.ir.Adventure
 import com.myapp.adventure.utils.LocaleController
 
 enum class ContentLanguageOptionKind {
+    DEFAULT,
     SAME_AS_APP,
     ORIGINAL,
     CATALOG,
@@ -40,6 +41,8 @@ data class ContentLanguageOptions(
     val resolvedTag: String?,
     val sameAsAppAvailable: Boolean = true,
     val options: List<ContentLanguageOption>,
+    val globalSelection: ContentLanguageSelection = ContentLanguageSelection.SameAsApp,
+    val globalResolvedTag: String? = null,
 )
 
 object ContentLanguageOptionsLoader {
@@ -80,7 +83,12 @@ object ContentLanguageOptionsLoader {
             resolved.selection
         }
         val catalogByLocale = catalogOptions.associateBy { it.localeTag }
-        val sameAsAppTag = resolved.resolvedTag
+        val sameAsAppTag = resolveContentLanguage(
+            selection = ContentLanguageSelection.SameAsApp,
+            appLocale = appTag,
+            sourceLocale = sourceLocale,
+            catalogLocales = catalogLocales,
+        ).resolvedTag
         val resolvedAppCatalog = sameAsAppTag?.let { catalogByLocale[it] }
         val sameAsAppStatus = when {
             sameAsAppTag == null || sameAsAppTag == sourceLocale ->
@@ -95,6 +103,21 @@ object ContentLanguageOptionsLoader {
             current = resolvedAppCatalog?.current ?: 0,
             total = total,
             status = sameAsAppStatus,
+        )
+        val defaultTag = resolved.globalResolvedTag
+        val defaultCatalog = defaultTag?.let { catalogByLocale[it] }
+        val defaultStatus = when {
+            defaultTag == null || defaultTag == sourceLocale ->
+                ContentLanguageOptionStatus.SOURCE
+            else -> defaultCatalog?.status ?: ContentLanguageOptionStatus.MISSING
+        }
+        val default = ContentLanguageOption(
+            kind = ContentLanguageOptionKind.DEFAULT,
+            selection = ContentLanguageSelection.Default,
+            localeTag = defaultTag,
+            current = defaultCatalog?.current ?: 0,
+            total = total,
+            status = defaultStatus,
         )
         val original = ContentLanguageOption(
             kind = ContentLanguageOptionKind.ORIGINAL,
@@ -113,7 +136,9 @@ object ContentLanguageOptionsLoader {
             selection = effectiveSelection,
             resolvedTag = resolved.resolvedTag,
             sameAsAppAvailable = sameAsAppAvailable,
-            options = listOf(sameAsApp, original) + catalogOptions,
+            options = listOf(default, sameAsApp, original) + catalogOptions,
+            globalSelection = resolved.globalSelection,
+            globalResolvedTag = resolved.globalResolvedTag,
         )
     }
 

@@ -146,8 +146,127 @@ class ContentLanguageTest {
         assertTrue(result.clearStoredSelection)
         ContentLanguagePreferenceStore.clear(context, questId)
         assertEquals(
-            ContentLanguageSelection.SameAsApp,
+            ContentLanguageSelection.Default,
             ContentLanguagePreferenceStore.get(context, questId),
+        )
+    }
+
+    @Test
+    fun defaultSelectionFollowsGlobalThenAppThenSource() {
+        assertEquals(
+            "de",
+            resolveContentLanguage(
+                ContentLanguageSelection.Default,
+                appLocale = "en",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en", "de"),
+                globalSelection = ContentLanguageSelection.Locale("de"),
+            ).resolvedTag,
+        )
+        assertEquals(
+            "en",
+            resolveContentLanguage(
+                ContentLanguageSelection.Default,
+                appLocale = "en",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en"),
+                globalSelection = ContentLanguageSelection.Locale("de"),
+            ).resolvedTag,
+        )
+        assertEquals(
+            "ru",
+            resolveContentLanguage(
+                ContentLanguageSelection.Default,
+                appLocale = "fr",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en"),
+                globalSelection = ContentLanguageSelection.Locale("de"),
+            ).resolvedTag,
+        )
+        assertEquals(
+            "ru",
+            resolveContentLanguage(
+                ContentLanguageSelection.Default,
+                appLocale = "en",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en"),
+                globalSelection = ContentLanguageSelection.Original,
+            ).resolvedTag,
+        )
+    }
+
+    @Test
+    fun cardSelectionOverridesGlobal() {
+        assertEquals(
+            "en",
+            resolveContentLanguage(
+                ContentLanguageSelection.SameAsApp,
+                appLocale = "en",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en", "de"),
+                globalSelection = ContentLanguageSelection.Locale("de"),
+            ).resolvedTag,
+        )
+        assertEquals(
+            "ru",
+            resolveContentLanguage(
+                ContentLanguageSelection.Original,
+                appLocale = "en",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en", "de"),
+                globalSelection = ContentLanguageSelection.Locale("de"),
+            ).resolvedTag,
+        )
+        assertEquals(
+            "en",
+            resolveContentLanguage(
+                ContentLanguageSelection.Locale("en"),
+                appLocale = "en",
+                sourceLocale = "ru",
+                catalogLocales = listOf("en", "de"),
+                globalSelection = ContentLanguageSelection.Locale("de"),
+            ).resolvedTag,
+        )
+    }
+
+    @Test
+    fun missingCardCatalogFallsBackToGlobalAndClearsOverride() {
+        val result = resolveContentLanguage(
+            ContentLanguageSelection.Locale("de"),
+            appLocale = "en",
+            sourceLocale = "ru",
+            catalogLocales = listOf("en", "fr"),
+            globalSelection = ContentLanguageSelection.Locale("fr"),
+        )
+
+        assertEquals("fr", result.resolvedTag)
+        assertTrue(result.clearStoredSelection)
+    }
+
+    @Test
+    fun globalPreferenceStoreRoundTrips() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        GlobalContentLanguagePreferenceStore.clear(context)
+
+        GlobalContentLanguagePreferenceStore.set(
+            context,
+            ContentLanguageSelection.Locale("de"),
+        )
+        assertEquals(
+            ContentLanguageSelection.Locale("de"),
+            GlobalContentLanguagePreferenceStore.get(context),
+        )
+
+        GlobalContentLanguagePreferenceStore.set(context, ContentLanguageSelection.Original)
+        assertEquals(
+            ContentLanguageSelection.Original,
+            GlobalContentLanguagePreferenceStore.get(context),
+        )
+
+        GlobalContentLanguagePreferenceStore.set(context, ContentLanguageSelection.SameAsApp)
+        assertEquals(
+            ContentLanguageSelection.SameAsApp,
+            GlobalContentLanguagePreferenceStore.get(context),
         )
     }
 

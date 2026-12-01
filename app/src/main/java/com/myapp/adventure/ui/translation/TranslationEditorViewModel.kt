@@ -35,6 +35,7 @@ import com.myapp.adventure.localization.TranslationSession
 import com.myapp.adventure.localization.TranslationSessionResult
 import com.myapp.adventure.localization.TranslationTargetCatalogManager
 import com.myapp.adventure.localization.TranslationUnit
+import com.myapp.adventure.utils.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -622,6 +623,7 @@ class TranslationEditorViewModel(
                 XliffSafImport.read(app, uri)
             }
             if (xml == null) {
+                Logger.log(app, "XLIFF import read failed: $uri")
                 _state.update {
                     it.copy(
                         isUpdating = false,
@@ -674,6 +676,11 @@ class TranslationEditorViewModel(
                     }
                 }
                 is XliffImportResult.Invalid -> {
+                    Logger.log(
+                        app,
+                        "XLIFF import failed: ${result.error} " +
+                            "(source=$source target=$target)",
+                    )
                     _state.update {
                         it.copy(
                             isUpdating = false,

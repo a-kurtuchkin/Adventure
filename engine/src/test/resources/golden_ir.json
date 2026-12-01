@@ -313,7 +313,7 @@
                     "text": "Добро пожаловать в тестовое приключение. В нём показаны: шаблон rest («Отдохнуть»), подпрограммы drink_potion и drink_potion_strong («Выпить зелье»), точка слияния merge_test и обычные выборы с условиями.",
                     "choices": [
                         {
-                            "id": "start_choice_0",
+                            "id": "c0001",
                             "text": "Проверить здоровье",
                             "next_scene": "health_test",
                             "effects": [
@@ -325,7 +325,7 @@
                             ]
                         },
                         {
-                            "id": "start_choice_1",
+                            "id": "c0002",
                             "text": "Отдохнуть через шаблон rest (+5 к health)",
                             "next_scene": "start",
                             "visibility_condition": {
@@ -349,7 +349,7 @@
                             }
                         },
                         {
-                            "id": "start_choice_2",
+                            "id": "c0003",
                             "text": "Проверить предметы",
                             "next_scene": "items_test",
                             "effects": [
@@ -361,7 +361,7 @@
                             ]
                         },
                         {
-                            "id": "start_choice_3",
+                            "id": "c0004",
                             "text": "Проверить журнал",
                             "next_scene": "journal_test",
                             "effects": [
@@ -376,7 +376,7 @@
                             ]
                         },
                         {
-                            "id": "start_choice_4",
+                            "id": "c0005",
                             "text": "Проверить условие (нужен меч)",
                             "next_scene": "has_item_test",
                             "condition": {
@@ -387,17 +387,17 @@
                             }
                         },
                         {
-                            "id": "start_choice_5",
+                            "id": "c0006",
                             "text": "Перейти к концу главы",
                             "next_scene": "chapter_end_1"
                         },
                         {
-                            "id": "start_choice_6",
+                            "id": "c0007",
                             "text": "Составные условия",
                             "next_scene": "conditions_advanced_test"
                         },
                         {
-                            "id": "start_choice_7",
+                            "id": "c0008",
                             "text": "Тест шагового гейта",
                             "next_scene": "gate_test"
                         }
@@ -408,7 +408,7 @@
                     "text": "Здесь можно наблюдать за HUD здоровья или проверить смерть.",
                     "choices": [
                         {
-                            "id": "health_test_choice_0",
+                            "id": "c0001",
                             "text": "Съесть мухомор (-30 здоровья)",
                             "next_scene": "health_test",
                             "effects": [
@@ -420,7 +420,7 @@
                             ]
                         },
                         {
-                            "id": "health_test_choice_1",
+                            "id": "c0002",
                             "text": "Выпить лекарство (+50 здоровья)",
                             "next_scene": "health_test",
                             "effects": [
@@ -432,7 +432,7 @@
                             ]
                         },
                         {
-                            "id": "health_test_choice_2",
+                            "id": "c0003",
                             "text": "Выпить зелье через подпрограмму drink_potion (+25 здоровья, -1 зелье)",
                             "next_scene": "health_test",
                             "condition": {
@@ -454,7 +454,7 @@
                             }
                         },
                         {
-                            "id": "health_test_choice_3",
+                            "id": "c0004",
                             "text": "Выпить двойное зелье через подпрограмму drink_potion_strong (+50 здоровья, -2 зелья)",
                             "next_scene": "health_test",
                             "condition": {
@@ -476,7 +476,7 @@
                             }
                         },
                         {
-                            "id": "health_test_choice_4",
+                            "id": "c0005",
                             "text": "Получить удар тапком (урон -999)",
                             "next_scene": "health_test",
                             "effects": [
@@ -488,7 +488,7 @@
                             ]
                         },
                         {
-                            "id": "health_test_choice_5",
+                            "id": "c0006",
                             "text": "Отдохнуть через шаблон rest (+5 к stamina)",
                             "next_scene": "health_test",
                             "visibility_condition": {
@@ -512,12 +512,12 @@
                             }
                         },
                         {
-                            "id": "health_test_choice_6",
+                            "id": "c0007",
                             "text": "Перейти в точку слияния merge_test",
                             "next_scene": "merge_test"
                         },
                         {
-                            "id": "health_test_choice_7",
+                            "id": "c0008",
                             "text": "Назад",
                             "next_scene": "start"
                         }
@@ -528,7 +528,7 @@
                     "text": "Демонстрация per-visit шагового гейта (gate_repeatable: true): выход из этой сцены требует 1 шаг, и каждый вход снова требует 1 шаг. Моделирует «путь» между локациями — чтобы пойти и вернуться, нужно пройти путь дважды. Пройдите 1 шаг (пройдитесь с телефоном) — кнопка «Назад» станет доступна. Для сравнения: гейты на chapter_end_1 и chapter_end_2 — one-shot (пройден один раз — больше не мешает).",
                     "choices": [
                         {
-                            "id": "gate_test_choice_0",
+                            "id": "c0001",
                             "text": "Назад",
                             "next_scene": "start"
                         }
@@ -543,7 +543,7 @@
                     "text": "Здесь можно проверить рюкзак.",
                     "choices": [
                         {
-                            "id": "items_test_choice_0",
+                            "id": "c0001",
                             "text": "Выбросить зелье (-1)",
                             "next_scene": "items_test",
                             "effects": [
@@ -555,7 +555,7 @@
                             ]
                         },
                         {
-                            "id": "items_test_choice_1",
+                            "id": "c0002",
                             "text": "Добавить зелье (+1)",
                             "next_scene": "items_test",
                             "effects": [
@@ -567,7 +567,7 @@
                             ]
                         },
                         {
-                            "id": "items_test_choice_2",
+                            "id": "c0003",
                             "text": "Выпить зелье через подпрограмму drink_potion (+25 здоровья, -1 зелье)",
                             "next_scene": "items_test",
                             "condition": {
@@ -589,7 +589,7 @@
                             }
                         },
                         {
-                            "id": "items_test_choice_3",
+                            "id": "c0004",
                             "text": "Обычный выбор: открыть набор зелий (условие potion >= 2)",
                             "next_scene": "items_test",
                             "condition": {
@@ -612,12 +612,12 @@
                             ]
                         },
                         {
-                            "id": "items_test_choice_4",
+                            "id": "c0005",
                             "text": "Перейти в точку слияния merge_test",
                             "next_scene": "merge_test"
                         },
                         {
-                            "id": "items_test_choice_5",
+                            "id": "c0006",
                             "text": "Отдохнуть через шаблон rest (+5 к health)",
                             "next_scene": "items_test",
                             "visibility_condition": {
@@ -641,7 +641,7 @@
                             }
                         },
                         {
-                            "id": "items_test_choice_6",
+                            "id": "c0007",
                             "text": "Назад",
                             "next_scene": "start"
                         }
@@ -652,7 +652,7 @@
                     "text": "Вы пришли сюда из теста здоровья или теста предметов. Это явная точка слияния: обе ветки сходятся в этой сцене.",
                     "choices": [
                         {
-                            "id": "merge_test_choice_0",
+                            "id": "c0001",
                             "text": "Назад в старт",
                             "next_scene": "start"
                         }
@@ -668,7 +668,7 @@
                     "text": "Здесь можно проверить журнал.",
                     "choices": [
                         {
-                            "id": "journal_test_choice_0",
+                            "id": "c0001",
                             "text": "Начать квест",
                             "next_scene": "journal_test",
                             "effects": [
@@ -679,7 +679,7 @@
                             ]
                         },
                         {
-                            "id": "journal_test_choice_1",
+                            "id": "c0002",
                             "text": "Завершить квест",
                             "next_scene": "journal_test",
                             "effects": [
@@ -694,7 +694,7 @@
                             ]
                         },
                         {
-                            "id": "journal_test_choice_2",
+                            "id": "c0003",
                             "text": "Назад",
                             "next_scene": "start"
                         }
@@ -705,7 +705,7 @@
                     "text": "Вы попали сюда, потому что у вас есть меч.",
                     "choices": [
                         {
-                            "id": "has_item_test_choice_0",
+                            "id": "c0001",
                             "text": "Назад",
                             "next_scene": "start"
                         }
@@ -716,7 +716,7 @@
                     "text": "Конец первой главы. Выход из этой сцены требует 1 шаг — обычный одноразовый шлюз (gate без gate_repeatable: пройден один раз и больше не мешает в этом прохождении).",
                     "choices": [
                         {
-                            "id": "chapter_end_1_choice_0",
+                            "id": "c0001",
                             "text": "Продолжить",
                             "next_scene": "conditions_test"
                         }
@@ -736,7 +736,7 @@
                     "text": "Здесь тестируются условия. Один из вариантов демонстрирует межглавный переход: можно прыгнуть сразу в финальную главу, минуя гейт на конце главы 2 (1 шаг).",
                     "choices": [
                         {
-                            "id": "conditions_test_choice_0",
+                            "id": "c0001",
                             "text": "Только если здоровье >= 50",
                             "next_scene": "healthy",
                             "condition": {
@@ -747,7 +747,7 @@
                             }
                         },
                         {
-                            "id": "conditions_test_choice_1",
+                            "id": "c0002",
                             "text": "Только если здоровье < 50",
                             "next_scene": "unhealthy",
                             "condition": {
@@ -758,7 +758,7 @@
                             }
                         },
                         {
-                            "id": "conditions_test_choice_2",
+                            "id": "c0003",
                             "text": "Только если есть меч",
                             "next_scene": "has_sword_node",
                             "condition": {
@@ -769,17 +769,17 @@
                             }
                         },
                         {
-                            "id": "conditions_test_choice_3",
+                            "id": "c0004",
                             "text": "Продолжить",
                             "next_scene": "chapter_end_2"
                         },
                         {
-                            "id": "conditions_test_choice_4",
+                            "id": "c0005",
                             "text": "В финал (демо межглавного перехода)",
                             "next_scene": "final"
                         },
                         {
-                            "id": "conditions_test_choice_5",
+                            "id": "c0006",
                             "text": "Составные условия (демо)",
                             "next_scene": "conditions_advanced_test"
                         }
@@ -790,7 +790,7 @@
                     "text": "У вас health >= 50.",
                     "choices": [
                         {
-                            "id": "healthy_choice_0",
+                            "id": "c0001",
                             "text": "Назад",
                             "next_scene": "conditions_test"
                         }
@@ -801,7 +801,7 @@
                     "text": "У вас health < 50.",
                     "choices": [
                         {
-                            "id": "unhealthy_choice_0",
+                            "id": "c0001",
                             "text": "Назад",
                             "next_scene": "conditions_test"
                         }
@@ -812,7 +812,7 @@
                     "text": "У вас есть меч.",
                     "choices": [
                         {
-                            "id": "has_sword_node_choice_0",
+                            "id": "c0001",
                             "text": "Назад",
                             "next_scene": "conditions_test"
                         }
@@ -823,7 +823,7 @@
                     "text": "Демо составных условий: &&, ||, !, in. Каждая кнопка ниже — валидное условие в новом синтаксисе. Если условие не выполнено, кнопка недоступна (в текущей читалке — скрыта, станет видимой disabled в N4).",
                     "choices": [
                         {
-                            "id": "conditions_advanced_test_choice_0",
+                            "id": "c0001",
                             "text": "&& : флаг + сравнение",
                             "next_scene": "healthy",
                             "condition": {
@@ -841,7 +841,7 @@
                             }
                         },
                         {
-                            "id": "conditions_advanced_test_choice_1",
+                            "id": "c0002",
                             "text": "|| : два флага",
                             "next_scene": "healthy",
                             "condition": {
@@ -857,7 +857,7 @@
                             }
                         },
                         {
-                            "id": "conditions_advanced_test_choice_2",
+                            "id": "c0003",
                             "text": "! : отрицание флага",
                             "next_scene": "healthy",
                             "condition": {
@@ -869,7 +869,7 @@
                             }
                         },
                         {
-                            "id": "conditions_advanced_test_choice_3",
+                            "id": "c0004",
                             "text": "in : диапазон",
                             "next_scene": "healthy",
                             "condition": {
@@ -880,7 +880,7 @@
                             }
                         },
                         {
-                            "id": "conditions_advanced_test_choice_4",
+                            "id": "c0005",
                             "text": "!(...) : отрицание группы",
                             "next_scene": "healthy",
                             "condition": {
@@ -899,7 +899,7 @@
                             }
                         },
                         {
-                            "id": "conditions_advanced_test_choice_5",
+                            "id": "c0006",
                             "text": "Назад",
                             "next_scene": "conditions_test"
                         }
@@ -910,7 +910,7 @@
                     "text": "Конец второй главы. Выход из этой сцены требует 1 шаг — тот же одноразовый шлюз, что и в конце главы 1.",
                     "choices": [
                         {
-                            "id": "chapter_end_2_choice_0",
+                            "id": "c0001",
                             "text": "Продолжить",
                             "next_scene": "final"
                         }
